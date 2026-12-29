@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Eshik oldidagi soya</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  body { display: flex; align-items: center; justify-content: center; }
+
+  .stage {
+    position: relative;
+    width: min(100vw, 56.25vh);
+    height: min(177.78vw, 100vh);
+    background: #05070d;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+  }
+  .scene {
+    position: absolute; inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .7s ease;
+    background: #05070d;
+  }
+  .scene.active { opacity: 1; pointer-events: auto; }
+  .scene svg { width: 100%; height: 100%; display: block; }
+
+  .sub {
+    position: absolute; left: 0; right: 0; bottom: 7%;
+    padding: 0 8%;
+    text-align: center;
+    font-size: clamp(15px, 4.3vmin, 25px);
+    color: #e8eef8;
+    text-shadow: 0 2px 12px rgba(0,0,0,.9);
+    opacity: 0;
+    line-height: 1.35;
+  }
+  .sub.dark { color: #0f172a; text-shadow: none; font-weight: 600; }
+  .sub.ovoz { color: #9fd3ff; font-style: italic; }
+  .sub.qichir {
+    font-size: clamp(28px, 7.5vmin, 52px);
+    font-weight: 800;
+    color: #ff3b3b;
+    letter-spacing: 1px;
+  }
+
+  @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .scene.active .a { animation: appear .55s var(--d, 0s) both; }
+
+  @keyframes knock {
+    0%, 100% { transform: none; }
+    20% { transform: translateX(-7px); }
+    45% { transform: translateX(7px); }
+    70% { transform: translateX(-5px); }
+  }
+  .scene.active .knock { animation: knock .42s 2.2s 6; }
+
+  @keyframes lightpulse { 0%, 100% { opacity: .85; } 50% { opacity: .35; } }
+  .scene.active .light { animation: lightpulse 1.7s ease-in-out infinite; }
+
+  @keyframes tremble { 0% { transform: translateX(-1.5px); } 100% { transform: translateX(1.5px); } }
+  .scene.active .tremble { animation: tremble .11s linear infinite; }
+
+  @keyframes flick {
+    0% { opacity: 1; } 12% { opacity: .2; } 18% { opacity: 1; }
+    46% { opacity: 1; } 52% { opacity: .15; } 58% { opacity: .9; }
+    74% { opacity: .4; } 80% { opacity: 1; }
+  }
+  .scene.active .flicker { animation: flick 2.6s steps(1) infinite; }
+
+  @keyframes rattle {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    25% { transform: translate(-5px, 0) rotate(-.6deg); }
+    75% { transform: translate(5px, 0) rotate(.6deg); }
+  }
+  .scene.active .rattle { animation: rattle .1s linear infinite; }
+
+  @keyframes redpulse { 0%, 100% { opacity: .08; } 50% { opacity: .5; } }
+  .scene.active .pulse { animation: redpulse 1.1s ease-in-out infinite; }
+
+  @keyframes fp {
+    from { opacity: 0; transform: scale(.2); }
+    to { opacity: .85; transform: scale(1); }
+  }
+  .scene.active .fp { animation: fp .7s var(--d) both; transform-box: fill-box; transform-origin: center; }
+
+  @keyframes soya {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: none; }
+  }
+  .scene.active .soya { animation: soya 1.8s 1.2s both; }
+
+  @keyframes eye { from { opacity: 0; } to { opacity: 1; } }
+  .scene.active .eye { animation: eye 1.2s 2.4s both; }
+
+  @keyframes fadeblack { from { opacity: 0; } to { opacity: 1; } }
+  .scene.active .fadeblack { animation: fadeblack 1.8s 5.4s both; }
+
+  .title-scene {
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .title-wrap { padding: 0 8%; }
+  .title-wrap h1 {
+    font-size: clamp(28px, 8vmin, 56px);
+    letter-spacing: 3px;
+    color: #f1f5f9;
+    text-shadow: 0 0 28px rgba(255, 40, 40, .75);
+    margin-bottom: 18px;
+  }
+  .title-wrap p { color: #94a3b8; font-size: 16px; letter-spacing: 4px; margin-bottom: 40px; }
+  .title-wrap button {
+    padding: 13px 28px;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    background: #111a2c;
+    color: #e2e8f0;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .title-scene.active .title-wrap h1 { animation: appear 1.4s .5s both; }
+  .title-scene.active .title-wrap p { animation: appear 1s 1.3s both; }
+  .title-scene.active .title-wrap button { animation: appear .8s 1.9s both; }
+</style>
+</head>
+<body>
+  <div class="stage" id="film">
+
+    <!-- 1-qism: uyquga yotish, taqillash, onasining ovozi -->
+    <section class="scene" id="s1">
+      <svg viewBox="0 0 900 1600" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="wall1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0a1120"/>
+            <stop offset="1" stop-color="#060a12"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="1600" fill="url(#wall1)"/>
+        <rect x="0" y="1150" width="900" height="450" fill="#080d18"/>
+        <rect x="0" y="1146" width="900" height="6" fill="#16223a"/>
+
+        <g class="knock">
+          <rect x="520" y="380" width="310" height="770" rx="8" fill="#0f1a2e" stroke="#22324f" stroke-width="7"/>
+          <rect x="548" y="410" width="254" height="710" rx="5" fill="#0a1220"/>
+          <circle cx="790" cy="790" r="15" fill="#44587a"/>
+        </g>
+        <rect class="light" x="524" y="1146" width="302" height="9" fill="#ffb347"/>
+
+        <g class="tremble">
+          <path d="M225 1200 C228 1000 255 960 300 955 C345 960 372 1000 375 1200 Z" fill="#02040a"/>
+          <circle cx="300" cy="905" r="62" fill="#02040a"/>
+          <path d="M245 880 Q235 990 255 1040 Q275 950 265 870 Z" fill="#02040a"/>
+        </g>
+      </svg>
+      <p class="sub a" style="--d:.4s">Tun. Uy jim.</p>
+      <p class="sub a" style="--d:2.4s">Taq-taq... eshik taqilladi.</p>
+      <p class="sub ovoz a" style="--d:4.4s">— Bolam, eshikni och...</p>
+    </section>
+
+    <!-- 2-qism: ko'z teshigi, bo'sh koridor -->
+    <section class="scene" id="s2">
+      <svg viewBox="0 0 900 1600" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="vig" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+            <stop offset="70%" stop-color="#000" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#000" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <rect width="900" height="1600" fill="#05080f"/>
+        <rect x="0" y="0" width="300" height="1600" fill="#070c16"/>
+        <rect x="600" y="0" width="300" height="1600" fill="#070c16"/>
+        <rect x="300" y="0" width="300" height="1600" fill="#0a1220"/>
+        <path d="M300 1060 L600 1060 L900 1600 L0 1600 Z" fill="#0c1526"/>
+        <rect x="385" y="560" width="130" height="500" rx="4" fill="#060b16"/>
+        <circle cx="450" cy="610" r="6" fill="#3b4d6b"/>
+
+        <ellipse class="flicker" cx="450" cy="400" rx="85" ry="20" fill="#cfe6ff" opacity=".9"/>
+        <ellipse class="flicker" cx="450" cy="400" rx="170" ry="70" fill="#8ec5ff" opacity=".14"/>
+
+        <rect width="900" height="1600" fill="url(#vig)"/>
+        <circle cx="450" cy="800" r="495" fill="none" stroke="#161f30" stroke-width="80"/>
+      </svg>
+      <p class="sub a" style="--d:.4s">Ko'z teshigidan qaradi...</p>
+      <p class="sub a" style="--d:2.3s">Koridorda hech kim yo'q.</p>
+      <p class="sub ovoz a" style="--d:4.5s">— Bolam, eshikni och...</p>
+    </section>
+
+    <!-- 3-qism: ovoz o'zgaradi, baqir iq -->
+    <section class="scene" id="s3">
+      <svg viewBox="0 0 900 1600" preserveAspectRatio="xMidYMid slice">
+        <rect width="900" height="1600" fill="#070b14"/>
+        <rect x="0" y="1150" width="900" height="450" fill="#080d18"/>
+        <rect x="0" y="1146" width="900" height="6" fill="#16223a"/>
+
+        <g class="rattle">
+          <rect x="520" y="380" width="310" height="770" rx="8" fill="#0f1a2e" stroke="#3a2330" stroke-width="7"/>
+          <rect x="548" y="410" width="254" height="710" rx="5" fill="#0a1220"/>
+          <rect x="765" y="760" width="46" height="16" rx="6" fill="#7a8aa8"/>
+        </g>
+        <rect class="pulse" width="900" height="1600" fill="#b91c1c"/>
+
+        <g class="tremble">
+          <path d="M180 1260 C185 1090 225 1050 285 1045 C345 1050 385 1090 390 1260 Z" fill="#02040a"/>
+          <circle cx="285" cy="965" r="62" fill="#02040a"/>
+          <circle cx="212" cy="960" r="26" fill="#02040a"/>
+          <circle cx="358" cy="960" r="26" fill="#02040a"/>
+        </g>
+      </svg>
+      <p class="sub a" style="--d:.4s">Ovoz yana keldi...</p>
+      <p class="sub qichir a" style="--d:1.8s">ESHIKNI OCH!</p>
+      <p class="sub a" style="--d:4.1s">Qiz eshikni ochmadi.</p>
+    </section>
+
+    <!-- 4-qism: ertalab, qo'shni, ho'l izlar -->
+    <section class="scene" id="s4">
+      <svg viewBox="0 0 900 1600" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="morning" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e8f1fa"/>
+            <stop offset="1" stop-color="#c9dbec"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="1600" fill="url(#morning)"/>
+        <rect x="0" y="1180" width="900" height="420" fill="#a9c0d6"/>
+        <rect x="0" y="1176" width="900" height="6" fill="#8aa5bd"/>
+
+        <rect x="560" y="420" width="280" height="756" rx="6" fill="#7d99b3" stroke="#5f7c96" stroke-width="6"/>
+        <rect x="590" y="450" width="220" height="700" rx="4" fill="#3d566e"/>
+
+        <g fill="#6f8aa3">
+          <ellipse class="fp" style="--d:.8s" cx="590" cy="1230" rx="30" ry="16"/>
+          <ellipse class="fp" style="--d:1.1s" cx="540" cy="1262" rx="30" ry="16"/>
+          <ellipse class="fp" style="--d:1.4s" cx="492" cy="1218" rx="30" ry="16"/>
+          <ellipse class="fp" style="--d:1.7s" cx="442" cy="1252" rx="30" ry="16"/>
+          <ellipse class="fp" style="--d:2.0s" cx="390" cy="1210" rx="30" ry="16"/>
+          <ellipse class="fp" style="--d:2.3s" cx="338" cy="1244" rx="30" ry="16"/>
+          <ellipse class="fp" style="--d:2.6s" cx="284" cy="1206" rx="30" ry="16"/>
+        </g>
+
+        <g fill="#1e2b3d">
+          <path d="M95 1180 C98 1090 112 1066 135 1062 C158 1066 172 1090 175 1180 Z"/>
+          <circle cx="135" cy="1032" r="34"/>
+        </g>
+      </svg>
+      <p class="sub dark a" style="--d:.4s">Ertalab. Qo'shnisi: — Ismingni aytib chaqirsa, javob berma.</p>
+      <p class="sub dark a" style="--d:2.8s">Uyga qaytdi. Eshik sal ochiq.</p>
+      <p class="sub dark a" style="--d:5.0s">Polda ho'l oyoq izlari... o'z xonasiga.</p>
+    </section>
+
+    <!-- 5-qism: oyna, soya, onasining ovozi -->
+    <section class="scene" id="s5">
+      <svg viewBox="0 0 900 1600" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="moon" cx="50%" cy="30%" r="70%">
+            <stop offset="0" stop-color="#16233c"/>
+            <stop offset="1" stop-color="#04070d"/>
+          </radialGradient>
+        </defs>
+        <rect width="900" height="1600" fill="url(#moon)"/>
+        <rect x="0" y="1200" width="900" height="400" fill="#060a12"/>
+
+        <rect x="230" y="380" width="440" height="700" rx="14" fill="#0a1424" stroke="#22314a" stroke-width="14"/>
+        <g class="soya">
+          <path d="M360 1080 C365 880 390 800 450 790 C510 800 535 880 540 1080 Z" fill="#000"/>
+          <ellipse cx="450" cy="720" rx="62" ry="76" fill="#000"/>
+          <ellipse class="eye" cx="424" cy="712" rx="12" ry="7" fill="#ff4d4d"/>
+          <ellipse class="eye" cx="476" cy="712" rx="12" ry="7" fill="#ff4d4d"/>
+        </g>
+
+        <g fill="#02040a">
+          <path d="M105 1300 C110 1090 150 1040 215 1035 C280 1040 320 1090 325 1300 Z"/>
+          <circle cx="215" cy="945" r="60"/>
+          <path d="M160 925 Q150 1040 172 1090 Q192 990 180 915 Z"/>
+        </g>
+
+        <rect class="fadeblack" width="900" height="1600" fill="#000" opacity="0"/>
+      </svg>
+      <p class="sub a" style="--d:.6s">Oynada orqasida qora soya paydo bo'ldi.</p>
+      <p class="sub ovoz a" style="--d:3.0s">— Bolam, qaytib kel...</p>
+    </section>
+
+    <!-- oxiri -->
+    <section class="scene title-scene" id="s6">
+      <div class="title-wrap">
+        <h1>ESHIK OLDIDAGI SOYA</h1>
+        <p>1-QISM</p>
+        <button onclick="event.stopPropagation(); show(0)">Qaytadan</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const scenes = Array.from(document.querySelectorAll(".scene"));
+    const times = [7500, 8000, 6200, 8500, 8200, null];
+    let idx = 0;
+    let timer = null;
+
+    function show(i) {
+      clearTimeout(timer);
+      scenes.forEach(function (s) { s.classList.remove("active"); });
+      idx = i;
+      const s = scenes[i];
+      void s.offsetWidth;
+      s.classList.add("active");
+      if (times[i]) {
+        timer = setTimeout(function () {
+          if (idx < scenes.length - 1) show(idx + 1);
+        }, times[i]);
+      }
+    }
+
+    document.getElementById("film").addEventListener("click", function () {
+      if (idx < scenes.length - 1) show(idx + 1);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        if (idx < scenes.length - 1) show(idx + 1);
+      }
+    });
+
+    show(0);
+  </script>
+</body>
+</html>
