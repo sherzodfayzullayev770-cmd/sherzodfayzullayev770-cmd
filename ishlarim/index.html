@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ishlarim</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 16px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .app {
+    width: 100%;
+    max-width: 420px;
+    background: #1e293b;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+  h1 { margin: 0 0 20px; font-size: 24px; }
+  .qator { display: flex; gap: 8px; }
+  input {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 16px;
+    outline: none;
+  }
+  input:focus { border-color: #38bdf8; }
+  button {
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #38bdf8;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #7dd3fc; }
+  ul { list-style: none; margin: 20px 0 0; padding: 0; }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 4px;
+    border-bottom: 1px solid #334155;
+  }
+  li:last-child { border-bottom: 0; }
+  li span { flex: 1; cursor: pointer; }
+  li.tugadi span { text-decoration: line-through; color: #64748b; }
+  .ochir {
+    background: transparent;
+    color: #f87171;
+    padding: 6px 10px;
+    font-size: 18px;
+  }
+  .ochir:hover { background: #3b1f2a; }
+  .bosh { color: #64748b; font-size: 14px; text-align: center; padding: 20px 0 0; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <h1>Ishlarim</h1>
+    <div class="qator">
+      <input id="vazifa" placeholder="Yangi ish yoz...">
+      <button onclick="qosh()">Qo'sh</button>
+    </div>
+    <ul id="royxat"></ul>
+    <p class="bosh" id="bosh">Hozircha ish yo'q</p>
+  </div>
+
+  <script>
+    let ishlar = JSON.parse(localStorage.getItem("ishlar") || "[]");
+
+    function saqla() {
+      localStorage.setItem("ishlar", JSON.stringify(ishlar));
+    }
+
+    function chiz() {
+      const royxat = document.getElementById("royxat");
+      royxat.innerHTML = "";
+      document.getElementById("bosh").style.display = ishlar.length ? "none" : "block";
+
+      ishlar.forEach(function (ish, i) {
+        const li = document.createElement("li");
+        if (ish.tugadi) li.classList.add("tugadi");
+
+        const span = document.createElement("span");
+        span.textContent = ish.nom;
+        span.onclick = function () {
+          ishlar[i].tugadi = !ishlar[i].tugadi;
+          saqla();
+          chiz();
+        };
+
+        const tugma = document.createElement("button");
+        tugma.className = "ochir";
+        tugma.textContent = "×";
+        tugma.onclick = function () {
+          ishlar.splice(i, 1);
+          saqla();
+          chiz();
+        };
+
+        li.appendChild(span);
+        li.appendChild(tugma);
+        royxat.appendChild(li);
+      });
+    }
+
+    function qosh() {
+      const kiritma = document.getElementById("vazifa");
+      const nom = kiritma.value.trim();
+      if (!nom) return;
+      ishlar.push({ nom: nom, tugadi: false });
+      kiritma.value = "";
+      saqla();
+      chiz();
+    }
+
+    document.getElementById("vazifa").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") qosh();
+    });
+
+    chiz();
+  </script>
+</body>
+</html>
