@@ -149,6 +149,9 @@
     .project-desc { color: var(--muted); font-size: 0.93rem; margin-bottom: 18px; }
     .project-link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
     .project-link:hover { text-decoration: underline; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .service-price { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.5rem; color: var(--accent-2); margin-bottom: 6px; }
+    .service-price span { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
     .contact-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
     .contact-item { display: flex; flex-direction: column; gap: 4px; text-decoration: none; }
     .contact-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
@@ -188,6 +191,7 @@
         <li><a href="#about">Men haqimda</a></li>
         <li><a href="#skills">Ko'nikmalar</a></li>
         <li><a href="#projects">Loyihalar</a></li>
+        <li><a href="#xizmatlar">Xizmatlar</a></li>
         <li><a href="#contact">Aloqa</a></li>
       </ul>
     </div>
@@ -266,6 +270,27 @@
           <a class="project-link" href="https://github.com/sherzodfayzullayev770-cmd/swer-social" target="_blank" rel="noopener">GitHub'da ko'rish →</a>
         </div>
       </div>
+    </section>
+
+    <section id="xizmatlar" class="reveal">
+      <div class="section-label">Xizmatlar</div>
+      <h2>Narxlar</h2>
+      <p class="section-sub">Kerakli ishni tanlang, qolganini kelishamiz.</p>
+      <div class="services-grid">
+        <div class="card">
+          <span class="project-tag">Sayt</span>
+          <div class="project-title">Sayt yaratish</div>
+          <div class="project-desc">Oddiy va chiroyli sayt: biznes, shaxsiy portfolio yoki mahsulot uchun.</div>
+          <div class="service-price">100 000 <span>so'mdan</span></div>
+        </div>
+        <div class="card">
+          <span class="project-tag">Telegram bot</span>
+          <div class="project-title">Bot yaratish</div>
+          <div class="project-desc">Do'kon, buyurtma yoki savol-javob uchun Telegram bot.</div>
+          <div class="service-price">170 000 <span>so'mdan</span></div>
+        </div>
+      </div>
+      <p class="section-sub" style="margin-top: 24px; margin-bottom: 0;">Buyurtma uchun <a class="project-link" href="#contact">aloqa bo'limiga</a> yozing.</p>
     </section>
 
     <section id="contact" class="reveal">
