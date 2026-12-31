@@ -2289,7 +2289,9 @@ function mergeStaticPass() {
   } catch (e) { console.warn('mergeStaticPass error', e); }
 }
 
-mergeStaticPass();
+/* mergeStaticPass o'chirildi: buyumlarni buzardi */
+var MERGE_DISABLED = true;
+if (!MERGE_DISABLED) { mergeStaticPass(); }
 
 /* ================= Boshlash ================= */
 (function initGame() {
