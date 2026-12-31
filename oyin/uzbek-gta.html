@@ -206,6 +206,13 @@ body.touch.help-open .touch-phone{opacity:0;pointer-events:none}
     <button class="phone-cancel" id="phoneCancel" type="button">Joriy ishni bekor qilish (X)</button>
     <div class="phone-foot">Ish markazlari xaritada rangli belgilar bilan ko'rsatilgan.</div>
   </div>
+  <div class="phone" id="inventory" style="left:16px;top:62px;right:auto;width:260px;">
+    <div class="phone-top"><b>INVENTAR</b><button class="phone-close" id="invClose" type="button">Yopish</button></div>
+    <div class="phone-sec"><label>NON</label><div class="val" id="invBread">0 ta</div></div>
+    <div class="phone-sec"><label>YOQILG'I</label><div class="val" id="invFuel">100%</div></div>
+    <div class="phone-sec"><label>PUL</label><div class="val" id="invMoney">50 000 so'm</div></div>
+    <div class="phone-foot">I — inventarni ochish/yopish.</div>
+  </div>
 </div>
 
 <div id="fade"></div>
@@ -241,6 +248,9 @@ function $(id) { return doc.getElementById(id); }
 var overlay = $('overlay'), nameStep = $('nameStep'), playStep = $('playStep'), nameForm = $('nameForm'), nameInput = $('nameInput'), nameError = $('nameError'), overlayText = $('overlayText'), playBtn = $('playBtn');
 var hud = $('hud'), helpCard = $('help'), helpHint = $('helpHint'), toastEl = $('toast'), fadeEl = $('fade'), promptEl = $('prompt'), promptText = $('promptText');
 var phoneEl = $('phone'), phoneClose = $('phoneClose'), phoneCancel = $('phoneCancel'), phoneName = $('phoneName'), phoneMoney = $('phoneMoney'), phoneJobName = $('phoneJobName'), phoneJobTask = $('phoneJobTask');
+var invEl = $('inventory'), invClose = $('invClose'), invBread = $('invBread'), invFuel = $('invFuel'), invMoney = $('invMoney');
+function toggleInventory(force) { if (!state.started) { return; } state.inventoryOpen = force !== undefined ? !!force : !state.inventoryOpen; if (invEl) { invEl.classList.toggle('show', state.inventoryOpen); } updateInventory(); }
+function updateInventory() { if (invBread) { invBread.textContent = (player.bread || 0) + ' ta'; } if (invFuel) { invFuel.textContent = Math.round(state.fuel) + '%'; } if (invMoney) { invMoney.textContent = fmtMoney(player.money); } }
 var moneyText = $('moneyText'), clockText = $('clockText'), miniCanvas = $('miniCanvas'), miniCtx = miniCanvas.getContext('2d');
 var canvas = $('game'), joystickEl = $('joystick'), joystickKnob = $('joystickKnob'), joyCaption = $('joyCaption'), lookZone = $('lookZone');
 var touchDayBtn = $('touchDay'), touchQualityBtn = $('touchQuality'), touchHelpBtn = $('touchHelp'), touchPhoneBtn = $('touchPhone'), touchRunBtn = $('touchRun'), touchJumpBtn = $('touchJump'), touchViewBtn = $('touchView'), touchActionBtn = $('touchAction');
@@ -290,6 +300,8 @@ function dist2(ax, az, bx, bz) { var dx = ax - bx, dz = az - bz; return Math.sqr
 
 // To'qnashuvlar
 var boxColliders = [], circleColliders = [], thirdSolids = [], clearings = [], treeSpots = [];
+var buildingDoors = [];
+function registerDoor(x, z, yaw, kind, label) { buildingDoors.push({ x: x, z: z, yaw: yaw, kind: kind, label: label || kind }); }
 function addBoxCol(x, z, hx, hz) { boxColliders.push({ x: x, z: z, hx: hx, hz: hz }); }
 function addCircleCol(x, z, r) { circleColliders.push({ x: x, z: z, r: r }); }
 function addClearing(x, z, hx, hz) { clearings.push({ x: x, z: z, hx: hx, hz: hz }); }
@@ -446,8 +458,8 @@ var fillLight = new THREE.DirectionalLight(srgb(PAL.day.fill).getHex(), PAL.day.
 var sunLight = new THREE.DirectionalLight(srgb(PAL.day.sun).getHex(), PAL.day.sunI);
 sunLight.color.copy(srgb(PAL.day.sun));
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.width = 2048; sunLight.shadow.mapSize.height = 2048;
-sunLight.shadow.camera.left = -28; sunLight.shadow.camera.right = 28; sunLight.shadow.camera.top = 28; sunLight.shadow.camera.bottom = -28;
+sunLight.shadow.mapSize.width = 1024; sunLight.shadow.mapSize.height = 1024;
+sunLight.shadow.camera.left = -18; sunLight.shadow.camera.right = 18; sunLight.shadow.camera.top = 18; sunLight.shadow.camera.bottom = -18;
 sunLight.shadow.camera.near = 8; sunLight.shadow.camera.far = 180; sunLight.shadow.bias = -0.0003; sunLight.shadow.normalBias = 0.02;
 scene.add(sunLight); scene.add(sunLight.target);
 
@@ -748,6 +760,7 @@ var yardTrees = [], housesData = [];
         if (lf % 2 === 0) { var gr = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 0), M(0x5b3670, 0.7, 0, 0.3)); gr.position.set(leaf.position.x + 0.2, 2.86, leaf.position.z - 0.1); g.add(gr); }
       }
     }
+    registerDoor(rot > 0 ? cx + 4.5 : cx - 4.5, cz, rot > 0 ? -HALF : HALF, 'house', 'Uy');
     yardTrees.push({ lx: (variant % 2 ? 3.2 : -3.2), lz: fz + 2.0, cx: cx, cz: cz, rot: rot, open: openGate });
     scene.add(g);
     // To'qnashuvlar
@@ -839,6 +852,7 @@ var shopDefs = [
     addSign(s.title, s.bg, s.fg, s.sub, 8.8, 1.3, -0.3, 4.75 + 0.45, fz + 0.09, 0, g, 0.05);
     addBox(g, 9.0, 1.45, 0.08, M(0x2a2f35, 0.6, 0.35, 0.5), -0.3, 4.75 + 0.45, fz + 0.045, false, false);
     addBoxCol(s.x, -17.5, 5.65, 4.2); addClearing(s.x, -17.5, 8, 7);
+    registerDoor(s.x, -13.5, 0, 'shop', 'Do\'kon');
     mapRects.push({ x: s.x, z: -17.5, hx: 5.5, hz: 4, c: '#b5a58e', t: 'b' });
   }
 })();
@@ -914,7 +928,8 @@ function addNon(parent, x, y, z, s) { var m = new THREE.Mesh(nonGeo, MAT_NON); m
     for (var c = 0; c < 4; c++) { var ang = c * HALF, kx = tx + Math.cos(ang) * 0.95, kz = tz + Math.sin(ang) * 0.95; addCyl(g, 0.22, 0.22, 0.06, 10, MAT.woodDark, kx, 0.48, kz, true, true); addCyl(g, 0.05, 0.07, 0.45, 6, MAT.woodDark, kx, 0.245, kz, true, false); }
     addCircleCol(cx + tx, cz + tz, 0.72);
   }
-  addBoxCol(cx, cz, 6.1, 4.95); addClearing(cx, cz, 8.5, 8.5); mapRects.push({ x: cx, z: cz, hx: 6, hz: 5, c: '#b98a62', t: 'b' });
+  addBoxCol(cx, cz, 6.1, 4.95); addClearing(cx, cz, 8.5, 8.5);
+  registerDoor(cx + 3.5, cz + 4.7, 0, 'choyxona', 'Choyxona'); mapRects.push({ x: cx, z: cz, hx: 6, hz: 5, c: '#b98a62', t: 'b' });
   // Ayvon ustuni to'qnashuvi
   addCircleCol(cx - 5.9, cz + fz + 5.45, 0.24); addCircleCol(cx + 5.9, cz + fz + 5.45, 0.24);
 })();
@@ -941,6 +956,7 @@ function addNon(parent, x, y, z, s) { var m = new THREE.Mesh(nonGeo, MAT_NON); m
   addCyl(g, 0.08, 1.55, 3.4, 16, M(0x3fa6a8, 0.35, 0.3, 0.9), mx, 18.2, mz, true, false);
   addCyl(g, 0.035, 0.05, 1.3, 6, MAT.hub, mx, 20.45, mz, false, false); var cr2 = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.045, 6, 14, PI * 1.45), MAT.hub); cr2.position.set(mx + 0.1, 21.25, mz); cr2.rotation.z = -0.65; g.add(cr2);
   addSign('MASJID', '#1f5f66', '#ffe6a8', null, 5.2, 1.15, 0, 5.15, fz + 0.46, 0, g, 0.05);
+  registerDoor(cx, cz + fz + 0.5, 0, 'mosque', 'Masjid');
   addBoxCol(cx, cz, 7.5, 6.6); addCircleCol(cx + mx, cz + mz, 1.75); addClearing(cx, cz, 10, 9.5); mapRects.push({ x: cx, z: cz, hx: 7.2, hz: 6.2, c: '#94a6a8', t: 'b' });
 })();
 
@@ -956,7 +972,8 @@ function addNon(parent, x, y, z, s) { var m = new THREE.Mesh(nonGeo, MAT_NON); m
   addBox(g, 5.4, 0.25, 1.8, MAT.concrete, 0, 3.45, fz + 0.9, true, false); addBox(g, 4.8, 0.28, 0.22, MAT.concrete, 0, 0.28, fz + 1.3, false, true);
   addSign('MAKTAB', '#1f5e9a', '#ffffff', '1-SONLI UMUMIY O\'RTA MAKTAB', 8.8, 1.5, 0, 6.55, fz + 0.1, 0, g, 0.05); addBox(g, 9.2, 1.75, 0.1, M(0x1b2c42, 0.6, 0.25, 0.5), 0, 6.55, fz + 0.04, false, false);
   addBox(scene, 27.4, 0.03, 24, MAT.forecourt, 83, 0.016, 21.5, false, true);
-  addBoxCol(83, 46, 13.8, 5.6); addClearing(83, 46, 16, 16); mapRects.push({ x: 83, z: 46, hx: 13.5, hz: 5.5, c: '#c7b583', t: 'b' });
+  addBoxCol(83, 46, 13.8, 5.6); addClearing(83, 46, 16, 16);
+  registerDoor(83, 46 - 5.4, PI, 'school', 'Maktab'); mapRects.push({ x: 83, z: 46, hx: 13.5, hz: 5.5, c: '#c7b583', t: 'b' });
   // Kasalxona
   g = new THREE.Group(); g.position.set(12, 0, 46); g.rotation.y = PI; scene.add(g);
   wall = stdTint(TEX.plaster, 4.5, 2.6, 0xeaf0ee, 0.86, 0.35); baseM = stdTint(TEX.brick, 7, 0.8, 0xe9e2d6, 0.9, 0.25);
@@ -967,7 +984,8 @@ function addNon(parent, x, y, z, s) { var m = new THREE.Mesh(nonGeo, MAT_NON); m
   addSign('KASALXONA', '#f4f4f0', '#c73535', 'TEZ YORDAM — 103', 9.2, 1.5, 0, 6.8, fz + 0.12, 0, g, 0.05);
   addBox(g, 0.62, 1.7, 0.12, M(0xd63030, 0.4, 0.05, 0.6), 0, 9.55, fz + 0.14, false, false); addBox(g, 1.7, 0.62, 0.12, M(0xd63030, 0.4, 0.05, 0.6), 0, 9.55, fz + 0.15, false, false);
   addBox(scene, 23, 0.03, 18, MAT.forecourt, 12, 0.016, 19.5, false, true);
-  addBoxCol(12, 46, 10.8, 5.6); addClearing(12, 46, 13, 11); mapRects.push({ x: 12, z: 46, hx: 10.5, hz: 5.5, c: '#bfc7c4', t: 'b' });
+  addBoxCol(12, 46, 10.8, 5.6); addClearing(12, 46, 13, 11);
+  registerDoor(12, 46 - 5.4, PI, 'hospital', 'Kasalxona'); mapRects.push({ x: 12, z: 46, hx: 10.5, hz: 5.5, c: '#bfc7c4', t: 'b' });
   // Politsiya
   g = new THREE.Group(); g.position.set(60, 0, 60); g.rotation.y = PI; scene.add(g);
   wall = stdTint(TEX.plaster, 3, 1.8, 0xd5e0ee, 0.86, 0.35);
@@ -976,7 +994,8 @@ function addNon(parent, x, y, z, s) { var m = new THREE.Mesh(nonGeo, MAT_NON); m
   addSign('POLITSIYA', '#1b3f7a', '#ffffff', 'JAMOAT XAVFSIZLIGI', 8.6, 1.4, 0, 4.85, 4.7, 0, g, 0.05); addBox(g, 9.0, 1.65, 0.1, M(0x16263e, 0.55, 0.3, 0.5), 0, 4.85, 4.63, false, false);
   addWindow(g, 1.5, 1.35, 3.6, 2.3, 4.6, true, MAT.frame, true);
   addBox(scene, 15, 0.03, 14, MAT.forecourt, 60, 0.016, 51.5, false, true);
-  addBoxCol(60, 60, 7.3, 4.9); addClearing(60, 60, 10, 9); mapRects.push({ x: 60, z: 60, hx: 7.2, hz: 4.8, c: '#8fa3bd', t: 'b' });
+  addBoxCol(60, 60, 7.3, 4.9); addClearing(60, 60, 10, 9);
+  registerDoor(60, 60 - 5.0, PI, 'police', 'Politsiya'); mapRects.push({ x: 60, z: 60, hx: 7.2, hz: 4.8, c: '#8fa3bd', t: 'b' });
 })();
 
 // Avtobus bekati va yo'l belgilari
@@ -1137,6 +1156,15 @@ var dustGeo, dustPts, dustBase = [];
   for (i = 0; i < n; i++) { var x = (r() - 0.5) * 36, y = 0.4 + r() * 4.5, z = (r() - 0.5) * 36; dustBase.push([x, y, z, 0.15 + r() * 0.4]); pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; }
   dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   dustPts = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xffe4bd, size: 0.075, transparent: true, opacity: 0.42, depthWrite: false, sizeAttenuation: true })); dustPts.frustumCulled = false; scene.add(dustPts);
+})();
+
+// Ob-havo zarralari (yomg'ir/qor)
+var weatherGeo, weatherPts, weatherBase = [];
+(function () {
+  var n = 90, pos = new Float32Array(n * 3), r = tRnd(909), i;
+  for (i = 0; i < n; i++) { weatherBase.push([(r()-0.5)*60, 1 + r()*12, (r()-0.5)*60, 0.5 + r()*1.5]); pos[i*3]=(r()-0.5)*60; pos[i*3+1]=1+r()*12; pos[i*3+2]=(r()-0.5)*60; }
+  weatherGeo = new THREE.BufferGeometry(); weatherGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  weatherPts = new THREE.Points(weatherGeo, new THREE.PointsMaterial({ color: 0xbfd8ff, size: 0.12, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true })); weatherPts.frustumCulled = false; weatherPts.visible = false; scene.add(weatherPts);
 })();
 
 /* ================= Mashinalar ================= */
@@ -1337,10 +1365,11 @@ scene.add(playerMesh.group);
 
 /* ================= To'qnashuv, kun/tun, sifat ================= */
 function collidesAt(x, z, r, ignore) {
-  if (Math.abs(x) > BOUND - r || Math.abs(z) > BOUND - r) { return true; }
-  var lx = (x - LAKE.x) / (LAKE.rx + r), lz = (z - LAKE.z) / (LAKE.rz + r); if (lx * lx + lz * lz < 1) { return true; }
+  if (!state.interior && (Math.abs(x) > BOUND - r || Math.abs(z) > BOUND - r)) { return true; }
+  if (!state.interior) { var lx = (x - LAKE.x) / (LAKE.rx + r), lz = (z - LAKE.z) / (LAKE.rz + r); if (lx * lx + lz * lz < 1) { return true; } }
   var i, c, dx, dz, qx, qz;
-  for (i = 0; i < boxColliders.length; i++) { c = boxColliders[i]; if (c === ignore) { continue; } dx = x - c.x; if (dx < 0) { dx = -dx; } dz = z - c.z; if (dz < 0) { dz = -dz; } qx = dx - c.hx; qz = dz - c.hz; if (qx <= 0 && qz <= 0) { return true; } if (qx < 0) { qx = 0; } if (qz < 0) { qz = 0; } if (qx * qx + qz * qz < r * r) { return true; } }
+  var _cols = state.interior ? interiorColliders : boxColliders;
+  for (i = 0; i < _cols.length; i++) { c = _cols[i]; if (c === ignore) { continue; } dx = x - c.x; if (dx < 0) { dx = -dx; } dz = z - c.z; if (dz < 0) { dz = -dz; } qx = dx - c.hx; qz = dz - c.hz; if (qx <= 0 && qz <= 0) { return true; } if (qx < 0) { qx = 0; } if (qz < 0) { qz = 0; } if (qx * qx + qz * qz < r * r) { return true; } }
   for (i = 0; i < circleColliders.length; i++) { c = circleColliders[i]; dx = x - c.x; dz = z - c.z; qx = r + c.r; if (dx * dx + dz * dz < qx * qx) { return true; } }
   return false;
 }
@@ -1372,14 +1401,25 @@ function applyQuality(low) {
   if (touchQualityBtn) { touchQualityBtn.textContent = qualityLow ? 'Sifat: past' : 'Sifat: yuqori'; }
   applyNight(nightState);
 }
+function applySeason(i) {
+  state.season = ((i % 4) + 4) % 4;
+  var names = ['Bahor', 'Yoz', 'Kuz', 'Qish'];
+  var grassColor = [0x4f8f3a, 0x3f8f2a, 0x8a7a2a, 0xdfe6ee];
+  var fogFar = [qualityLow ? 260 : 420, qualityLow ? 300 : 480, qualityLow ? 220 : 360, qualityLow ? 200 : 340];
+  if (scene.fog) { scene.fog.far = fogFar[state.season]; }
+  toast('Fasl: ' + names[state.season]);
+  saveState();
+}
 
 /* ================= Holat, saqlash, UI ================= */
 var STORAGE_KEY = 'uzbek_gta_real_hayot_v1';
-var state = { started: false, paused: true, phoneOpen: false, helpOpen: false, view: 0, job: null, clock: 540, testLook: false, running: false };
+var state = { started: false, paused: true, phoneOpen: false, helpOpen: false, view: 0, job: null, clock: 540, testLook: false, running: false, season: 0, fuel: 100, interior: null, inventoryOpen: false };
+var SEASONS = ['Bahor', 'Yoz', 'Kuz', 'Qish'];
+var fuelLevel = 100;
 var camPitch = -0.06, driveLookYaw = 0, driveLookPitch = -0.05, thirdDist = THIRD_DIST;
 var keys = {}, jumpRequested = false, joy = { x: 0, y: 0, active: false }, runHeld = false, brakeHeld = false;
 var toastTimer = 0, clockTimer = 0, miniTimer = 0, saveTimer = 0, elapsed = 0, promptTextNow = '';
-var fps = 0, fpsFrames = 0, fpsTime = 0;
+var fps = 0, fpsFrames = 0, fpsTime = 0, lowFpsTimer = 0;
 function toast(msg) { if (!toastEl) { return; } toastEl.textContent = msg; toastEl.classList.add('show'); toastTimer = 3.2; }
 function saveState() {
   try {
@@ -1455,6 +1495,8 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
     if (!state.started) { if (c === 'Enter' || c === 'Space') { if (overlay && !overlay.classList.contains('hidden')) { startGame(); } } return; }
     if (c === 'KeyT') { toggleNight(); } else if (c === 'KeyP') { togglePhone(); } else if (c === 'KeyH') { if (player.mode === 'drive') { honkSound(); } else { toggleHelp(); } }
     else if (c === 'KeyE') { onInteract(); } else if (c === 'KeyV') { toggleView(); } else if (c === 'KeyX') { cancelJob(); }
+    else if (c === 'KeyB') { applySeason(state.season + 1); } else if (c === 'KeyI') { toggleInventory(); }
+    else if (c === 'KeyF') { if (player.money >= 5000) { player.money -= 5000; state.fuel = 100; updateHud(); updateInventory(); toast('Yoqilg\'i to\'ldirildi. -5 000 so\'m'); } else { toast('Pul yetarli emas.'); } }
     else if (c === 'Escape') { if (state.phoneOpen) { togglePhone(false); } else if (state.helpOpen) { toggleHelp(false); } else if (state.started && !state.paused) { setPaused(true); } }
     else if (c === 'Space') { onJump(); }
   });
@@ -1485,6 +1527,7 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
   playBtn.addEventListener('click', function () { if (!state.started) { startGame(); } else { resumeGame(); } });
   overlay.addEventListener('click', function (e) { if (e.target === overlay && state.started && state.paused) { resumeGame(); } });
   phoneClose.addEventListener('click', function () { togglePhone(false); }); phoneCancel.addEventListener('click', function () { cancelJob(); });
+  if (invClose) { invClose.addEventListener('click', function () { toggleInventory(false); }); }
   // Sensorli boshqaruv
   function joyMove(t) { var r = joystickEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, max = r.width * 0.34; var dx = t.clientX - cx, dy = t.clientY - cy, len = Math.sqrt(dx * dx + dy * dy); if (len > max) { dx = dx / len * max; dy = dy / len * max; } joy.x = dx / max; joy.y = dy / max; joy.active = true; joystickKnob.style.transform = 'translate(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px)'; }
   var joyId = null, lookId = null, lookX = 0, lookY = 0;
@@ -1549,10 +1592,13 @@ function addCarDriver(v) {
 }
 function nearestJobCenter() { if (player.mode !== 'walk') { return null; } var best = null, bd = 1e9; for (var i = 0; i < jobCenters.length; i++) { var jc = jobCenters[i], d = dist2(player.x, player.z, jc.x, jc.z); if (d < jc.r + 0.6 && d < bd) { bd = d; best = jc; } } return best; }
 function nearestCar() { var best = null, bd = 1e9; for (var i = 0; i < enterables.length; i++) { var v = enterables[i], dx = player.x - v.x, dz = player.z - v.z, c = Math.cos(v.yaw), s = Math.sin(v.yaw); var lx = dx * c - dz * s, lz = dx * s + dz * c; var ex = Math.max(Math.abs(lx) - v.W / 2, 0), ez = Math.max(Math.abs(lz) - v.L / 2, 0), d = Math.sqrt(ex * ex + ez * ez); if (d < 2.3 && d < bd) { bd = d; best = v; } } return best; }
+function nearestDoor() { if (state.interior) { return null; } var best = null, bd = 1e9; for (var i = 0; i < buildingDoors.length; i++) { var d = buildingDoors[i], dist = Math.sqrt((player.x-d.x)*(player.x-d.x)+(player.z-d.z)*(player.z-d.z)); if (dist < 2.2 && dist < bd) { bd = dist; best = d; } } return best; }
 function updateParkCol(v) { var cs = Math.abs(Math.cos(v.yaw)), sn = Math.abs(Math.sin(v.yaw)); v.parkCol.x = v.x; v.parkCol.z = v.z; v.parkCol.hx = (v.W / 2 + 0.08) * cs + (v.L / 2 + 0.12) * sn; v.parkCol.hz = (v.W / 2 + 0.08) * sn + (v.L / 2 + 0.12) * cs; }
 function interact() {
   if (state.paused || !state.started) { return; }
   if (player.mode === 'drive') { exitCar(); return; }
+  if (state.interior) { exitInterior(); return; }
+  var nd = nearestDoor(); if (nd) { enterInterior(nd.kind); return; }
   var jc = nearestJobCenter(); if (jc) { startJob(jc.id); return; }
   var v = nearestCar(); if (v) { enterCar(v); return; }
   if (state.job) { toast('Xaritadagi yashil nuqtaga boring.'); }
@@ -1602,6 +1648,7 @@ function updateDriving(dt) {
   v.group.position.set(v.x, 0, v.z); v.group.rotation.y = v.yaw;
   var ws = v.kind === 'bus' ? 1.32 : 1; for (var i = 0; i < v.wheels.length; i++) { var w = v.wheels[i]; w.inner.rotation.x -= v.speed * dt / (0.34 * ws); if (w.front) { w.outer.rotation.y = v.steer * 0.95; } }
   player.x = v.x; player.z = v.z; player.yaw = v.yaw; player.faceYaw = v.yaw; player.speed = v.speed;
+  state.fuel = Math.max(0, state.fuel - Math.abs(v.speed) * dt * 0.08); if (state.fuel < 5) { toast('Yoqilg\'i tugamoqda! F bilan to\'ldiring.'); }
   if (v.driverGroup) { v.driverGroup.visible = state.view === 1; }
   if (Math.abs(v.speed) < 0.05 && kf === 0 && !state.phoneOpen) { joyCaption.textContent = 'Mashina'; }
 }
@@ -1652,6 +1699,119 @@ function updateWalk(dt, t) {
   playerMesh.group.visible = state.view === 1;
 }
 
+/* ================= Interyerlar ================= */
+var interiorRoot = new THREE.Group(); interiorRoot.visible = false; scene.add(interiorRoot);
+var interiorColliders = [];
+var interiorSpawn = { x: 0, z: 0, yaw: 0 };
+var interiorExitPos = null;
+function clearInterior() { while (interiorRoot.children.length) { interiorRoot.remove(interiorRoot.children[0]); } interiorColliders = []; }
+function addIBox(w,h,d,mat,x,y,z) { var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; interiorRoot.add(m); interiorColliders.push({x:x+10000,z:z+10000,hx:w/2,hz:d/2}); return m; }
+function buildInterior(kind) {
+  clearInterior();
+  var W = 9, D = 7, H = 3.2;
+  // Floor, ceiling, walls
+  addIBox(W, 0.12, D, M(0xd9c9a8,0.9,0,0.2), 0, 0.06, 0);
+  addIBox(W, 0.12, D, M(0xece6dc,0.9,0,0.2), 0, H+0.06, 0);
+  addIBox(0.15, H, D, M(0xf1e8d4,0.9,0,0.2), -W/2, H/2, 0);
+  addIBox(0.15, H, D, M(0xf1e8d4,0.9,0,0.2), W/2, H/2, 0);
+  addIBox(W, H, 0.15, M(0xf1e8d4,0.9,0,0.2), 0, H/2, -D/2);
+  // front wall with door gap
+  addIBox(W/2-0.7, H, 0.15, M(0xf1e8d4,0.9,0,0.2), -W/4-0.35, H/2, D/2);
+  addIBox(W/2-0.7, H, 0.15, M(0xf1e8d4,0.9,0,0.2), W/4+0.35, H/2, D/2);
+  addIBox(1.4, 0.9, 0.15, M(0xf1e8d4,0.9,0,0.2), 0, H-0.45, D/2);
+  // door marker (no collider)
+  addIBox(1.2, 2.1, 0.05, M(0x6b4426,0.6,0.1,0.4), 0, 1.05, D/2+0.03); interiorColliders.pop();
+  if (kind === 'house') {
+    // divan
+    addIBox(2.6,0.45,1.0,M(0x8a5a3a,0.8,0,0.3), -2.6, 0.225, -1.8);
+    addIBox(2.6,0.35,0.15,M(0x8a5a3a,0.8,0,0.3), -2.6, 0.625, -2.25);
+    // stol
+    addIBox(1.4,0.08,0.8,M(0x6b4a30,0.7,0,0.3), 1.8, 0.78, -0.6);
+    addIBox(0.1,0.7,0.1,M(0x6b4a30,0.7,0,0.3), 1.8, 0.35, -0.6);
+    // kursi
+    addIBox(0.5,0.45,0.5,M(0x3a5a8a,0.8,0,0.3), 1.2, 0.225, 0.6);
+    // TV
+    addIBox(1.6,1.0,0.1,M(0x2a2a2a,0.4,0.2,0.5), 0, 1.6, -D/2+0.12);
+    // gilam
+    addIBox(4.0,0.02,2.4,M(0xa83a3a,0.9,0,0.2), 0, 0.13, 0.5);
+    // oshxona stoli + choynak
+    addIBox(1.2,0.85,0.6,M(0xe0d8c8,0.8,0,0.2), -1.0, 0.425, 2.0);
+    addIBox(0.18,0.2,0.18,M(0x2c7f8c,0.3,0.1,0.8), -1.0, 0.95, 2.0);
+    // deraza
+    addIBox(1.6,1.2,0.05,M(0x8fd0ff,0.3,0,0.5), 2.5, 1.7, -D/2+0.08);
+  } else if (kind === 'mosque') {
+    // gilam naqshli
+    addIBox(7.6,0.03,5.6,M(0x1f6a5a,0.9,0,0.2), 0, 0.13, 0);
+    // ustunlar
+    for (var i=-1;i<=1;i++){ addIBox(0.35,3.0,0.35,M(0xf1e8d4,0.8,0,0.2), i*2.8, 1.5, -1.2); addIBox(0.35,3.0,0.35,M(0xf1e8d4,0.8,0,0.2), i*2.8, 1.5, 1.6); }
+    // mehrob
+    addIBox(2.6,2.4,0.2,M(0xf1e8d4,0.8,0,0.2), 0, 1.2, -D/2+0.15);
+    addIBox(1.8,1.6,0.15,M(0x3fa6a8,0.3,0.3,0.9), 0, 1.3, -D/2+0.28);
+    // qandil
+    addIBox(0.6,0.12,0.6,M(0xffd98a,0.3,0.6,1.0), 0, 2.9, 0);
+    addIBox(0.06,0.6,0.06,M(0xffd98a,0.3,0.6,1.0), 0, 2.6, 0);
+  } else if (kind === 'shop') {
+    // peshtaxta
+    addIBox(6.0,1.0,0.7,M(0x8a6a4a,0.7,0,0.3), 0, 0.5, 2.0);
+    // tokchalar
+    addIBox(6.0,0.12,0.4,M(0x8a6a4a,0.7,0,0.3), 0, 1.3, -2.0);
+    addIBox(6.0,0.12,0.4,M(0x8a6a4a,0.7,0,0.3), 0, 1.9, -2.0);
+    // non/meva qutilari
+    for (var j=-2;j<=2;j++){ addIBox(0.35,0.25,0.35,M(0xd9a14f,0.8,0,0.3), j*1.1, 1.45, -2.0); }
+    // sotuvchi
+    addIBox(0.4,1.6,0.25,M(0x3f7fae,0.8,0,0.3), 2.2, 0.8, 1.3);
+  } else if (kind === 'choyxona') {
+    for (var t=-1;t<=1;t++){ addIBox(1.1,0.08,0.7,M(0xa57a4e,0.8,0,0.3), t*2.6, 0.86, 0); addIBox(0.08,0.75,0.08,M(0x6b4a30,0.7,0,0.3), t*2.6, 0.4, 0); }
+    for (var c=0;c<4;c++){ var ang=c*1.57; addIBox(0.4,0.06,0.4,M(0x6b4a30,0.8,0,0.3), t*2.6+Math.cos(ang)*0.9, 0.48, Math.sin(ang)*0.9); }
+    addIBox(3.0,0.9,0.6,M(0x8a6a4a,0.7,0,0.3), -2.6, 0.45, 2.2);
+  } else if (kind === 'school') {
+    for (var r=0;r<3;r++){ for (var c2=-1;c2<=1;c2++){ addIBox(1.1,0.06,0.5,M(0x6b4a30,0.7,0,0.3), c2*2.2, 0.45, -1.8+r*1.6); addIBox(0.06,0.4,0.06,M(0x6b4a30,0.7,0,0.3), c2*2.2, 0.2, -1.8+r*1.6); } }
+    addIBox(2.6,1.4,0.1,M(0x2a2a2a,0.4,0,0.2), 0, 1.6, -D/2+0.12);
+  } else if (kind === 'hospital') {
+    addIBox(1.9,0.5,0.9,M(0xececec,0.8,0,0.2), -2.5, 0.25, -1.5);
+    addIBox(1.9,0.5,0.9,M(0xececec,0.8,0,0.2), 0.5, 0.25, -1.5);
+    addIBox(1.9,0.5,0.9,M(0xececec,0.8,0,0.2), -2.5, 0.25, 0.5);
+    addIBox(0.6,1.2,0.6,M(0x3f7fae,0.7,0,0.3), 2.6, 0.6, 2.0);
+  } else if (kind === 'police') {
+    addIBox(1.6,0.8,0.8,M(0x8a8a8a,0.7,0,0.3), -2.5, 0.4, -1.5);
+    addIBox(1.2,0.08,0.7,M(0x4a4a4a,0.6,0,0.3), 0, 0.78, -1.5);
+    addIBox(0.5,0.5,0.4,M(0x2a2a2a,0.4,0.2,0.5), 0, 1.1, -1.5);
+    addIBox(0.4,1.6,0.25,M(0x3f7fae,0.8,0,0.3), 2.6, 0.8, 1.0);
+  }
+  // exit door colliders (gap is free)
+  addIBox(W/2-0.7, 0.1, D, M(0x000000,1,0,0), -W/2, 0.05, 0).material.visible=false;
+}
+function enterInterior(kind) {
+  if (!state.started || state.paused) { return; }
+  // save exit pos
+  interiorExitPos = { x: player.x, z: player.z, yaw: player.yaw };
+  buildInterior(kind);
+  state.interior = kind;
+  // teleport player inside
+  var fade = fadeEl; fade.classList.add('show');
+  setTimeout(function(){
+    player.x = 0; player.z = 2.5; player.y = 0; player.vy = 0; player.yaw = PI; player.faceYaw = PI;
+    interiorRoot.position.set(10000, 0, 10000);
+    interiorRoot.visible = true;
+    // offset player to interior world coords
+    player.x += 10000; player.z += 10000;
+    interiorSpawn = { x: 10000, z: 10002.5, yaw: PI };
+    if (player.mode === 'drive') { /* cannot drive inside */ }
+    fade.classList.remove('show');
+    toast('Ichkaridasiz. Chiqish uchun eshik oldiga boring va E bosing.');
+  }, 220);
+}
+function exitInterior() {
+  var fade = fadeEl; fade.classList.add('show');
+  setTimeout(function(){
+    interiorRoot.visible = false;
+    if (interiorExitPos) { player.x = interiorExitPos.x; player.z = interiorExitPos.z; player.yaw = interiorExitPos.yaw; player.faceYaw = interiorExitPos.yaw; player.y=0; player.vy=0; }
+    state.interior = null;
+    fade.classList.remove('show');
+    toast('Tashqaridasiz.');
+  }, 220);
+}
+
 /* ================= Kamera ================= */
 var camSm = new THREE.Vector3(), camInit = false, lookTarget = new THREE.Vector3();
 function updateCamera(dt, t) {
@@ -1693,7 +1853,7 @@ function updatePrompt(dt) {
   promptTick -= dt; if (promptTick > 0) { return; } promptTick = 0.1;
   var txt = '';
   if (player.mode === 'drive') { var v = player.car; if (v && Math.abs(v.speed) < 1.8) { txt = 'Mashinadan tushish — ' + v.name; } }
-  else { var jc = nearestJobCenter(); if (jc) { txt = jc.prompt + ' — ' + jc.title; } else { var nc = nearestCar(); if (nc) { txt = 'Mashinaga o\'tirish — ' + nc.name; } } }
+  else { var jc = nearestJobCenter(); if (jc) { txt = jc.prompt + ' — ' + jc.title; } else { var nd = nearestDoor(); if (nd) { txt = 'E: kiring — ' + nd.label; } else { var nc = nearestCar(); if (nc) { txt = 'Mashinaga o\'tirish — ' + nc.name; } } } }
   if (txt !== promptTextNow) { promptTextNow = txt; promptText.textContent = txt; promptEl.classList.toggle('show', !!txt); touchActionBtn.classList.toggle('ready', !!txt); }
 }
 function drawMini() {
@@ -1721,6 +1881,23 @@ function updateVisuals(dt, t) {
   for (i = 0; i < waterMats.length; i++) { var wm = waterMats[i]; if (wm && wm.map) { wm.map.offset.x = (wm.map.offset.x + dt * 0.011) % 1; wm.map.offset.y = (wm.map.offset.y + dt * 0.006) % 1; } }
   if (!qualityLow) { for (i = 0; i < n; i++) { var b = dustBase[i]; arr[i * 3] = player.x + b[0] + Math.sin(t * 0.5 + b[3] * 6) * 0.8; arr[i * 3 + 1] = b[1] + Math.sin(t * 0.32 + b[3] * 9) * 0.32; arr[i * 3 + 2] = player.z + b[2] + Math.cos(t * 0.42 + b[3] * 5) * 0.8; } dustGeo.attributes.position.needsUpdate = true; }
   if (ripples && ripples.length) { for (i = 0; i < ripples.length; i++) { var rp = ripples[i]; if (rp && rp.scale) { var sc = 1 + 0.35 * Math.sin(t * 1.3 + i); rp.scale.set(sc, sc, 1); } } }
+  // Ob-havo
+  if (weatherPts) {
+    var isRain = state.season === 2, isSnow = state.season === 3;
+    weatherPts.visible = isRain || isSnow;
+    if (weatherPts.visible) {
+      weatherPts.material.color.copy(srgb(isSnow ? 0xffffff : 0xbfd8ff));
+      weatherPts.material.size = isSnow ? 0.18 : 0.1;
+      var arrw = weatherGeo.attributes.position.array;
+      for (i = 0; i < weatherBase.length; i++) {
+        arrw[i*3] = player.x + weatherBase[i][0] + Math.sin(t*0.3+i)*0.4;
+        arrw[i*3+1] -= (isSnow ? 1.2 : 4.0) * dt;
+        if (arrw[i*3+1] < 0.2) { arrw[i*3+1] = 12; arrw[i*3] = player.x + (Math.random()-0.5)*60; arrw[i*3+2] = player.z + (Math.random()-0.5)*60; }
+        arrw[i*3+2] = player.z + weatherBase[i][2] + Math.cos(t*0.25+i)*0.4;
+      }
+      weatherGeo.attributes.position.needsUpdate = true;
+    }
+  }
 }
 
 /* ================= Asosiy sikl ================= */
@@ -1735,6 +1912,7 @@ function frame(nowArg) {
   }
   if (!state.paused) {
     elapsed += dt; state.clock += dt * 3; if (state.clock >= 1440) { state.clock -= 1440; }
+    if (!qualityLow && fps > 0 && fps < 25) { lowFpsTimer += dt; if (lowFpsTimer > 2) { applyQuality(true); lowFpsTimer = 0; toast('Sifat avtomatik pasaytirildi (FPS past).'); } } else { lowFpsTimer = 0; }
     updateVisuals(dt, t); updateTraffic(dt); updateNPCs(dt, t);
     if (player.mode === 'drive') { updateDriving(dt); } else { updateWalk(dt, t); }
     updateJob(dt, t); updateMarkers(t, dt); updatePrompt(dt); updateCamera(dt, t); retargetLights();
@@ -1770,7 +1948,7 @@ win.__dunyo = {
   gotoJob: function (i) { var jc = jobCenters[i]; var sp = findFreeSpot(jc.x, jc.z + 1.8, PLAYER_RADIUS); player.x = sp.x; player.z = sp.z; player.yaw = 0; player.faceYaw = 0; player.y = 0; },
   use: function () { interact(); },
   cancelJob: function () { cancelJob(); },
-  toggleNight: function () { toggleNight(); }, togglePhone: function () { togglePhone(); }, toggleView: function () { toggleView(); }, toggleHelp: function () { toggleHelp(); }, toggleQuality: function () { toggleQuality(); },
+  toggleNight: function () { toggleNight(); }, togglePhone: function () { togglePhone(); }, toggleView: function () { toggleView(); }, toggleHelp: function () { toggleHelp(); }, toggleQuality: function () { toggleQuality(); }, toggleSeason: function () { applySeason(state.season + 1); },
   getTaxi: function () { var v = jobTaxi, c = Math.cos(v.yaw), s = Math.sin(v.yaw); for (var k = 0; k < 14; k++) { var lx = -(v.W / 2 + 1.0), lz = -v.L * 0.35 + k * 0.25, wx = v.x + lx * c + lz * s, wz = v.z - lx * s + lz * c; if (!collidesAt(wx, wz, 0.42)) { player.x = wx; player.z = wz; break; } } player.yaw = 0; player.faceYaw = 0; return nearestCar() ? nearestCar().name : null; },
   enterNearest: function () { var v = nearestCar(); if (v) { enterCar(v); return v.name; } return null; },
   placeCar: function (x, z, yaw, speed) { var v = player.car; if (!v) { return false; } v.x = x; v.z = z; if (yaw !== undefined) { v.yaw = yaw; } if (speed !== undefined) { v.speed = speed; } v.group.position.set(x, 0, z); v.group.rotation.y = v.yaw; player.x = x; player.z = z; player.yaw = v.yaw; player.faceYaw = v.yaw; return true; },
