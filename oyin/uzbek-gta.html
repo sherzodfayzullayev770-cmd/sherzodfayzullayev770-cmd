@@ -212,8 +212,6 @@ body.touch.help-open .touch-phone{opacity:0;pointer-events:none}
       <button class="mini-btn" id="appMap" type="button">Xarita</button>
       <button class="mini-btn" id="appClothes" type="button">Kiyim</button>
       <button class="mini-btn" id="appSettings" type="button">Sozlamalar</button>
-      <button class="mini-btn" id="appBuildings" type="button">Yangi binolar</button>
-      <button class="mini-btn" id="appStats" type="button">Statistika</button>
     </div>
     <div class="phone-sec"><label>ISM</label><div class="val" id="phoneName">—</div></div>
     <div class="phone-sec"><label>PUL</label><div class="val" id="phoneMoney">50 000 so'm</div></div>
@@ -730,7 +728,7 @@ function addWindow(parent, w, h, x, y, z, bars, frameMat, withBack) {
 }
 
 /* ================= Mahalla hovli uylari ================= */
-var yardTrees = [], housesData = [], saleHouses = [], stuntZones = [], packages = [];
+var yardTrees = [], housesData = [], saleHouses = [];
 (function buildMahalla() {
   var walls = [0xf0e2c6, 0xf1c8a4, 0xdde7d1, 0xf4eee1, 0xe9d6ba, 0xd9e3e8], roofs = [0x9a5a43, 0x757b82, 0x587565, 0x7d5e48], gates = [0x2e6cb0, 0x2d8657, 0x923c3a, 0x25878f, 0xc4932a, 0x5d6b79], doors = [0x7a4d2c, 0x2e6c78, 0x8a3b35, 0x6b4426];
   var roofCache = {}, gateCache = {};
@@ -1453,7 +1451,7 @@ function makeVehicle(kind, color, x, z, yaw, enterable, name, trafficCar) {
   addBox(g, W * 0.78, 0.22, 0.34, dark, 0, kind === 'bus' ? 1.35 : (kind === 'damas' ? 1.16 : 0.96), -L * 0.15, false, false);
   addBox(g, W * 0.78, kind === 'bus' ? 0.5 : 0.45, L * 0.36, M(0x2a2f36, 0.9, 0, 0.2), 0, kind === 'bus' ? 1.3 : (kind === 'damas' ? 1.05 : 0.86), L * 0.06, false, false);
   g.position.set(x, 0, z); g.rotation.y = yaw; scene.add(g);
-  var v = { kind: kind, color: color, group: g, L: L, W: W, H: H, wheels: wheels, enterable: !!enterable, name: name || kind, trafficCar: !!trafficCar, x: x, z: z, yaw: yaw, speed: 0, steer: 0, eyeY: eyeY, driverX: -0.37 * (kind === 'bus' ? 1.35 : 1), driverZ: -0.05, collR: kind === 'bus' ? 1.25 : (kind === 'bicycle' ? 0.45 : (kind === 'truck' ? 1.15 : 0.95)), wheelBase: L * 0.56, paintMat: paint, damaged: false, cleanTimer: 0, washTimer: 0, isWashed: false };
+  var v = { kind: kind, color: color, group: g, L: L, W: W, H: H, wheels: wheels, enterable: !!enterable, name: name || kind, trafficCar: !!trafficCar, x: x, z: z, yaw: yaw, speed: 0, steer: 0, eyeY: eyeY, driverX: -0.37 * (kind === 'bus' ? 1.35 : 1), driverZ: -0.05, collR: kind === 'bus' ? 1.25 : (kind === 'bicycle' ? 0.45 : (kind === 'truck' ? 1.15 : 0.95)), wheelBase: L * 0.56, paintMat: paint };
   vehicles.push(v); if (enterable) { enterables.push(v); addParkCol(v); }
   return v;
 }
@@ -1546,7 +1544,6 @@ var PHRASES = ['Assalomu alaykum!', 'Choy ichamizmi?', 'Non juda issiq!', 'Bugun
 function bubbleTex(text) { return drawTex(512, 124, function (c, w, h) { c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(255,252,244,0.96)'; c.strokeStyle = 'rgba(45,38,28,0.85)'; c.lineWidth = 4; var x = 8, y = 8, ww = w - 16, hh = h - 34, r = 22; c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + ww - r, y); c.quadraticCurveTo(x + ww, y, x + ww, y + r); c.lineTo(x + ww, y + hh - r); c.quadraticCurveTo(x + ww, y + hh, x + ww - r, y + hh); c.lineTo(w / 2 + 18, y + hh); c.lineTo(w / 2, h - 6); c.lineTo(w / 2 - 18, y + hh); c.lineTo(x + r, y + hh); c.quadraticCurveTo(x, y + hh, x, y + hh - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#2b241c'; c.textAlign = 'center'; c.textBaseline = 'middle'; var fs = fitFont(c, text, w - 60, 44, '700'); c.font = '700 ' + fs + 'px "Segoe UI", Tahoma, Arial, sans-serif'; c.fillText(text, w / 2, y + hh / 2 + 2); }); }
 
 var npcs = [];
-var fightArenas = [{ x: -12, z: -18 }, { x: 38, z: 24 }, { x: -50, z: 40 }];
 var NPC_CFG = [
   { shirt: 0x3f7fae, pants: 0x2c3340, hair: 0x1e1917, hat: 'dopi', hatColor: 0x1d1d24, height: 1.0 },
   { shirt: 0xe8e2d2, pants: 0x3b3d46, hair: 0x2a211c, height: 0.96, female: true, scarf: 0xc98a3a },
@@ -1556,7 +1553,7 @@ var NPC_CFG = [
   { shirt: 0x6a5a8e, pants: 0x2e3340, hair: 0x1c1714, height: 1.0 }
 ];
 function addNPC(x, z, cfg, opt) {
-  opt = opt || {}; var mesh = makePerson(cfg), n = { mesh: mesh, x: x, z: z, yaw: opt.yaw || 0, phase: opt.phase || (x * 0.7 + z * 0.3), speed: opt.speed || 0, state: opt.state || 'walk', path: opt.path || null, wp: opt.wp || 0, dirSign: opt.dirSign || 1, talk: !!opt.talk, line: 0, bubble: null, timer: 0, homeX: x, homeZ: z, moving: false, cfg: cfg, door: opt.door || null, start: opt.start || null, range: opt.range || 3.4, seat: opt.seat || null, health: 100, aggro: false, knockVx: 0, knockVz: 0, knockTimer: 0, attackTimer: 0 };
+  opt = opt || {}; var mesh = makePerson(cfg), n = { mesh: mesh, x: x, z: z, yaw: opt.yaw || 0, phase: opt.phase || (x * 0.7 + z * 0.3), speed: opt.speed || 0, state: opt.state || 'walk', path: opt.path || null, wp: opt.wp || 0, dirSign: opt.dirSign || 1, talk: !!opt.talk, line: 0, bubble: null, timer: 0, homeX: x, homeZ: z, moving: false, cfg: cfg, door: opt.door || null, start: opt.start || null, range: opt.range || 3.4, seat: opt.seat || null };
   mesh.group.position.set(x, 0, z); mesh.group.rotation.y = n.yaw; mesh.group.userData.dynamic = true; scene.add(mesh.group);
   if (n.talk) { n.bubble = labelSprite(bubbleTex(PHRASES[0]), 2.5, 0.6); n.bubble.position.set(x, 2.3 * (cfg.height || 1), z); n.bubble.visible = false; scene.add(n.bubble); }
   npcs.push(n); return n;
@@ -1593,12 +1590,6 @@ function updateNPCs(dt, t) {
   for (var i = 0; i < npcs.length; i++) {
     var n = npcs[i]; n.moving = false; if (n.hitCooldown) { n.hitCooldown -= dt; }
     var _nd = Math.hypot(n.x - px, n.z - pz); var _npcDist = qualityLow ? (ultraLow ? 20 : 30) : 45; n.mesh.group.visible = _nd < _npcDist; if (n.bubble && _nd >= 60) { n.bubble.visible = false; }
-    // knockback
-    if (n.knockTimer > 0) { n.knockTimer -= dt; n.x += n.knockVx * dt; n.z += n.knockVz * dt; n.knockVx *= Math.pow(0.85, dt * 60); n.knockVz *= Math.pow(0.85, dt * 60); n.mesh.group.position.set(n.x, 0, n.z); if (n.knockTimer <= 0) { n.knockVx = 0; n.knockVz = 0; n.knockTimer = 0; } }
-    if (n.knocked && n.health <= 0 && n.aggro) { n.aggro = false; state.fightEnemies = Math.max(0, state.fightEnemies - 1); if (state.fightEnemies <= 0) { addMoney(20000); toast('Urush yutildi! +20 000 so\'m'); } }
-    // aggro attack
-    if (n.aggro && _nd < 2.0 && player.mode === 'walk' && state.health > 0) { n.attackTimer -= dt; if (n.attackTimer <= 0) { n.attackTimer = 1.1; damagePlayer(10); } }
-    if (n.knocked) { n.mesh.group.position.set(n.x, 0, n.z); n.mesh.group.rotation.y = n.yaw; applyPose(n.mesh, 0, 0, false, t + i, false); continue; }
     if (n.talk) {
       var dx = px - n.x, dz = pz - n.z, d = Math.sqrt(dx * dx + dz * dz);
       if (player.mode === 'walk' && d < n.range) {
@@ -1631,7 +1622,7 @@ function updateNPCs(dt, t) {
 }
 
 // O'yinchi
-var player = { x: -62, z: -36, y: 0, vy: 0, yaw: PI, mode: 'walk', car: null, speed: 0, anim: 0, moving: false, name: 'Mehmon', money: 50000, hat: 'none', startMoney: 50000, health: 100, armor: 0, hunger: 100, fatigue: 100, shirtIdx: 0, punchCombo: 0, punchTimer: 0, blocking: false };
+var player = { x: -62, z: -36, y: 0, vy: 0, yaw: PI, mode: 'walk', car: null, speed: 0, anim: 0, moving: false, name: 'Mehmon', money: 50000, hat: 'none', startMoney: 50000, health: 100, armor: 0, hunger: 100, fatigue: 100, shirtIdx: 0 };
 var playerMesh = makePerson({ shirt: 0x2c6b9e, pants: 0x2d3442, hair: 0x1e1815, hat: 'dopi', hatColor: 0x1f1f27, height: 1.02, player: true });
 playerMesh.group.userData.dynamic = true;
 scene.add(playerMesh.group);
@@ -1699,7 +1690,7 @@ function applySeason(i) {
 
 /* ================= Holat, saqlash, UI ================= */
 var STORAGE_KEY = 'uzbek_gta_real_hayot_v1';
-var state = { started: false, paused: true, phoneOpen: false, helpOpen: false, view: 0, job: null, clock: 540, testLook: false, running: false, season: 0, fuel: 100, interior: null, inventoryOpen: false, wanted: 0, wantedTimer: 0, lastCrime: 0, health: 100, armor: 0, radioOn: false, ownedHouse: null, busRide: null, clothesOpen: false, bankBalance: 0, packages: 0, totalPackages: 10, fightsWon: 0, distanceWalked: 0, blocking: false, punchCooldown: 0, fightEnemies: 0 };
+var state = { started: false, paused: true, phoneOpen: false, helpOpen: false, view: 0, job: null, clock: 540, testLook: false, running: false, season: 0, fuel: 100, interior: null, inventoryOpen: false, wanted: 0, wantedTimer: 0, lastCrime: 0, health: 100, armor: 0, radioOn: false, ownedHouse: null, busRide: null, clothesOpen: false };
 var SEASONS = ['Bahor', 'Yoz', 'Kuz', 'Qish'];
 var fuelLevel = 100;
 var camPitch = -0.06, driveLookYaw = 0, driveLookPitch = -0.05, thirdDist = THIRD_DIST;
@@ -1741,58 +1732,6 @@ function updateHud() {
   updateStatus();
 }
 function addMoney(n) { player.money = Math.max(0, player.money + n); updateHud(); saveState(); }
-function damagePlayer(n) {
-  if (state.armor > 0) { var a = Math.min(state.armor, n); state.armor -= a; n -= a; }
-  state.health = Math.max(0, state.health - n); player.health = state.health;
-  updateHud();
-  if (state.health <= 0) { respawnPlayer(); }
-}
-var bloodParticles = [];
-function spawnBlood(x, z) {
-  for (var i = 0; i < 8; i++) {
-    var m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 4, 3), new THREE.MeshBasicMaterial({ color: 0xcc2222 }));
-    m.position.set(x + (Math.random()-0.5)*0.4, 1.0, z + (Math.random()-0.5)*0.4);
-    m.userData = { vx: (Math.random()-0.5)*3, vz: (Math.random()-0.5)*3, vy: 2 + Math.random()*2, life: 0.6 };
-    scene.add(m); bloodParticles.push(m);
-  }
-}
-function updateBlood(dt) {
-  for (var i = bloodParticles.length - 1; i >= 0; i--) {
-    var m = bloodParticles[i]; var u = m.userData; u.life -= dt; m.position.x += u.vx*dt; m.position.z += u.vz*dt; m.position.y += u.vy*dt; u.vy -= 9*dt; if (u.life <= 0 || m.position.y < 0) { scene.remove(m); bloodParticles.splice(i,1); } else { m.scale.setScalar(u.life/0.6); }
-  }
-}
-function respawnPlayer() {
-  state.health = 100; player.health = 100; state.armor = 0; player.money = Math.max(0, player.money - 5000);
-  player.x = -62; player.z = -36; player.mode='walk'; player.car=null;
-  toast('Hushidan ketding. Kasalxonaga yetkazilding. -5 000 so\'m');
-  updateHud(); saveState();
-}
-function punch() {
-  if (player.punchTimer > 0) { return; }
-  player.punchTimer = 0.32;
-  player.punchCombo = (player.punchCombo + 1) % 3;
-  var combo = player.punchCombo, hit = false;
-  for (var i = 0; i < npcs.length; i++) {
-    var n = npcs[i]; if (n.knocked) { continue; }
-    var d = Math.hypot(n.x - player.x, n.z - player.z);
-    if (d > 2.5) { continue; }
-    var ang = Math.atan2(n.x - player.x, n.z - player.z);
-    if (Math.abs(wrapAngle(ang - player.yaw)) > 1.3) { continue; }
-    hit = true;
-    var dmg = combo === 2 ? 40 : 22;
-    n.health -= dmg;
-    var dd = d || 1, kb = combo === 2 ? 5 : 3;
-    n.knockVx = ((n.x - player.x) / dd) * kb;
-    n.knockVz = ((n.z - player.z) / dd) * kb;
-    n.knockTimer = 0.35;
-    spawnBlood(n.x, n.z);
-    if (n.health <= 0) { n.health = 0; n.knocked = true; n.knockTimer = 2.0; (function (nn) { setTimeout(function () { nn.knocked = false; nn.health = 100; nn.aggro = false; }, 2000); })(n); state.fightsWon++; toast('Nokaut!'); }
-    else if (Math.random() < 0.3) { n.knocked = true; n.knockTimer = 1.6; (function (nn) { setTimeout(function () { nn.knocked = false; nn.health = 100; }, 1600); })(n); toast('Yiqildi!'); }
-    if (!n.aggro) { n.aggro = true; }
-    toast('Musht! -' + dmg);
-  }
-  if (!hit) { toast('Xato!'); }
-}
 function togglePhone(force) {
   if (!state.started) { return; } state.phoneOpen = force !== undefined ? !!force : !state.phoneOpen; phoneEl.classList.toggle('show', state.phoneOpen); updateHud();
 }
@@ -1842,12 +1781,11 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
     if (c === 'KeyT') { toggleNight(); } else if (c === 'KeyP') { togglePhone(); } else if (c === 'KeyH') { if (player.mode === 'drive') { toast('Bip!'); } else { toggleHelp(); } }
     else if (c === 'KeyE') { onInteract(); } else if (c === 'KeyV') { toggleView(); } else if (c === 'KeyX') { cancelJob(); }
     else if (c === 'KeyB') { applySeason(state.season + 1); } else if (c === 'KeyI') { toggleInventory(); } else if (c === 'KeyM') { toggleMinimap(); } else if (c === 'KeyR') { if (player.mode === 'drive' && player.car) { changeCarColor(player.car); } else { var _nc = nearestCar(); if (_nc) { changeCarColor(_nc); } else { toast('Mashina yaqinida turing.'); } } } else if (c === 'KeyQ') { if (player.mode === 'drive') { toggleRadio(); } }
-    else if (c === 'KeyF') { if (player.mode === 'walk') { punch(); } else if (player.money >= 5000) { player.money -= 5000; state.fuel = 100; updateHud(); updateInventory(); toast('Yoqilg\'i to\'ldirildi. -5 000 so\'m'); } else { toast('Pul yetarli emas.'); } }
-    else if (c === 'KeyC') { if (player.mode === 'walk') { state.blocking = true; } }
+    else if (c === 'KeyF') { if (player.money >= 5000) { player.money -= 5000; state.fuel = 100; updateHud(); updateInventory(); toast('Yoqilg\'i to\'ldirildi. -5 000 so\'m'); } else { toast('Pul yetarli emas.'); } }
     else if (c === 'Escape') { if (state.phoneOpen) { togglePhone(false); } else if (state.helpOpen) { toggleHelp(false); } else if (state.started && !state.paused) { setPaused(true); } }
     else if (c === 'Space') { onJump(); }
   });
-  doc.addEventListener('keyup', function (e) { var c = e.code || e.key; keys[c] = false; if (c === 'KeyC') { state.blocking = false; } });
+  doc.addEventListener('keyup', function (e) { keys[e.code || e.key] = false; });
   win.addEventListener('blur', function () { keys = {}; joy.x = 0; joy.y = 0; joy.active = false; runHeld = false; brakeHeld = false; });
   doc.addEventListener('mousemove', function (e) {
     if (!state.started || state.paused || state.phoneOpen) { return; }
@@ -1862,13 +1800,6 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
     else if (state.started && !state.paused) { setPaused(true); }
   });
   doc.addEventListener('visibilitychange', function () { if (doc.hidden && state.started && !state.paused) { setPaused(true); } });
-  doc.addEventListener('mousedown', function (e) {
-    if (!state.started || state.paused || state.phoneOpen || player.mode !== 'walk') { return; }
-    if (e.button === 0) { punch(); }
-    if (e.button === 2) { state.blocking = true; }
-  });
-  doc.addEventListener('mouseup', function (e) { if (e.button === 2) { state.blocking = false; } });
-  doc.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   win.addEventListener('beforeunload', saveState); win.addEventListener('pagehide', saveState);
   // Bosh ekran
   nameForm.addEventListener('submit', function (e) {
@@ -1887,9 +1818,6 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
   if (appMap) { appMap.addEventListener('click', function () { toggleMinimap(); toast('Xarita rejimi'); }); }
   if (appClothes) { appClothes.addEventListener('click', function () { cycleClothes(); }); }
   if (appSettings) { appSettings.addEventListener('click', function () { toggleQuality(); applySeason(state.season + 1); toggleNight(); }); }
-  var appBuildings = $('appBuildings'), appStats = $('appStats');
-  if (appBuildings) { appBuildings.addEventListener('click', function () { toast('Binolar: Kasalxona, Maktab, Bank, Politsiya, Oshxona, Mehmonxona, Uylar'); }); }
-  if (appStats) { appStats.addEventListener('click', function () { toast('Paketlar: ' + state.packages + '/' + state.totalPackages + '  Janglar: ' + state.fightsWon + '  Bank: ' + state.bankBalance); }); }
   if (invClose) { invClose.addEventListener('click', function () { toggleInventory(false); }); }
   // Sensorli boshqaruv
   function joyMove(t) { var r = joystickEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, max = r.width * 0.34; var dx = t.clientX - cx, dy = t.clientY - cy, len = Math.sqrt(dx * dx + dy * dy); if (len > max) { dx = dx / len * max; dy = dy / len * max; } joy.x = dx / max; joy.y = dy / max; joy.active = true; joystickKnob.style.transform = 'translate(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px)'; }
@@ -1995,23 +1923,6 @@ function interact() {
   for (var fi = 0; fi < FOOD_SPOTS.length; fi++) { var fs = FOOD_SPOTS[fi]; if (Math.hypot(player.x - fs.x, player.z - fs.z) < 2.2) { if (player.money < fs.price) { toast('Pul yetarli emas.'); return; } player.money -= fs.price; player.hunger = Math.min(100, player.hunger + fs.hunger); updateHud(); saveState(); toast(fs.label + ' sotib olindi. -' + fs.price + ' so\'m'); return; } }
   // Choy ichish
   for (var ti = 0; ti < TEA_SPOTS.length; ti++) { var ts = TEA_SPOTS[ti]; if (Math.hypot(player.x - ts.x, player.z - ts.z) < 2.2) { if (player.money < 1500) { toast('Pul yetarli emas.'); return; } player.money -= 1500; player.fatigue = Math.min(100, player.fatigue + 40); updateHud(); saveState(); toast('Choy ichildi. -1 500 so\'m'); return; } }
-  // Ko'cha urishi
-  for (var fai = 0; fai < fightArenas.length; fai++) {
-    var fa = fightArenas[fai];
-    if (Math.hypot(player.x - fa.x, player.z - fa.z) < 3.0) {
-      // spawn 2 fighters if not already
-      if (state.fightEnemies <= 0) {
-        state.fightEnemies = 2;
-        for (var fi2 = 0; fi2 < 2; fi2++) {
-          var ang = (fi2 * PI) + Math.random();
-          addNPC(fa.x + Math.cos(ang)*2.5, fa.z + Math.sin(ang)*2.5, NPC_CFG[(fi2+2)%NPC_CFG.length], { state:'idle', yaw: ang+PI, speed:0 });
-          var last = npcs[npcs.length-1]; last.aggro = true; last.health = 60;
-        }
-        toast('Urush boshlandi! Musht ishlating.');
-      }
-      return;
-    }
-  }
   var nd = nearestDoor();
   if (nd && nd.kind === 'shop') { cycleClothes(); return; }
   if (nd && nd.kind === 'house') {
@@ -2027,18 +1938,6 @@ function interact() {
       // uxla
       state.clock = 540; player.health = 100; player.hunger = Math.min(100, player.hunger + 30); player.fatigue = 100; applyNight(false); updateHud(); saveState(); toast('Uyqudan keyin ertalab. Sog\'liq tiklandi.'); return;
     }
-  }
-  if (nd && nd.kind === 'hospital') { if (player.money < 10000) { toast('Pul yetarli emas.'); return; } player.money -= 10000; state.health = 100; player.health = 100; updateHud(); saveState(); toast('Davolandi. -10 000 so\'m'); return; }
-  if (nd && nd.kind === 'atm') {
-    if (state.bankBalance > 0) { var w = Math.min(state.bankBalance, 10000); state.bankBalance -= w; player.money += w; toast('Bankdan ' + w + ' so\'m olindi.'); }
-    else if (player.money >= 10000) { player.money -= 10000; state.bankBalance += 10000; toast('Bankga 10 000 so\'m qo\'yildi.'); }
-    else { toast('Pul yetarli emas.'); }
-    updateHud(); saveState(); return;
-  }
-  if (nd && nd.kind === 'repair') {
-    if (player.mode !== 'drive' || !player.car) { toast('Mashinada turing.'); return; }
-    if (player.money < 8000) { toast('Pul yetarli emas.'); return; }
-    player.money -= 8000; player.car.damaged = false; player.car.speed = player.car.maxSpeed; updateHud(); saveState(); toast('Mashina ta\'mirlandi. -8 000 so\'m'); return;
   }
   if (nd) { enterInterior(nd.kind); return; }
   var jc = nearestJobCenter(); if (jc) { startJob(jc.id); return; }
@@ -2128,20 +2027,6 @@ function updateDriving(dt) {
   var ws = v.kind === 'bus' ? 1.32 : 1; for (var i = 0; i < v.wheels.length; i++) { var w = v.wheels[i]; w.inner.rotation.x -= v.speed * dt / (0.34 * ws); if (w.front) { w.outer.rotation.y = v.steer * 0.95; } }
   player.x = v.x; player.z = v.z; player.yaw = v.yaw; player.faceYaw = v.yaw; player.speed = v.speed;
   state.fuel = Math.max(0, state.fuel - Math.abs(v.speed) * dt * 0.03); if (state.fuel < 5) { toast('Yoqilg\'i tugamoqda! F bilan to\'ldiring.'); }
-  // Tramplin / stunt
-  for (var si = 0; si < stuntZones.length; si++) {
-    var sz = stuntZones[si];
-    if (!sz.used && Math.hypot(v.x - sz.x, v.z - sz.z) < 3.5 && Math.abs(v.speed) > 9) {
-      sz.used = true; toast('Stunt! +5 000 so\'m'); addMoney(5000);
-      (function (zz) { setTimeout(function () { zz.used = false; }, 8000); })(sz);
-    }
-  }
-  // Mashina yuvish zonasi
-  if (Math.hypot(v.x - 60, v.z - 30) < 4) {
-    if (!v.washTimer) { v.washTimer = 5; toast('Mashina yuvilmoqda...'); }
-    v.washTimer -= dt;
-    if (v.washTimer <= 0) { v.washTimer = 0; v.dirty = false; if (player.money >= 3000) { player.money -= 3000; toast('Mashina tozalandi. -3 000 so\'m'); } else { toast('Pul yetarli emas.'); } updateHud(); saveState(); }
-  } else { v.washTimer = 0; }
   if (v.driverGroup) { v.driverGroup.visible = state.view === 1; }
   if (Math.abs(v.speed) < 0.05 && kf === 0 && !state.phoneOpen) { joyCaption.textContent = 'Mashina'; }
 }
@@ -2207,8 +2092,6 @@ function updateBusRide(dt) {
 
 /* ================= Piyoda yurish ================= */
 function updateWalk(dt, t) {
-  if (player.punchTimer > 0) { player.punchTimer -= dt; }
-  state.blocking = state.blocking && (keys.KeyC || false);
   var f = ((keys.KeyW || keys.ArrowUp) ? 1 : 0) - ((keys.KeyS || keys.ArrowDown) ? 1 : 0), s = ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
   if (joy.active) { f += -joy.y; s += joy.x; }
   var run = !!(keys.ShiftLeft || keys.ShiftRight || runHeld), len = Math.sqrt(f * f + s * s); if (len > 1) { f /= len; s /= len; len = 1; }
@@ -2231,87 +2114,9 @@ function updateWalk(dt, t) {
   player.moving = moving;
   playerMesh.group.position.set(player.x, player.y, player.z); playerMesh.group.rotation.y = player.faceYaw;
   applyPose(playerMesh, player.anim, moving ? (run ? 1.1 : 0.82) : 0, moving, t, false);
-  if (player.punchTimer > 0) { playerMesh.armR.rotation.x = -1.4; playerMesh.armL.rotation.x = 0.2; }
-  if (state.blocking) { playerMesh.armL.rotation.x = -0.9; playerMesh.armR.rotation.x = -0.9; }
   if (player.y > 0.05) { playerMesh.legL.rotation.x = -0.45; playerMesh.legR.rotation.x = 0.35; playerMesh.kneeL.rotation.x = -0.75; playerMesh.kneeR.rotation.x = -0.35; playerMesh.armL.rotation.x = 0.5; playerMesh.armR.rotation.x = 0.4; }
-  // Yashirin paketlar
-  for (var pki = 0; pki < packages.length; pki++) {
-    var pk = packages[pki];
-    if (pk.collected) { continue; }
-    if (Math.hypot(player.x - pk.x, player.z - pk.z) < 1.6) {
-      pk.collected = true; scene.remove(pk.mesh); state.packages++;
-      addMoney(5000); toast('Paket topildi! ' + state.packages + '/' + state.totalPackages + '  +5 000 so\'m');
-    }
-  }
   playerMesh.group.visible = state.view === 1;
 }
-
-/* ================= Yangi binolar va uylar ================= */
-(function buildNewPlaces() {
-  function building(x, z, w, d, h, color, sign, signColor) {
-    addBox(scene, w, 0.2, d, M(0x9a9a9a, 0.9, 0, 0.1), x, 0.1, z, false, true);
-    addBox(scene, w, h, d, M(color, 0.85, 0, 0.2), x, h / 2, z, true, true);
-    addBox(scene, w + 0.2, 0.3, d + 0.2, M(0x7a7a7a, 0.9, 0, 0.1), x, h + 0.15, z, true, false);
-    if (sign) { addSign(sign, signColor || '#ffffff', '#1c2a3a', '', 2.6, 0.7, x, h + 0.6, z + d / 2 + 0.05, 0, scene, 0.05); }
-    addBoxCol(x, z, w, d);
-  }
-  building(80, -80, 12, 10, 5, 0xf2f2f2, 'KASALXONA', '#cc2222');
-  building(-120, 80, 14, 12, 6, 0xe8e0d0, 'MAKTAB', '#1f5e9a');
-  building(0, 80, 12, 10, 6, 0xd9e2ee, 'BANK', '#1f5e9a');
-  building(120, 80, 14, 12, 5, 0xd0d0d0, 'POLITSIYA BO\'LIMI', '#1c2a3a');
-  building(-80, -80, 10, 9, 4, 0xf0e6d2, 'OSH XONA', '#8a3a1f');
-  building(160, -40, 12, 10, 5, 0xe8e0d8, 'MEHMONXONA', '#1f5e9a');
-  // ko'p qavatli uylar
-  for (var ai = 0; ai < 4; ai++) {
-    var ax = 200 + (ai % 2) * 18, az = (ai < 2 ? -20 : 40) + (ai % 2) * 12;
-    building(ax, az, 14, 12, 16 + (ai % 2) * 2, 0xc9c2b4, 'TURAR JOY', '#1c2a3a');
-  }
-  for (var ai2 = 0; ai2 < 4; ai2++) {
-    var ax2 = -200 + (ai2 % 2) * 18, az2 = (ai2 < 2 ? -20 : 40) + (ai2 % 2) * 12;
-    building(ax2, az2, 14, 12, 16 + (ai2 % 2) * 2, 0xc9c2b4, 'TURAR JOY', '#1c2a3a');
-  }
-  // yangi sotiladigan uylar
-  var newHouses = [{ x: 95, z: -55 }, { x: 105, z: -55 }, { x: -95, z: -55 }, { x: -105, z: -55 }, { x: 0, z: -120 }];
-  for (var hi = 0; hi < newHouses.length; hi++) {
-    var hh = newHouses[hi];
-    // simple house
-    addBox(scene, 7, 0.15, 6, M(0x8a6a4a, 0.85, 0, 0.2), hh.x, 0.075, hh.z, false, true);
-    addBox(scene, 7, 2.6, 6, M(0xe8dcc8, 0.9, 0, 0.2), hh.x, 1.3, hh.z, true, true);
-    addBox(scene, 7.2, 0.5, 6.2, M(0x8a3a2a, 0.9, 0, 0.2), hh.x, 2.85, hh.z, true, false);
-    addBoxCol(hh.x, hh.z, 7, 6);
-    // door
-    buildingDoors.push({ x: hh.x, z: hh.z + 3.1, yaw: 0, kind: 'house', label: 'Uy' });
-    saleHouses.push({ x: hh.x, z: hh.z, sold: false });
-    // sign
-    addSign('SOTILADI\n5 000 000', '#1f5e9a', '#ffffff', '', 1.6, 0.8, hh.x, 2.0, hh.z + 3.2, 0, scene, 0.05);
-  }
-  // bank ATM marker
-  addBox(scene, 0.6, 1.4, 0.4, M(0x2a3a5a, 0.4, 0.6, 0.5), 2, 0.7, 80, false, false);
-  buildingDoors.push({ x: 2, z: 80.5, yaw: 0, kind: 'atm', label: 'ATM' });
-  // hospital door
-  buildingDoors.push({ x: 80, z: -74.5, yaw: 0, kind: 'hospital', label: 'Kasalxona' });
-  // car wash zone
-  addBox(scene, 8, 0.05, 5, M(0x6a8aa0, 0.5, 0.3, 0.5), 60, 0.025, 30, false, true);
-  addSign('MASHINA YUVISH', '#1f5e9a', '#ffffff', '', 2.4, 0.6, 60, 1.2, 30, 0, scene, 0.05);
-  // repair shop
-  building(140, 30, 9, 8, 4, 0xd0c8b8, 'USTAXONA', '#1c2a3a');
-  buildingDoors.push({ x: 140, z: 34.5, yaw: 0, kind: 'repair', label: 'Ustaxona' });
-  // stunt ramps
-  for (var ri = 0; ri < 3; ri++) {
-    var rx = [-40, 50, -20][ri], rz = [30, -40, 60][ri];
-    var ramp = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 4), M(0x888888, 0.6, 0.3, 0.4));
-    ramp.position.set(rx, 0.2, rz); ramp.rotation.x = -0.25; ramp.castShadow = true; scene.add(ramp);
-    stuntZones.push({ x: rx, z: rz, used: false });
-  }
-  // hidden packages
-  var pkgPositions = [{x:-50,z:-50},{x:60,z:60},{x:-100,z:30},{x:120,z:-60},{x:0,z:100},{x:-150,z:-100},{x:180,z:20},{x:-30,z:120},{x:90,z:90},{x:-180,z:60}];
-  for (var pi = 0; pi < pkgPositions.length; pi++) {
-    var pp = pkgPositions[pi];
-    var pm = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6), M(0xffcc33,0.5,0.2,0.5));
-    pm.position.set(pp.x, 0.3, pp.z); pm.castShadow = true; scene.add(pm);
-    packages.push({ x: pp.x, z: pp.z, mesh: pm, collected: false });
-  }
-})();
 
 /* ================= Interyerlar ================= */
 var interiorRoot = new THREE.Group(); interiorRoot.userData.interior = true; interiorRoot.visible = false; scene.add(interiorRoot);
@@ -2549,7 +2354,7 @@ function frame(nowArg) {
     elapsed += dt; state.clock += dt * 3; if (state.clock >= 1440) { state.clock -= 1440; }
     player.hunger = Math.max(0, player.hunger - dt * 0.4); player.fatigue = Math.max(0, player.fatigue - dt * 0.25);
     if (!qualityLow && fps > 0 && fps < 25) { lowFpsTimer += dt; if (lowFpsTimer > 2) { applyQuality(true); lowFpsTimer = 0; toast('Sifat avtomatik pasaytirildi (FPS past).'); } } else if (qualityLow && !ultraLow && fps > 0 && fps < 22) { lowFpsTimer += dt; if (lowFpsTimer > 3) { ultraLow = true; lowFpsTimer = 0; toast('Grafika yana yengillashtirildi.'); } } else { lowFpsTimer = 0; }
-    updateVisuals(dt, t); updateTraffic(dt); updateNPCs(dt, t); updateWanted(dt); updatePoliceChaser(dt); updateFootball(dt); updateBlood(dt);
+    updateVisuals(dt, t); updateTraffic(dt); updateNPCs(dt, t); updateWanted(dt); updatePoliceChaser(dt); updateFootball(dt);
     if (player.mode === 'drive') { updateDriving(dt); } else if (player.mode === 'busride') { updateBusRide(dt); } else { updateWalk(dt, t); }
     updateJob(dt, t); updateMarkers(t, dt); updatePrompt(dt); updateCamera(dt, t); retargetLights();
     if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) { toastEl.classList.remove('show'); } }
@@ -2557,10 +2362,13 @@ function frame(nowArg) {
     miniTimer -= dt; if (miniTimer <= 0) { miniTimer = 0.08; drawMini(); }
     saveTimer -= dt; if (saveTimer <= 0) { saveTimer = 6; if (player.mode === 'walk') { saveState(); } }
   }
-  // Guruhlar va meshlar doim ko'rinadi (shahar yo'qolmasin)
-  scene.children.forEach(function (ch) { if (ch.isGroup) { ch.visible = true; } });
-  var _mr = scene.getObjectByName('mergedRoot');
-  if (_mr) { _mr.children.forEach(function (m) { m.visible = true; }); }
+  // Guruhlarni masofaga qarab berkitish o'chirildi (noto'g'ri markaz sabab shahar yo'qolardi).
+  scene.children.forEach(function (ch) {
+    if (!ch.isGroup) { return; }
+    if (ch === interiorRoot) { return; }
+    if (ch.userData && ch.userData.dynamic) { return; }
+    if (ch.visible === false && !(ch.userData && ch.userData.keepHidden)) { ch.visible = true; }
+  });
   renderer.render(scene, camera);
 }
 
