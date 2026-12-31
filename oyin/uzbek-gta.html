@@ -158,6 +158,11 @@ body.touch.help-open .touch-phone{opacity:0;pointer-events:none}
     <div class="stat"><span class="stat-ico ico-money"></span><span id="moneyText">50 000 so'm</span></div>
     <div class="stat"><span class="stat-ico ico-time"></span><span id="clockText">09:00</span></div>
   </div>
+  <div id="statusPanel" style="position:absolute;bottom:16px;left:16px;width:220px;padding:8px 10px;border-radius:12px;background:rgba(8,20,34,.62);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);pointer-events:none;">
+    <div style="display:flex;align-items:center;margin-bottom:4px;"><span style="font-size:11px;margin-right:6px;">❤</span><div style="flex:1;height:8px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;"><div id="healthBar" style="height:100%;width:100%;background:#e23a3a;"></div></div></div>
+    <div style="display:flex;align-items:center;margin-bottom:4px;"><span style="font-size:11px;margin-right:6px;">🛡</span><div style="flex:1;height:8px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;"><div id="armorBar" style="height:100%;width:0%;background:#3d8bff;"></div></div></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;"><span id="wantedText">Qidiruv: 0★</span><span id="radioText">Radio: o'ch</span></div>
+  </div>
   <div class="minimap" id="minimap"><canvas id="miniCanvas" width="160" height="160"></canvas><div class="mini-legend"><span><i style="background:#ffcf40"></i>Taksi</span><span><i style="background:#ff8a3c"></i>Non</span><span><i style="background:#3d8bff"></i>Politsiya</span></div></div>
 
   <div class="help-card" id="help">
@@ -253,6 +258,8 @@ function toggleInventory(force) { if (!state.started) { return; } state.inventor
 function toggleMinimap(force) { if (!miniEl) { return; } var show = force !== undefined ? !!force : (miniEl.style.display === 'none'); miniEl.style.display = show ? '' : 'none'; }
 function updateInventory() { if (invBread) { invBread.textContent = (player.bread || 0) + ' ta'; } if (invFuel) { invFuel.textContent = Math.round(state.fuel) + '%'; } if (invMoney) { invMoney.textContent = fmtMoney(player.money); } }
 var moneyText = $('moneyText'), clockText = $('clockText'), miniCanvas = $('miniCanvas'), miniCtx = miniCanvas.getContext('2d'), miniEl = $('minimap');
+var healthBar = $('healthBar'), armorBar = $('armorBar'), wantedText = $('wantedText'), radioText = $('radioText');
+function updateStatus() { if (healthBar) { healthBar.style.width = Math.max(0, Math.min(100, player.health)) + '%'; } if (armorBar) { armorBar.style.width = Math.max(0, Math.min(100, player.armor)) + '%'; } if (wantedText) { var w = state.wanted || 0; wantedText.textContent = 'Qidiruv: ' + (w > 0 ? '★'.repeat(w) : '0★'); } if (radioText) { radioText.textContent = 'Radio: ' + (state.radioOn ? 'yon' : "o'ch"); } }
 var canvas = $('game'), joystickEl = $('joystick'), joystickKnob = $('joystickKnob'), joyCaption = $('joyCaption'), lookZone = $('lookZone');
 var touchDayBtn = $('touchDay'), touchQualityBtn = $('touchQuality'), touchHelpBtn = $('touchHelp'), touchPhoneBtn = $('touchPhone'), touchRunBtn = $('touchRun'), touchJumpBtn = $('touchJump'), touchViewBtn = $('touchView'), touchActionBtn = $('touchAction');
 var isTouch = ('ontouchstart' in win) || (navigator.maxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0);
@@ -272,7 +279,7 @@ var SUN_DIR = new THREE.Vector3(-0.42, 0.76, 0.46).normalize();
 var LAKE = { x: -38, z: 62, rx: 18, rz: 12 };
 var SPAWN = { x: -62, z: -36, yaw: PI };
 var MOUSE_SENS = 0.00215, TOUCH_SENS = 0.0044, THIRD_DIST = 4.6;
-var qualityLow = isTouch, nightState = false, blurred = false;
+var qualityLow = true, nightState = false, blurred = false;
 if (renderer.outputEncoding !== undefined) { renderer.outputEncoding = THREE.sRGBEncoding; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
@@ -352,7 +359,7 @@ var maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.ge
 function drawTex(w, h, fn) {
   var c = doc.createElement('canvas'); c.width = w; c.height = h;
   var x = c.getContext('2d'); fn(x, w, h);
-  var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+  var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = qualityLow ? 1 : maxAniso; t.generateMipmaps = !qualityLow; t.minFilter = qualityLow ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 function tileTex(w, fn) {
   var t = drawTex(w, w, fn); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; return t;
@@ -1345,7 +1352,7 @@ var dustGeo, dustPts, dustBase = [];
 // Ob-havo zarralari (yomg'ir/qor)
 var weatherGeo, weatherPts, weatherBase = [];
 (function () {
-  var n = 90, pos = new Float32Array(n * 3), r = tRnd(909), i;
+  var n = 60, pos = new Float32Array(n * 3), r = tRnd(909), i;
   for (i = 0; i < n; i++) { weatherBase.push([(r()-0.5)*60, 1 + r()*12, (r()-0.5)*60, 0.5 + r()*1.5]); pos[i*3]=(r()-0.5)*60; pos[i*3+1]=1+r()*12; pos[i*3+2]=(r()-0.5)*60; }
   weatherGeo = new THREE.BufferGeometry(); weatherGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   weatherPts = new THREE.Points(weatherGeo, new THREE.PointsMaterial({ color: 0xbfd8ff, size: 0.12, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true })); weatherPts.frustumCulled = false; weatherPts.visible = false; scene.add(weatherPts);
@@ -1432,6 +1439,9 @@ addTraffic(makeVehicle('damas', 0xf0f0eb, 0, 0, HALF, false, 'Damas', true), 'x'
 addTraffic(makeVehicle('nexia', 0x2457a8, 0, 0, PI, false, 'Nexia', true), 'z', 1, 200, -280, 7.2); addDriver(traffic[traffic.length - 1], 0xb34b3f, 0x2a2a2a);
 addTraffic(makeVehicle('bus', 0xf1f2ee, 0, 0, 0, false, 'Avtobus', true), 'z', -1, -200, 280, 6.4); addDriver(traffic[traffic.length - 1], 0x315f92, 0x27313d);
 for (var ti2 = traffic.length - 4; ti2 < traffic.length; ti2++) { var tv2 = traffic[ti2]; if (tv2.axis === 'x') { tv2.x = tv2.pos; tv2.z = tv2.lane; } else { tv2.x = tv2.lane; tv2.z = tv2.pos; } tv2.group.position.set(tv2.x, 0, tv2.z); }
+// Politsiya quvuvchi mashinasi
+var policeChaser = makeVehicle('police', 0xf1f2ee, -200, -200, 0, false, 'Politsiya', false);
+policeChaser.group.userData.dynamic = true; policeChaser.group.visible = false; policeChaser.x = -200; policeChaser.z = -200; policeChaser.yaw = 0; policeChaser.speed = 0;
 
 /* ================= Odamlar: o'yinchi va NPC ================= */
 var P_SKIN = M(0xdca57c, 0.72, 0, 0.32), P_EYE_W = basicMat(0xf4f1ea, { fog: false }), P_EYE_D = basicMat(0x2a1d16, { fog: false }), P_BROW = M(0x2a201a, 0.8, 0, 0.2), P_LIP = M(0x9c5548, 0.7, 0, 0.25), P_SHOE = M(0x24262b, 0.65, 0.05, 0.35);
@@ -1525,8 +1535,8 @@ function addNPC(x, z, cfg, opt) {
 function updateNPCs(dt, t) {
   var px = player.x, pz = player.z;
   for (var i = 0; i < npcs.length; i++) {
-    var n = npcs[i]; n.moving = false;
-    var _nd = Math.hypot(n.x - px, n.z - pz); n.mesh.group.visible = _nd < 70; if (n.bubble && _nd >= 95) { n.bubble.visible = false; }
+    var n = npcs[i]; n.moving = false; if (n.hitCooldown) { n.hitCooldown -= dt; }
+    var _nd = Math.hypot(n.x - px, n.z - pz); n.mesh.group.visible = _nd < 45; if (n.bubble && _nd >= 60) { n.bubble.visible = false; }
     if (n.talk) {
       var dx = px - n.x, dz = pz - n.z, d = Math.sqrt(dx * dx + dz * dz);
       if (player.mode === 'walk' && d < n.range) {
@@ -1559,7 +1569,7 @@ function updateNPCs(dt, t) {
 }
 
 // O'yinchi
-var player = { x: -62, z: -36, y: 0, vy: 0, yaw: PI, mode: 'walk', car: null, speed: 0, anim: 0, moving: false, name: 'Mehmon', money: 50000, hat: 'none', startMoney: 50000 };
+var player = { x: -62, z: -36, y: 0, vy: 0, yaw: PI, mode: 'walk', car: null, speed: 0, anim: 0, moving: false, name: 'Mehmon', money: 50000, hat: 'none', startMoney: 50000, health: 100, armor: 0 };
 var playerMesh = makePerson({ shirt: 0x2c6b9e, pants: 0x2d3442, hair: 0x1e1815, hat: 'dopi', hatColor: 0x1f1f27, height: 1.02 });
 playerMesh.group.userData.dynamic = true;
 scene.add(playerMesh.group);
@@ -1579,7 +1589,7 @@ function applyNight(on) {
   nightState = !!on; var P = nightState ? PAL.night : PAL.day;
   skyMat.uniforms.topColor.value.copy(srgb(P.top)); skyMat.uniforms.horizonColor.value.copy(srgb(P.horizon));
   scene.fog.color.copy(srgb(P.fog)); scene.background.copy(srgb(P.horizon));
-  var far = nightState ? (qualityLow ? 140 : 170) : (qualityLow ? 150 : 180), near = nightState ? (qualityLow ? 30 : 40) : (qualityLow ? 35 : 45); scene.fog.near = near; scene.fog.far = far;
+  var far = nightState ? (qualityLow ? 90 : 170) : (qualityLow ? 130 : 180), near = nightState ? (qualityLow ? 24 : 40) : (qualityLow ? 30 : 45); scene.fog.near = near; scene.fog.far = far;
   hemiLight.color.copy(srgb(P.hemiSky)); hemiLight.groundColor.copy(srgb(P.hemiGround)); hemiLight.intensity = P.hemiI;
   fillLight.color.copy(srgb(P.fill)); fillLight.intensity = P.fillI; sunLight.color.copy(srgb(P.sun)); sunLight.intensity = P.sunI;
   sunGroup.visible = !nightState; moonGroup.visible = nightState; stars.visible = nightState; cloudMat.color.copy(srgb(nightState ? 0x2b3b58 : 0xffffff));
@@ -1614,7 +1624,7 @@ function applySeason(i) {
 
 /* ================= Holat, saqlash, UI ================= */
 var STORAGE_KEY = 'uzbek_gta_real_hayot_v1';
-var state = { started: false, paused: true, phoneOpen: false, helpOpen: false, view: 0, job: null, clock: 540, testLook: false, running: false, season: 0, fuel: 100, interior: null, inventoryOpen: false };
+var state = { started: false, paused: true, phoneOpen: false, helpOpen: false, view: 0, job: null, clock: 540, testLook: false, running: false, season: 0, fuel: 100, interior: null, inventoryOpen: false, wanted: 0, wantedTimer: 0, lastCrime: 0, health: 100, armor: 0, radioOn: false };
 var SEASONS = ['Bahor', 'Yoz', 'Kuz', 'Qish'];
 var fuelLevel = 100;
 var camPitch = -0.06, driveLookYaw = 0, driveLookPitch = -0.05, thirdDist = THIRD_DIST;
@@ -1646,8 +1656,10 @@ function updateHud() {
   if (state.job) {
     if (state.job.id === 'taxi') { jn = 'Taksi haydovchisi'; jt = state.job.stage === 0 ? 'Taksiga o\'tiring (E) va xaritadagi A nuqtasiga boring. Yo\'lovchini olib ketish uchun to\'xtang.' : 'Yo\'lovchi borda. B nuqtasiga yetib boring va to\'xtang. Mukofot: 35 000 so\'m.'; }
     else if (state.job.id === 'delivery') { jn = 'Non yetkazib beruvchi'; jt = 'Nonni olib B nuqtasiga (choyxonaga) piyoda yetkazing. Mukofot: 22 000 so\'m.'; }
+    else if (state.job.id === 'police') { jn = 'Politsiya patruli'; jt = 'Belgilangan nuqtaga boring. Mukofot: 30 000 so\'m.'; }
   }
   phoneJobName.textContent = jn; phoneJobTask.textContent = jt; phoneCancel.classList.toggle('show', !!state.job);
+  updateStatus();
 }
 function addMoney(n) { player.money = Math.max(0, player.money + n); updateHud(); saveState(); }
 function togglePhone(force) {
@@ -1696,7 +1708,7 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
     if (!state.started) { if (c === 'Enter' || c === 'Space') { if (overlay && !overlay.classList.contains('hidden')) { startGame(); } } return; }
     if (c === 'KeyT') { toggleNight(); } else if (c === 'KeyP') { togglePhone(); } else if (c === 'KeyH') { if (player.mode === 'drive') { honkSound(); } else { toggleHelp(); } }
     else if (c === 'KeyE') { onInteract(); } else if (c === 'KeyV') { toggleView(); } else if (c === 'KeyX') { cancelJob(); }
-    else if (c === 'KeyB') { applySeason(state.season + 1); } else if (c === 'KeyI') { toggleInventory(); } else if (c === 'KeyM') { toggleMinimap(); }
+    else if (c === 'KeyB') { applySeason(state.season + 1); } else if (c === 'KeyI') { toggleInventory(); } else if (c === 'KeyM') { toggleMinimap(); } else if (c === 'KeyR') { if (player.mode === 'drive') { toggleRadio(); } }
     else if (c === 'KeyF') { if (player.money >= 5000) { player.money -= 5000; state.fuel = 100; updateHud(); updateInventory(); toast('Yoqilg\'i to\'ldirildi. -5 000 so\'m'); } else { toast('Pul yetarli emas.'); } }
     else if (c === 'Escape') { if (state.phoneOpen) { togglePhone(false); } else if (state.helpOpen) { toggleHelp(false); } else if (state.started && !state.paused) { setPaused(true); } }
     else if (c === 'Space') { onJump(); }
@@ -1752,11 +1764,12 @@ function jobTargetInfo() {
   if (!state.job) { return null; }
   if (state.job.id === 'taxi') { return state.job.stage === 0 ? { x: TAXI_PICK.x, z: TAXI_PICK.z, r: TAXI_PICK.r, tex: 'A', color: 0x53e07a } : { x: TAXI_DROP.x, z: TAXI_DROP.z, r: TAXI_DROP.r, tex: 'B', color: 0x53e07a }; }
   if (state.job.id === 'delivery') { return { x: NON_DROP.x, z: NON_DROP.z, r: NON_DROP.r, tex: 'NON', color: 0xffa63c }; }
+  if (state.job.id === 'police') { return { x: JOB_POLICE.x, z: JOB_POLICE.z - 6, r: 4.5, tex: 'A', color: 0x3d8bff }; }
   return null;
 }
 function startJob(id) {
   if (state.job) { if (state.job.id === id) { toast('Bu ish allaqachon faol.'); } else { toast('Avval joriy ishni tugating yoki X bilan bekor qiling.'); } return; }
-  if (id === 'police') { toast('Politsiya patruli keyingi bosqichda qo\'shiladi. Hozircha taksi yoki non yetkazish ishini tanlang.'); return; }
+  if (id === 'police') { state.job = { id: id, stage: 0 }; targetGroup.visible = true; updateHud(); toast('Politsiya patruli boshlandi! Belgilangan nuqtaga boring.'); return; }
   state.job = { id: id, stage: 0 }; targetGroup.visible = true; updateHud();
   toast(id === 'taxi' ? 'Taksi ishi boshlandi! Taksiga o\'tiring va A nuqtasiga boring.' : 'Non yetkazish boshlandi! Nonni olib B nuqtasiga piyoda boring.');
 }
@@ -1780,8 +1793,24 @@ function updateJob(dt, t) {
     }
   } else if (state.job.id === 'delivery') {
     if (player.mode === 'walk' && dist2(player.x, player.z, info.x, info.z) < info.r) { completeJob(jobCenters[1].reward, 'Non choyxonaga yetkazildi! +22 000 so\'m'); }
+  } else if (state.job.id === 'police') {
+    if (player.mode === 'walk' && dist2(player.x, player.z, info.x, info.z) < info.r) { completeJob(30000, 'Politsiya patruli bajarildi! +30 000 so\'m'); }
   }
 }
+
+/* ================= Wanted, radio, sirena ================= */
+var sirenNodes = null;
+function startSiren() { if (!audioCtx || sirenNodes) { return; } try { if (audioCtx.state === 'suspended') { audioCtx.resume(); } var o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; g.gain.value = 0.06; o1.connect(g); o2.connect(g); g.connect(audioCtx.destination); o1.start(); o2.start(); sirenNodes = { o1: o1, o2: o2, g: g, t: 0 }; } catch (e) { sirenNodes = null; } }
+function stopSiren() { if (!sirenNodes) { return; } try { sirenNodes.o1.stop(); sirenNodes.o2.stop(); } catch (e) {} sirenNodes = null; }
+function updateSiren(dt) { if (!sirenNodes) { return; } sirenNodes.t += dt; var f = 600 + Math.sin(sirenNodes.t * 6) * 220; try { sirenNodes.o1.frequency.value = f; sirenNodes.o2.frequency.value = f * 1.5; } catch (e) {} }
+function addWanted(n) { state.wanted = Math.min(5, state.wanted + (n || 1)); state.lastCrime = elapsed; updateStatus(); if (state.wanted > 0) { startSiren(); } }
+function updateWanted(dt) {
+  if (state.wanted > 0) {
+    if (elapsed - state.lastCrime > 40) { state.wanted = 0; stopSiren(); updateStatus(); toast('Qidiruv o\'chdi.'); }
+  }
+  updateSiren(dt);
+}
+function toggleRadio() { state.radioOn = !state.radioOn; updateStatus(); toast(state.radioOn ? 'Radio yondi.' : 'Radio o\'chdi.'); }
 
 /* ================= Mashinaga o'tirish va tushish ================= */
 function addCarDriver(v) {
@@ -1799,9 +1828,28 @@ function interact() {
   if (state.paused || !state.started) { return; }
   if (player.mode === 'drive') { exitCar(); return; }
   if (state.interior) { exitInterior(); return; }
+  // NPC bilan gaplashish
+  for (var ni2 = 0; ni2 < npcs.length; ni2++) { var nn = npcs[ni2]; if (nn.talk && dist2(player.x, player.z, nn.x, nn.z) < (nn.range || 3.6) + 0.6) { toast(PHRASES[Math.floor(Math.random() * PHRASES.length)]); return; } }
   var nd = nearestDoor(); if (nd) { enterInterior(nd.kind); return; }
   var jc = nearestJobCenter(); if (jc) { startJob(jc.id); return; }
   var v = nearestCar(); if (v) { enterCar(v); return; }
+  var stolen = null, sbest = 1e9;
+  for (var si = 0; si < vehicles.length; si++) {
+    var sv = vehicles[si]; if (sv === player.car) { continue; }
+    var sdx = player.x - sv.x, sdz = player.z - sv.z, sc = Math.cos(sv.yaw), ss = Math.sin(sv.yaw);
+    var slx = sdx * sc - sdz * ss, slz = sdx * ss + sdz * sc;
+    var sex = Math.max(Math.abs(slx) - sv.W / 2, 0), sez = Math.max(Math.abs(slz) - sv.L / 2, 0), sd = Math.sqrt(sex * sex + sez * sez);
+    if (sd < 2.3 && sd < sbest) { sbest = sd; stolen = sv; }
+  }
+  if (stolen) {
+    if (stolen.driverGroup) { stolen.driverGroup.visible = false; }
+    stolen.enterable = true; if (enterables.indexOf(stolen) < 0) { enterables.push(stolen); }
+    var tidx = traffic.indexOf(stolen); if (tidx >= 0) { traffic.splice(tidx, 1); stolen.trafficCar = false; }
+    addWanted(1);
+    enterCar(stolen);
+    toast('Mashina o\'g\'irlandi! Qidiruv boshlandi.');
+    return;
+  }
   if (state.job) { toast('Xaritadagi yashil nuqtaga boring.'); }
 }
 function enterCar(v) {
@@ -1841,15 +1889,34 @@ function updateDriving(dt) {
   var maxSteer = (isBus ? 0.42 : 0.56) / (1 + Math.abs(v.speed) * 0.055);
   v.steer += (ks * maxSteer - v.steer) * Math.min(1, dt * 7); if (Math.abs(v.speed) < 0.15) { v.steer *= Math.max(0, 1 - dt * 6); }
   if (Math.abs(v.speed) > 0.03) { v.yaw = wrapAngle(v.yaw + (v.speed / v.wheelBase) * Math.tan(v.steer) * dt); }
+  // Drift: qo'l tormozi bilan rul berilsa qo'shimcha burilish
+  if (hand && Math.abs(v.steer) > 0.05 && Math.abs(v.speed) > 2) { v.yaw = wrapAngle(v.yaw + v.steer * 1.6 * dt * Math.sign(v.speed)); }
   var fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), nx = v.x + fx * v.speed * dt, nz = v.z + fz * v.speed * dt;
   var off = v.L * 0.28, rr2 = v.kind === 'bus' ? 1.22 : (v.W / 2 + 0.2);
   var hit = collidesAt(nx + fx * off, nz + fz * off, rr2, v.parkCol) || collidesAt(nx - fx * off, nz - fz * off, rr2, v.parkCol);
   if (hit) { if (Math.abs(v.speed) > 3.5) { toast('To\'siq! Ehtiyot bo\'ling.'); } v.speed = -v.speed * 0.18; }
-  else { v.x = nx; v.z = nz; }
-  v.group.position.set(v.x, 0, v.z); v.group.rotation.y = v.yaw;
+  else { v.x = nx; v.z = nz; 
+    // Piyodalar bilan to'qnashuv
+    for (var ni = 0; ni < npcs.length; ni++) {
+      var n = npcs[ni]; if ((n.hitCooldown || 0) > 0) { continue; }
+      var ndd = Math.hypot(n.x - v.x, n.z - v.z);
+      if (ndd < 2.0 && Math.abs(v.speed) > 3) {
+        var push = 2.5; n.x += ((n.x - v.x) / Math.max(0.1, ndd)) * push; n.z += ((n.z - v.z) / Math.max(0.1, ndd)) * push;
+        n.hitCooldown = 6; addWanted(1); toast('Piyodani urib yubordingiz!');
+      }
+    }
+    // Boshqa mashinalar bilan to'qnashuv
+    for (var ti = 0; ti < traffic.length; ti++) {
+      var tv = traffic[ti]; var dd = Math.hypot(tv.x - v.x, tv.z - v.z);
+      if (dd < v.collR + (tv.collR || 1) && Math.abs(v.speed) > 2) { v.speed = -v.speed * 0.35; tv.speed = -tv.speed * 0.35; toast('To\'qnashuv!'); }
+    }
+  }
+  var _roll = clamp(-v.steer * 0.14, -0.12, 0.12);
+  var _pitch = clamp(-kf * 0.05 + (v.speed > 0 ? -0.02 : 0.02) * Math.min(1, Math.abs(v.speed)/10), -0.08, 0.08);
+  v.group.position.set(v.x, 0, v.z); v.group.rotation.set(_pitch, v.yaw, _roll);
   var ws = v.kind === 'bus' ? 1.32 : 1; for (var i = 0; i < v.wheels.length; i++) { var w = v.wheels[i]; w.inner.rotation.x -= v.speed * dt / (0.34 * ws); if (w.front) { w.outer.rotation.y = v.steer * 0.95; } }
   player.x = v.x; player.z = v.z; player.yaw = v.yaw; player.faceYaw = v.yaw; player.speed = v.speed;
-  state.fuel = Math.max(0, state.fuel - Math.abs(v.speed) * dt * 0.08); if (state.fuel < 5) { toast('Yoqilg\'i tugamoqda! F bilan to\'ldiring.'); }
+  state.fuel = Math.max(0, state.fuel - Math.abs(v.speed) * dt * 0.03); if (state.fuel < 5) { toast('Yoqilg\'i tugamoqda! F bilan to\'ldiring.'); }
   if (v.driverGroup) { v.driverGroup.visible = state.view === 1; }
   if (Math.abs(v.speed) < 0.05 && kf === 0 && !state.phoneOpen) { joyCaption.textContent = 'Mashina'; }
 }
@@ -1858,7 +1925,7 @@ function updateDriving(dt) {
 function updateTraffic(dt) {
   for (var i = 0; i < traffic.length; i++) {
     var tv = traffic[i], fx = -Math.sin(tv.yaw), fz = -Math.cos(tv.yaw), blocked = false, j;
-    var _td = Math.hypot(tv.x - player.x, tv.z - player.z); tv.group.visible = _td < 70;
+    var _td = Math.hypot(tv.x - player.x, tv.z - player.z); tv.group.visible = _td < 45;
     var ax = tv.x + fx * 7.5, az = tv.z + fz * 7.5;
     if (player.mode === 'walk') { var ddx = player.x - ax, ddz = player.z - az; if (ddx * ddx + ddz * ddz < 13 && Math.abs(player.y) < 1.4) { blocked = true; } }
     else if (player.car) { var cx = player.car.x - tv.x, cz = player.car.z - tv.z, along = cx * fx + cz * fz, side = Math.abs(cx * fz - cz * fx); if (along > 0 && along < 11.5 && side < 2.5) { blocked = true; } }
@@ -1872,6 +1939,23 @@ function updateTraffic(dt) {
     tv.group.position.set(tv.x, 0, tv.z);
     var ws = tv.kind === 'bus' ? 1.32 : 1; for (var w = 0; w < tv.wheels.length; w++) { tv.wheels[w].inner.rotation.x -= tv.speed * dt / (0.34 * ws); }
   }
+}
+
+function updatePoliceChaser(dt) {
+  if (!policeChaser) { return; }
+  if (state.wanted <= 0) { policeChaser.group.visible = false; return; }
+  policeChaser.group.visible = true;
+  var tx = (player.mode === 'drive' && player.car) ? player.car.x : player.x;
+  var tz = (player.mode === 'drive' && player.car) ? player.car.z : player.z;
+  var dx = tx - policeChaser.x, dz = tz - policeChaser.z, d = Math.sqrt(dx*dx+dz*dz);
+  if (d > 1.5) {
+    var ang = Math.atan2(-dx, -dz); policeChaser.yaw += wrapAngle(ang - policeChaser.yaw) * Math.min(1, dt * 3);
+    policeChaser.speed = Math.min(14, policeChaser.speed + 6 * dt);
+    policeChaser.x += -Math.sin(policeChaser.yaw) * policeChaser.speed * dt;
+    policeChaser.z += -Math.cos(policeChaser.yaw) * policeChaser.speed * dt;
+  }
+  policeChaser.group.position.set(policeChaser.x, 0, policeChaser.z);
+  policeChaser.group.rotation.y = policeChaser.yaw;
 }
 
 /* ================= Piyoda yurish ================= */
@@ -2036,10 +2120,12 @@ function updateCamera(dt, t) {
       camera.position.set(v.x + lx * c + lz * s, v.eyeY + Math.sin(t * 15) * Math.min(0.006, Math.abs(v.speed) * 0.0007), v.z - lx * s + lz * c);
       camera.rotation.set(driveLookPitch + Math.sin(t * 9) * Math.min(0.004, Math.abs(v.speed) * 0.0005), v.yaw + driveLookYaw, 0, 'YXZ'); camInit = false;
     } else {
-      var dist = v.kind === 'bus' ? 10.5 : 7.0, hgt = v.kind === 'bus' ? 4.3 : 2.95;
+      var _spd = Math.abs(v.speed); var dist = (v.kind === 'bus' ? 10.5 : 7.0) + _spd * 0.12, hgt = (v.kind === 'bus' ? 4.3 : 2.95) + _spd * 0.02;
       var bx = v.x + Math.sin(v.yaw) * dist, bz = v.z + Math.cos(v.yaw) * dist, ty = hgt;
-      if (!camInit) { camSm.set(bx, ty, bz); camInit = true; } else { var k = 1 - Math.exp(-dt * 5.5); camSm.x += (bx - camSm.x) * k; camSm.y += (ty - camSm.y) * k; camSm.z += (bz - camSm.z) * k; }
+      if (!camInit) { camSm.set(bx, ty, bz); camInit = true; } else { var k = 1 - Math.exp(-dt * 3.2); camSm.x += (bx - camSm.x) * k; camSm.y += (ty - camSm.y) * k; camSm.z += (bz - camSm.z) * k; }
       camera.position.copy(camSm); lookTarget.set(v.x - Math.sin(v.yaw) * 1.6 + Math.sin(v.yaw + 1.57) * driveLookYaw * 2, 1.45 + (v.kind === 'bus' ? 0.85 : 0), v.z - Math.cos(v.yaw) * 1.6 + Math.cos(v.yaw + 1.57) * driveLookYaw * 2); camera.lookAt(lookTarget);
+      // FOV oshishi tezlikka qarab
+      camera.fov = 72 + _spd * 0.55; camera.updateProjectionMatrix();
     }
     return;
   }
@@ -2051,6 +2137,7 @@ function updateCamera(dt, t) {
     if (!camInit) { camSm.set(bx2, ty2, bz2); camInit = true; } else { var k2 = 1 - Math.exp(-dt * 14); camSm.x += (bx2 - camSm.x) * k2; camSm.y += (ty2 - camSm.y) * k2; camSm.z += (bz2 - camSm.z) * k2; }
     camera.position.copy(camSm); lookTarget.set(player.x, player.y + 1.4, player.z); camera.lookAt(lookTarget);
   }
+  if (player.mode !== 'drive') { if (camera.fov !== 72) { camera.fov = 72; camera.updateProjectionMatrix(); } }
 }
 function retargetLights() {
   var fx = (player.mode === 'drive' && player.car) ? player.car.x : player.x, fz = (player.mode === 'drive' && player.car) ? player.car.z : player.z;
@@ -2127,7 +2214,7 @@ function frame(nowArg) {
   if (!state.paused) {
     elapsed += dt; state.clock += dt * 3; if (state.clock >= 1440) { state.clock -= 1440; }
     if (!qualityLow && fps > 0 && fps < 25) { lowFpsTimer += dt; if (lowFpsTimer > 2) { applyQuality(true); lowFpsTimer = 0; toast('Sifat avtomatik pasaytirildi (FPS past).'); } } else { lowFpsTimer = 0; }
-    updateVisuals(dt, t); updateTraffic(dt); updateNPCs(dt, t);
+    updateVisuals(dt, t); updateTraffic(dt); updateNPCs(dt, t); updateWanted(dt); updatePoliceChaser(dt);
     if (player.mode === 'drive') { updateDriving(dt); } else { updateWalk(dt, t); }
     updateJob(dt, t); updateMarkers(t, dt); updatePrompt(dt); updateCamera(dt, t); retargetLights();
     if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) { toastEl.classList.remove('show'); } }
@@ -2141,18 +2228,8 @@ function frame(nowArg) {
     if (!ch.isGroup) { return; }
     if (ch === interiorRoot || (ch.userData && ch.userData.dynamic) || ch.name === 'mergedRoot') { return; }
     if (ch.name === 'mainCity') { return; }
-    if (!ch.userData._cullCenter) {
-      var _box = new THREE.Box3().setFromObject(ch);
-      if (!_box.isEmpty()) {
-        var _c = new THREE.Vector3(); _box.getCenter(_c);
-        ch.userData._cullCenter = { x: _c.x, z: _c.z };
-      } else {
-        ch.userData._cullCenter = { x: ch.position.x, z: ch.position.z };
-      }
-    }
-    var _cc = ch.userData._cullCenter;
-    var _d = Math.hypot(_cc.x - _cx, _cc.z - _cz);
-    ch.visible = _d < 190;
+    var _d = Math.hypot(ch.position.x - _cx, ch.position.z - _cz);
+    ch.visible = _d < 130;
   });
   var _mr = scene.getObjectByName('mergedRoot');
   if (_mr) {
@@ -2161,7 +2238,7 @@ function frame(nowArg) {
       if (!m.geometry.boundingSphere) { m.geometry.computeBoundingSphere(); }
       var bs = m.geometry.boundingSphere;
       var ccx = bs ? bs.center.x : 0, ccz = bs ? bs.center.z : 0;
-      m.visible = Math.hypot(ccx - _cx, ccz - _cz) < 140;
+      m.visible = Math.hypot(ccx - _cx, ccz - _cz) < 130;
     });
   }
   renderer.render(scene, camera);
@@ -2299,9 +2376,7 @@ function mergeStaticPass() {
   } catch (e) { console.warn('mergeStaticPass error', e); }
 }
 
-/* mergeStaticPass o'chirildi: buyumlarni buzardi */
-var MERGE_DISABLED = true;
-if (!MERGE_DISABLED) { mergeStaticPass(); }
+/* mergeStaticPass disabled: it shifts items */
 
 /* ================= Boshlash ================= */
 (function initGame() {
