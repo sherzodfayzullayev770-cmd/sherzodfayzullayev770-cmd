@@ -464,7 +464,7 @@ var skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: true
 });
 var skyDome = new THREE.Mesh(new THREE.SphereGeometry(720, 40, 22), skyMat); skyDome.renderOrder = -10; scene.add(skyDome);
-scene.fog = new THREE.Fog(srgb(PAL.day.fog).getHex(), 90, 420);
+scene.fog = new THREE.Fog(srgb(PAL.day.fog).getHex(), 40, 160);
 scene.fog.color.copy(srgb(PAL.day.fog));
 scene.background = srgb(PAL.day.horizon);
 
@@ -474,7 +474,7 @@ var fillLight = new THREE.DirectionalLight(srgb(PAL.day.fill).getHex(), PAL.day.
 var sunLight = new THREE.DirectionalLight(srgb(PAL.day.sun).getHex(), PAL.day.sunI);
 sunLight.color.copy(srgb(PAL.day.sun));
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.width = 1024; sunLight.shadow.mapSize.height = 1024;
+sunLight.shadow.mapSize.width = 512; sunLight.shadow.mapSize.height = 512;
 sunLight.shadow.camera.left = -18; sunLight.shadow.camera.right = 18; sunLight.shadow.camera.top = 18; sunLight.shadow.camera.bottom = -18;
 sunLight.shadow.camera.near = 8; sunLight.shadow.camera.far = 180; sunLight.shadow.bias = -0.0003; sunLight.shadow.normalBias = 0.02;
 scene.add(sunLight); scene.add(sunLight.target);
@@ -1526,7 +1526,7 @@ function updateNPCs(dt, t) {
   var px = player.x, pz = player.z;
   for (var i = 0; i < npcs.length; i++) {
     var n = npcs[i]; n.moving = false;
-    var _nd = Math.hypot(n.x - px, n.z - pz); n.mesh.group.visible = _nd < 95; if (n.bubble && _nd >= 95) { n.bubble.visible = false; }
+    var _nd = Math.hypot(n.x - px, n.z - pz); n.mesh.group.visible = _nd < 70; if (n.bubble && _nd >= 95) { n.bubble.visible = false; }
     if (n.talk) {
       var dx = px - n.x, dz = pz - n.z, d = Math.sqrt(dx * dx + dz * dz);
       if (player.mode === 'walk' && d < n.range) {
@@ -1579,7 +1579,7 @@ function applyNight(on) {
   nightState = !!on; var P = nightState ? PAL.night : PAL.day;
   skyMat.uniforms.topColor.value.copy(srgb(P.top)); skyMat.uniforms.horizonColor.value.copy(srgb(P.horizon));
   scene.fog.color.copy(srgb(P.fog)); scene.background.copy(srgb(P.horizon));
-  var far = nightState ? (qualityLow ? 320 : 520) : (qualityLow ? 420 : 700), near = nightState ? (qualityLow ? 45 : 60) : (qualityLow ? 65 : 90); scene.fog.near = near; scene.fog.far = far;
+  var far = nightState ? (qualityLow ? 140 : 170) : (qualityLow ? 150 : 180), near = nightState ? (qualityLow ? 30 : 40) : (qualityLow ? 35 : 45); scene.fog.near = near; scene.fog.far = far;
   hemiLight.color.copy(srgb(P.hemiSky)); hemiLight.groundColor.copy(srgb(P.hemiGround)); hemiLight.intensity = P.hemiI;
   fillLight.color.copy(srgb(P.fill)); fillLight.intensity = P.fillI; sunLight.color.copy(srgb(P.sun)); sunLight.intensity = P.sunI;
   sunGroup.visible = !nightState; moonGroup.visible = nightState; stars.visible = nightState; cloudMat.color.copy(srgb(nightState ? 0x2b3b58 : 0xffffff));
@@ -1596,7 +1596,7 @@ function applyNight(on) {
   if (typeof retargetLights === 'function') { retargetLights(); }
 }
 function applyQuality(low) {
-  qualityLow = !!low; var dpr = win.devicePixelRatio || 1; renderer.setPixelRatio(qualityLow ? Math.min(1, dpr) : Math.min(dpr, isTouch ? 1.5 : 2));
+  qualityLow = !!low; var dpr = win.devicePixelRatio || 1; renderer.setPixelRatio(qualityLow ? 1 : Math.min(dpr, 1.5));
   renderer.shadowMap.enabled = !qualityLow; sunLight.castShadow = !qualityLow; renderer.shadowMap.needsUpdate = true;
   scene.traverse(function (o) { if (o.material) { if (o.material.length) { for (var k = 0; k < o.material.length; k++) { o.material[k].needsUpdate = true; } } else { o.material.needsUpdate = true; } } });
   if (touchQualityBtn) { touchQualityBtn.textContent = qualityLow ? 'Sifat: past' : 'Sifat: yuqori'; }
@@ -1606,7 +1606,7 @@ function applySeason(i) {
   state.season = ((i % 4) + 4) % 4;
   var names = ['Bahor', 'Yoz', 'Kuz', 'Qish'];
   var grassColor = [0x4f8f3a, 0x3f8f2a, 0x8a7a2a, 0xdfe6ee];
-  var fogFar = [qualityLow ? 260 : 420, qualityLow ? 300 : 480, qualityLow ? 220 : 360, qualityLow ? 200 : 340];
+  var fogFar = [150, 160, 145, 135];
   if (scene.fog) { scene.fog.far = fogFar[state.season]; }
   toast('Fasl: ' + names[state.season]);
   saveState();
@@ -1858,7 +1858,7 @@ function updateDriving(dt) {
 function updateTraffic(dt) {
   for (var i = 0; i < traffic.length; i++) {
     var tv = traffic[i], fx = -Math.sin(tv.yaw), fz = -Math.cos(tv.yaw), blocked = false, j;
-    var _td = Math.hypot(tv.x - player.x, tv.z - player.z); tv.group.visible = _td < 130;
+    var _td = Math.hypot(tv.x - player.x, tv.z - player.z); tv.group.visible = _td < 70;
     var ax = tv.x + fx * 7.5, az = tv.z + fz * 7.5;
     if (player.mode === 'walk') { var ddx = player.x - ax, ddz = player.z - az; if (ddx * ddx + ddz * ddz < 13 && Math.abs(player.y) < 1.4) { blocked = true; } }
     else if (player.car) { var cx = player.car.x - tv.x, cz = player.car.z - tv.z, along = cx * fx + cz * fz, side = Math.abs(cx * fz - cz * fx); if (along > 0 && along < 11.5 && side < 2.5) { blocked = true; } }
@@ -2135,6 +2135,25 @@ function frame(nowArg) {
     miniTimer -= dt; if (miniTimer <= 0) { miniTimer = 0.08; drawMini(); }
     saveTimer -= dt; if (saveTimer <= 0) { saveTimer = 6; if (player.mode === 'walk') { saveState(); } }
   }
+  // Uzoq guruh va birlashgan meshlarni berkitish
+  var _cx = player.x, _cz = player.z;
+  scene.children.forEach(function (ch) {
+    if (!ch.isGroup) { return; }
+    if (ch === interiorRoot || (ch.userData && ch.userData.dynamic) || ch.name === 'mergedRoot') { return; }
+    if (ch.name === 'mainCity') { return; }
+    var _d = Math.hypot(ch.position.x - _cx, ch.position.z - _cz);
+    ch.visible = _d < 140;
+  });
+  var _mr = scene.getObjectByName('mergedRoot');
+  if (_mr) {
+    _mr.children.forEach(function (m) {
+      if (!m.geometry) { return; }
+      if (!m.geometry.boundingSphere) { m.geometry.computeBoundingSphere(); }
+      var bs = m.geometry.boundingSphere;
+      var ccx = bs ? bs.center.x : 0, ccz = bs ? bs.center.z : 0;
+      m.visible = Math.hypot(ccx - _cx, ccz - _cz) < 140;
+    });
+  }
   renderer.render(scene, camera);
 }
 
@@ -2202,7 +2221,6 @@ function mergeStaticPass() {
       }
     });
     scene.updateMatrixWorld(true);
-    // Asosiy shahar meshlarini bitta guruhga yig'ish (interiyerlar bundan mustasno)
     var mainCityGroup = new THREE.Group(); mainCityGroup.name = 'mainCity';
     var toMove = [];
     for (var ci = 0; ci < scene.children.length; ci++) {
@@ -2212,14 +2230,14 @@ function mergeStaticPass() {
     for (var mi = 0; mi < toMove.length; mi++) { scene.remove(toMove[mi]); mainCityGroup.add(toMove[mi]); }
     scene.add(mainCityGroup);
     scene.updateMatrixWorld(true);
+    var mergedRoot = new THREE.Group(); mergedRoot.name = 'mergedRoot'; scene.add(mergedRoot);
     var roots = scene.children.slice();
     for (var r = 0; r < roots.length; r++) {
       var root = roots[r];
-      if (!root || (root.userData && root.userData.dynamic)) { continue; }
+      if (!root || root === mergedRoot || (root.userData && root.userData.dynamic)) { continue; }
+      if (root === interiorRoot) { continue; }
       if (!(root instanceof THREE.Group) && !(root instanceof THREE.Mesh)) { continue; }
-      if (root === mainCityGroup || root === interiorRoot || root instanceof THREE.Group) { /* ok */ }
       root.updateWorldMatrix(true, true);
-      var rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
       var meshes = [];
       root.traverse(function (o) {
         if (o instanceof THREE.Mesh && o.geometry && o.material && !Array.isArray(o.material)) {
@@ -2245,28 +2263,29 @@ function mergeStaticPass() {
         var anyCast = false, anyReceive = false;
         for (var i = 0; i < entry.meshes.length; i++) {
           var m = entry.meshes[i];
-          var g = m.geometry.clone();
           m.updateWorldMatrix(true, false);
-          var worldToRoot = new THREE.Matrix4().multiplyMatrices(rootInv, m.matrixWorld);
-          g.applyMatrix4(worldToRoot);
+          var g = m.geometry.clone();
+          g.applyMatrix4(m.matrixWorld);
           geoms.push(g);
           if (m.castShadow) { anyCast = true; }
           if (m.receiveShadow) { anyReceive = true; }
         }
         var mergedGeom = mergeGeoms(geoms);
         if (!mergedGeom) { continue; }
+        mergedGeom.computeBoundingSphere();
         var mergedMesh = new THREE.Mesh(mergedGeom, entry.mat);
         mergedMesh.castShadow = anyCast;
         mergedMesh.receiveShadow = anyReceive;
         mergedMesh.frustumCulled = true;
+        mergedMesh.position.set(0, 0, 0);
         for (var i = 0; i < entry.meshes.length; i++) {
           var m = entry.meshes[i];
           if (m.parent) { m.parent.remove(m); }
         }
-        root.add(mergedMesh);
+        mergedRoot.add(mergedMesh);
       }
     }
-
+    scene.updateMatrixWorld(true);
   } catch (e) { console.warn('mergeStaticPass error', e); }
 }
 
