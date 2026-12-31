@@ -2141,8 +2141,18 @@ function frame(nowArg) {
     if (!ch.isGroup) { return; }
     if (ch === interiorRoot || (ch.userData && ch.userData.dynamic) || ch.name === 'mergedRoot') { return; }
     if (ch.name === 'mainCity') { return; }
-    var _d = Math.hypot(ch.position.x - _cx, ch.position.z - _cz);
-    ch.visible = _d < 140;
+    if (!ch.userData._cullCenter) {
+      var _box = new THREE.Box3().setFromObject(ch);
+      if (!_box.isEmpty()) {
+        var _c = new THREE.Vector3(); _box.getCenter(_c);
+        ch.userData._cullCenter = { x: _c.x, z: _c.z };
+      } else {
+        ch.userData._cullCenter = { x: ch.position.x, z: ch.position.z };
+      }
+    }
+    var _cc = ch.userData._cullCenter;
+    var _d = Math.hypot(_cc.x - _cx, _cc.z - _cz);
+    ch.visible = _d < 190;
   });
   var _mr = scene.getObjectByName('mergedRoot');
   if (_mr) {
