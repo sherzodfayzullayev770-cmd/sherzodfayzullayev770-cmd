@@ -250,8 +250,9 @@ var hud = $('hud'), helpCard = $('help'), helpHint = $('helpHint'), toastEl = $(
 var phoneEl = $('phone'), phoneClose = $('phoneClose'), phoneCancel = $('phoneCancel'), phoneName = $('phoneName'), phoneMoney = $('phoneMoney'), phoneJobName = $('phoneJobName'), phoneJobTask = $('phoneJobTask');
 var invEl = $('inventory'), invClose = $('invClose'), invBread = $('invBread'), invFuel = $('invFuel'), invMoney = $('invMoney');
 function toggleInventory(force) { if (!state.started) { return; } state.inventoryOpen = force !== undefined ? !!force : !state.inventoryOpen; if (invEl) { invEl.classList.toggle('show', state.inventoryOpen); } updateInventory(); }
+function toggleMinimap(force) { if (!miniEl) { return; } var show = force !== undefined ? !!force : (miniEl.style.display === 'none'); miniEl.style.display = show ? '' : 'none'; }
 function updateInventory() { if (invBread) { invBread.textContent = (player.bread || 0) + ' ta'; } if (invFuel) { invFuel.textContent = Math.round(state.fuel) + '%'; } if (invMoney) { invMoney.textContent = fmtMoney(player.money); } }
-var moneyText = $('moneyText'), clockText = $('clockText'), miniCanvas = $('miniCanvas'), miniCtx = miniCanvas.getContext('2d');
+var moneyText = $('moneyText'), clockText = $('clockText'), miniCanvas = $('miniCanvas'), miniCtx = miniCanvas.getContext('2d'), miniEl = $('minimap');
 var canvas = $('game'), joystickEl = $('joystick'), joystickKnob = $('joystickKnob'), joyCaption = $('joyCaption'), lookZone = $('lookZone');
 var touchDayBtn = $('touchDay'), touchQualityBtn = $('touchQuality'), touchHelpBtn = $('touchHelp'), touchPhoneBtn = $('touchPhone'), touchRunBtn = $('touchRun'), touchJumpBtn = $('touchJump'), touchViewBtn = $('touchView'), touchActionBtn = $('touchAction');
 var isTouch = ('ontouchstart' in win) || (navigator.maxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0);
@@ -1495,7 +1496,7 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
     if (!state.started) { if (c === 'Enter' || c === 'Space') { if (overlay && !overlay.classList.contains('hidden')) { startGame(); } } return; }
     if (c === 'KeyT') { toggleNight(); } else if (c === 'KeyP') { togglePhone(); } else if (c === 'KeyH') { if (player.mode === 'drive') { honkSound(); } else { toggleHelp(); } }
     else if (c === 'KeyE') { onInteract(); } else if (c === 'KeyV') { toggleView(); } else if (c === 'KeyX') { cancelJob(); }
-    else if (c === 'KeyB') { applySeason(state.season + 1); } else if (c === 'KeyI') { toggleInventory(); }
+    else if (c === 'KeyB') { applySeason(state.season + 1); } else if (c === 'KeyI') { toggleInventory(); } else if (c === 'KeyM') { toggleMinimap(); }
     else if (c === 'KeyF') { if (player.money >= 5000) { player.money -= 5000; state.fuel = 100; updateHud(); updateInventory(); toast('Yoqilg\'i to\'ldirildi. -5 000 so\'m'); } else { toast('Pul yetarli emas.'); } }
     else if (c === 'Escape') { if (state.phoneOpen) { togglePhone(false); } else if (state.helpOpen) { toggleHelp(false); } else if (state.started && !state.paused) { setPaused(true); } }
     else if (c === 'Space') { onJump(); }
@@ -1722,23 +1723,35 @@ function buildInterior(kind) {
   // door marker (no collider)
   addIBox(1.2, 2.1, 0.05, M(0x6b4426,0.6,0.1,0.4), 0, 1.05, D/2+0.03); interiorColliders.pop();
   if (kind === 'house') {
-    // divan
+    // divan + yostiq
     addIBox(2.6,0.45,1.0,M(0x8a5a3a,0.8,0,0.3), -2.6, 0.225, -1.8);
     addIBox(2.6,0.35,0.15,M(0x8a5a3a,0.8,0,0.3), -2.6, 0.625, -2.25);
-    // stol
+    addIBox(0.7,0.12,0.7,M(0xc9a07a,0.9,0,0.2), -3.0, 0.52, -1.8);
+    addIBox(0.7,0.12,0.7,M(0xc9a07a,0.9,0,0.2), -2.2, 0.52, -1.8);
+    // stol + 4 oyoq
     addIBox(1.4,0.08,0.8,M(0x6b4a30,0.7,0,0.3), 1.8, 0.78, -0.6);
-    addIBox(0.1,0.7,0.1,M(0x6b4a30,0.7,0,0.3), 1.8, 0.35, -0.6);
-    // kursi
+    addIBox(0.1,0.7,0.1,M(0x6b4a30,0.7,0,0.3), 1.3, 0.35, -0.95);
+    addIBox(0.1,0.7,0.1,M(0x6b4a30,0.7,0,0.3), 2.3, 0.35, -0.95);
+    addIBox(0.1,0.7,0.1,M(0x6b4a30,0.7,0,0.3), 1.3, 0.35, -0.25);
+    addIBox(0.1,0.7,0.1,M(0x6b4a30,0.7,0,0.3), 2.3, 0.35, -0.25);
+    // kursi suyanchig'i
     addIBox(0.5,0.45,0.5,M(0x3a5a8a,0.8,0,0.3), 1.2, 0.225, 0.6);
-    // TV
+    addIBox(0.5,0.6,0.1,M(0x3a5a8a,0.8,0,0.3), 1.2, 0.75, 0.85);
+    // TV + ekran
     addIBox(1.6,1.0,0.1,M(0x2a2a2a,0.4,0.2,0.5), 0, 1.6, -D/2+0.12);
-    // gilam
+    addIBox(1.45,0.85,0.02,M(0x1a2a3a,0.2,0,0.5), 0, 1.6, -D/2+0.18);
+    // gilam naqsh (to'q rang)
     addIBox(4.0,0.02,2.4,M(0xa83a3a,0.9,0,0.2), 0, 0.13, 0.5);
-    // oshxona stoli + choynak
+    addIBox(3.6,0.025,2.0,M(0xc9a03a,0.9,0,0.2), 0, 0.14, 0.5);
+    // oshxona stoli + choynak (silindr+quloq)
     addIBox(1.2,0.85,0.6,M(0xe0d8c8,0.8,0,0.2), -1.0, 0.425, 2.0);
     addIBox(0.18,0.2,0.18,M(0x2c7f8c,0.3,0.1,0.8), -1.0, 0.95, 2.0);
-    // deraza
+    addIBox(0.04,0.12,0.12,M(0x2c7f8c,0.3,0.1,0.8), -0.82, 0.95, 2.0);
+    // deraza + yorug'lik
     addIBox(1.6,1.2,0.05,M(0x8fd0ff,0.3,0,0.5), 2.5, 1.7, -D/2+0.08);
+    addIBox(1.5,1.1,0.02,M(0xffe8a0,0.2,0,0.8), 2.5, 1.7, -D/2+0.12);
+    // shiftdagi chiroq
+    addIBox(0.5,0.08,0.5,M(0xffd98a,0.3,0.6,1.0), 0, H-0.06, 0);
   } else if (kind === 'mosque') {
     // gilam naqshli
     addIBox(7.6,0.03,5.6,M(0x1f6a5a,0.9,0,0.2), 0, 0.13, 0);
