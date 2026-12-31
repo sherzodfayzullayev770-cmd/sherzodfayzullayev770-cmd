@@ -2362,26 +2362,13 @@ function frame(nowArg) {
     miniTimer -= dt; if (miniTimer <= 0) { miniTimer = 0.08; drawMini(); }
     saveTimer -= dt; if (saveTimer <= 0) { saveTimer = 6; if (player.mode === 'walk') { saveState(); } }
   }
-  // Uzoq guruh va birlashgan meshlarni berkitish
-  var _cx = player.x, _cz = player.z;
-  var _cull = qualityLow ? (ultraLow ? 50 : 80) : 130;
+  // Guruhlarni masofaga qarab berkitish o'chirildi (noto'g'ri markaz sabab shahar yo'qolardi).
   scene.children.forEach(function (ch) {
     if (!ch.isGroup) { return; }
-    if (ch === interiorRoot || (ch.userData && ch.userData.dynamic) || ch.name === 'mergedRoot') { return; }
-    if (ch.name === 'mainCity') { return; }
-    var _d = Math.hypot(ch.position.x - _cx, ch.position.z - _cz);
-    ch.visible = _d < _cull;
+    if (ch === interiorRoot) { return; }
+    if (ch.userData && ch.userData.dynamic) { return; }
+    if (ch.visible === false && !(ch.userData && ch.userData.keepHidden)) { ch.visible = true; }
   });
-  var _mr = scene.getObjectByName('mergedRoot');
-  if (_mr) {
-    _mr.children.forEach(function (m) {
-      if (!m.geometry) { return; }
-      if (!m.geometry.boundingSphere) { m.geometry.computeBoundingSphere(); }
-      var bs = m.geometry.boundingSphere;
-      var ccx = bs ? bs.center.x : 0, ccz = bs ? bs.center.z : 0;
-      m.visible = Math.hypot(ccx - _cx, ccz - _cz) < _cull;
-    });
-  }
   renderer.render(scene, camera);
 }
 
