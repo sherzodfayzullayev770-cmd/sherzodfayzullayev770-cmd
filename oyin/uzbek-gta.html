@@ -308,7 +308,12 @@ function addCircleCol(x, z, r) { circleColliders.push({ x: x, z: z, r: r }); }
 function addClearing(x, z, hx, hz) { clearings.push({ x: x, z: z, hx: hx, hz: hz }); }
 
 // Material yordamchilari
+var stdMatCache = {};
 function stdMat(opt) {
+  var keyObj = {};
+  if (opt) { for (var kk in opt) { if (kk === 'map') { keyObj.map = opt.map ? opt.map.uuid : null; } else { keyObj[kk] = opt[kk]; } } }
+  var key = JSON.stringify(keyObj);
+  if (stdMatCache[key]) { return stdMatCache[key]; }
   var m = new THREE.MeshStandardMaterial();
   if (opt.color !== undefined) { m.color.copy(srgb(opt.color)); }
   if (opt.map) { m.map = opt.map; }
@@ -321,11 +326,16 @@ function stdMat(opt) {
   if (opt.emissiveMap) { m.emissiveMap = opt.emissiveMap; }
   if (opt.depthWrite === false) { m.depthWrite = false; }
   if (opt.flat) { m.flatShading = true; }
+  stdMatCache[key] = m;
   return m;
 }
+var basicMatCache = {};
 function basicMat(color, opt) {
+  var key = color + '|' + JSON.stringify(opt || {});
+  if (basicMatCache[key]) { return basicMatCache[key]; }
   var m = new THREE.MeshBasicMaterial(); m.color.copy(srgb(color));
-  if (opt) { if (opt.map) { m.map = opt.map; } if (opt.transparent) { m.transparent = true; m.opacity = opt.opacity !== undefined ? opt.opacity : 1; } if (opt.fog === false) { m.fog = false; } if (opt.side !== undefined) { m.side = opt.side; } if (opt.depthWrite === false) { m.depthWrite = false; } if (opt.toneMapped === false) { m.toneMapped = false; } if (opt.blending) { m.blending = opt.blending; } }
+  if (opt) { if (opt.map) { m.map = opt.map; } if (opt.transparent) { m.transparent = true; m.opacity = opt.opacity !== undefined ? opt.opacity : 1; } if (opt.fog === false) { m.fog = false; } if (opt.side !== undefined) { m.side = opt.side; } if (opt.depthWrite === false) { m.depthWrite = false; }   if (opt.toneMapped === false) { m.toneMapped = false; } if (opt.blending) { m.blending = opt.blending; } }
+  basicMatCache[key] = m;
   return m;
 }
 function addBox(parent, w, h, d, mat, x, y, z, cast, receive) {
@@ -348,9 +358,14 @@ function tileTex(w, fn) {
   var t = drawTex(w, w, fn); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; return t;
 }
 function cloneTex(t, rx, ry) { var c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); return c; }
+var texMatCache = {};
 function texMat(base, rx, ry, opts) {
+  var key = (base && base.uuid) + '|' + rx + '|' + ry + '|' + JSON.stringify(opts || {});
+  if (texMatCache[key]) { return texMatCache[key]; }
   var o = {}, k; opts = opts || {}; for (k in opts) { o[k] = opts[k]; }
-  o.map = cloneTex(base, rx, ry); return stdMat(o);
+  o.map = cloneTex(base, rx, ry); var m = stdMat(o);
+  texMatCache[key] = m;
+  return m;
 }
 var TEX = {};
 
@@ -1234,7 +1249,7 @@ function buildPoplarInstances() {
   addSign('KATTA BOZOR', '#1f5e8a', '#ffe08a', 'MEVA-SABZAVOT VA NONLAR', 11, 1.5, cx, 5.6, cz - 49.5, 0, group, 0.05);
   // rastalar
   var awnCols = [0xb73b3b, 0x2f6fb0, 0x2f8a5a, 0xc9922f, 0x8a3b75, 0x2f8f95];
-  var stallCols = [cx - 36, cx - 12, cx + 12, cx + 36];
+  var stallCols = [cx - 24, cx, cx + 24];
   var stallRows = [cz - 30, cz - 10, cz + 10, cz + 30];
   for (var r = 0; r < stallRows.length; r++) {
     for (var c = 0; c < stallCols.length; c++) {
@@ -1402,7 +1417,7 @@ makeVehicle('cobalt', 0xf2f2ee, 14, 6.15, -HALF, true, 'Oq Cobalt');
 makeVehicle('bus', 0xf1f2ee, 72, 6.55, HALF, true, 'Shahar avtobusi');
 makeVehicle('police', 0xf1f2ee, 54.8, 53.0, HALF, true, 'Politsiya mashinasi');
 // Harakatlanuvchi transport
-function addTraffic(v, axis, dir, lane, start, speed) { v.trafficCar = true; v.axis = axis; v.dir = dir; v.lane = lane; v.pos = start; v.cruise = speed; v.maxSpeed = speed; v.yaw = axis === 'x' ? (dir > 0 ? -HALF : HALF) : (dir > 0 ? PI : 0); v.group.rotation.y = v.yaw; traffic.push(v); }
+function addTraffic(v, axis, dir, lane, start, speed) { v.trafficCar = true; v.axis = axis; v.dir = dir; v.lane = lane; v.pos = start; v.cruise = speed; v.maxSpeed = speed; v.yaw = axis === 'x' ? (dir > 0 ? -HALF : HALF) : (dir > 0 ? PI : 0);   v.group.rotation.y = v.yaw; v.group.userData.dynamic = true; traffic.push(v); }
 addTraffic(makeVehicle('cobalt', 0xe9ebe8, 0, 0, -HALF, false, 'Cobalt', true), 'x', 1, 1.45, -118, 8.8); addDriver(traffic[traffic.length - 1], 0x49779c, 0x333c47);
 addTraffic(makeVehicle('nexia', 0x2457a8, 0, 0, -HALF, false, 'Nexia', true), 'x', 1, 4.0, -22, 7.4); addDriver(traffic[traffic.length - 1], 0xb34b3f, 0x2a2a2a);
 addTraffic(makeVehicle('damas', 0xf0f0eb, 0, 0, HALF, false, 'Damas', true), 'x', -1, -1.45, 112, 8.2); addDriver(traffic[traffic.length - 1], 0x3e7a58, 0x3a2a1e);
@@ -1476,7 +1491,7 @@ var NPC_CFG = [
 ];
 function addNPC(x, z, cfg, opt) {
   opt = opt || {}; var mesh = makePerson(cfg), n = { mesh: mesh, x: x, z: z, yaw: opt.yaw || 0, phase: opt.phase || (x * 0.7 + z * 0.3), speed: opt.speed || 0, state: opt.state || 'walk', path: opt.path || null, wp: opt.wp || 0, dirSign: opt.dirSign || 1, talk: !!opt.talk, line: 0, bubble: null, timer: 0, homeX: x, homeZ: z, moving: false, cfg: cfg, door: opt.door || null, start: opt.start || null, range: opt.range || 3.4, seat: opt.seat || null };
-  mesh.group.position.set(x, 0, z); mesh.group.rotation.y = n.yaw; scene.add(mesh.group);
+  mesh.group.position.set(x, 0, z); mesh.group.rotation.y = n.yaw; mesh.group.userData.dynamic = true; scene.add(mesh.group);
   if (n.talk) { n.bubble = labelSprite(bubbleTex(PHRASES[0]), 2.5, 0.6); n.bubble.position.set(x, 2.3 * (cfg.height || 1), z); n.bubble.visible = false; scene.add(n.bubble); }
   npcs.push(n); return n;
 }
@@ -1511,6 +1526,7 @@ function updateNPCs(dt, t) {
   var px = player.x, pz = player.z;
   for (var i = 0; i < npcs.length; i++) {
     var n = npcs[i]; n.moving = false;
+    var _nd = Math.hypot(n.x - px, n.z - pz); n.mesh.group.visible = _nd < 95; if (n.bubble && _nd >= 95) { n.bubble.visible = false; }
     if (n.talk) {
       var dx = px - n.x, dz = pz - n.z, d = Math.sqrt(dx * dx + dz * dz);
       if (player.mode === 'walk' && d < n.range) {
@@ -1545,6 +1561,7 @@ function updateNPCs(dt, t) {
 // O'yinchi
 var player = { x: -62, z: -36, y: 0, vy: 0, yaw: PI, mode: 'walk', car: null, speed: 0, anim: 0, moving: false, name: 'Mehmon', money: 50000, hat: 'none', startMoney: 50000 };
 var playerMesh = makePerson({ shirt: 0x2c6b9e, pants: 0x2d3442, hair: 0x1e1815, hat: 'dopi', hatColor: 0x1f1f27, height: 1.02 });
+playerMesh.group.userData.dynamic = true;
 scene.add(playerMesh.group);
 
 /* ================= To'qnashuv, kun/tun, sifat ================= */
@@ -1841,6 +1858,7 @@ function updateDriving(dt) {
 function updateTraffic(dt) {
   for (var i = 0; i < traffic.length; i++) {
     var tv = traffic[i], fx = -Math.sin(tv.yaw), fz = -Math.cos(tv.yaw), blocked = false, j;
+    var _td = Math.hypot(tv.x - player.x, tv.z - player.z); tv.group.visible = _td < 130;
     var ax = tv.x + fx * 7.5, az = tv.z + fz * 7.5;
     if (player.mode === 'walk') { var ddx = player.x - ax, ddz = player.z - az; if (ddx * ddx + ddz * ddz < 13 && Math.abs(player.y) < 1.4) { blocked = true; } }
     else if (player.car) { var cx = player.car.x - tv.x, cz = player.car.z - tv.z, along = cx * fx + cz * fz, side = Math.abs(cx * fz - cz * fx); if (along > 0 && along < 11.5 && side < 2.5) { blocked = true; } }
@@ -1884,7 +1902,7 @@ function updateWalk(dt, t) {
 }
 
 /* ================= Interyerlar ================= */
-var interiorRoot = new THREE.Group(); interiorRoot.visible = false; scene.add(interiorRoot);
+var interiorRoot = new THREE.Group(); interiorRoot.userData.interior = true; interiorRoot.visible = false; scene.add(interiorRoot);
 var interiorColliders = [];
 var interiorSpawn = { x: 0, z: 0, yaw: 0 };
 var interiorExitPos = null;
@@ -2119,6 +2137,140 @@ function frame(nowArg) {
   }
   renderer.render(scene, camera);
 }
+
+/* ================= Statik geometriyani birlashtirish ================= */
+function toNonIndexed(geom) {
+  if (!geom.index) { return geom.clone(); }
+  var idx = geom.index.array, pos = geom.attributes.position, norm = geom.attributes.normal, uv = geom.attributes.uv;
+  var n = idx.length;
+  var newPos = new Float32Array(n * 3);
+  for (var i = 0; i < n; i++) { var vi = idx[i] * 3; newPos[i * 3] = pos.array[vi]; newPos[i * 3 + 1] = pos.array[vi + 1]; newPos[i * 3 + 2] = pos.array[vi + 2]; }
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(newPos, 3));
+  if (norm) { var newNorm = new Float32Array(n * 3); for (var i = 0; i < n; i++) { var vi = idx[i] * 3; newNorm[i * 3] = norm.array[vi]; newNorm[i * 3 + 1] = norm.array[vi + 1]; newNorm[i * 3 + 2] = norm.array[vi + 2]; } g.setAttribute('normal', new THREE.BufferAttribute(newNorm, 3)); }
+  if (uv) { var newUv = new Float32Array(n * 2); for (var i = 0; i < n; i++) { var vi = idx[i] * 2; newUv[i * 2] = uv.array[vi]; newUv[i * 2 + 1] = uv.array[vi + 1]; } g.setAttribute('uv', new THREE.BufferAttribute(newUv, 2)); }
+  return g;
+}
+function mergeGeoms(geoms) {
+  if (!geoms || geoms.length < 2) { return null; }
+  // ensure same attribute set
+  var baseAttrs = Object.keys(geoms[0].attributes).sort().join(',');
+  for (var i = 1; i < geoms.length; i++) { if (Object.keys(geoms[i].attributes).sort().join(',') !== baseAttrs) { return null; } }
+  var allIndexed = geoms.every(function (g) { return !!g.index; });
+  var list = geoms;
+  if (!allIndexed) { list = geoms.map(toNonIndexed); }
+  // now all non-indexed (if mixed) or all indexed; if all indexed keep indexed merge
+  var indexed = allIndexed;
+  var totalVert = 0;
+  for (var i = 0; i < list.length; i++) { totalVert += list[i].attributes.position.count; }
+  var posArr = new Float32Array(totalVert * 3);
+  var hasNorm = !!list[0].attributes.normal;
+  var normArr = hasNorm ? new Float32Array(totalVert * 3) : null;
+  var hasUv = !!list[0].attributes.uv;
+  var uvArr = hasUv ? new Float32Array(totalVert * 2) : null;
+  var offset = 0;
+  var indexArr = null, totalIdx = 0;
+  if (indexed) { for (var i = 0; i < list.length; i++) { totalIdx += (list[i].index ? list[i].index.count : list[i].attributes.position.count); } indexArr = new (list[0].index.array.constructor)(totalIdx); }
+  var vOff = 0, iOff = 0;
+  for (var gi = 0; gi < list.length; gi++) {
+    var g = list[gi], p = g.attributes.position.array, cnt = g.attributes.position.count;
+    for (var i = 0; i < cnt * 3; i++) { posArr[(vOff + i)] = p[i]; }
+    if (hasNorm) { var n = g.attributes.normal.array; for (var i = 0; i < cnt * 3; i++) { normArr[vOff * 3 + i] = n[i]; } }
+    if (hasUv) { var u = g.attributes.uv.array; for (var i = 0; i < cnt * 2; i++) { uvArr[vOff * 2 + i] = u[i]; } }
+    if (indexed) {
+      var idx = g.index.array;
+      var icnt = idx.length;
+      for (var i = 0; i < icnt; i++) { indexArr[iOff + i] = idx[i] + vOff; }
+      iOff += icnt;
+    }
+    vOff += cnt;
+  }
+  var merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+  if (hasNorm) { merged.setAttribute('normal', new THREE.BufferAttribute(normArr, 3)); }
+  if (hasUv) { merged.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2)); }
+  if (indexed) { merged.setIndex(new THREE.BufferAttribute(indexArr, 1)); }
+  return merged;
+}
+function mergeStaticPass() {
+  try {
+    scene.traverse(function (o) {
+      if (o instanceof THREE.Mesh && o.geometry) {
+        if (!o.geometry.boundingSphere) { o.geometry.computeBoundingSphere(); }
+        var bs = o.geometry.boundingSphere;
+        if (bs && bs.radius < 0.9 && !(o.userData && o.userData.keepShadow)) { o.castShadow = false; }
+      }
+    });
+    scene.updateMatrixWorld(true);
+    // Asosiy shahar meshlarini bitta guruhga yig'ish (interiyerlar bundan mustasno)
+    var mainCityGroup = new THREE.Group(); mainCityGroup.name = 'mainCity';
+    var toMove = [];
+    for (var ci = 0; ci < scene.children.length; ci++) {
+      var ch = scene.children[ci];
+      if (ch instanceof THREE.Mesh && ch.geometry && ch.material && !(ch.userData && ch.userData.dynamic) && ch !== interiorRoot) { toMove.push(ch); }
+    }
+    for (var mi = 0; mi < toMove.length; mi++) { scene.remove(toMove[mi]); mainCityGroup.add(toMove[mi]); }
+    scene.add(mainCityGroup);
+    scene.updateMatrixWorld(true);
+    var roots = scene.children.slice();
+    for (var r = 0; r < roots.length; r++) {
+      var root = roots[r];
+      if (!root || (root.userData && root.userData.dynamic)) { continue; }
+      if (!(root instanceof THREE.Group) && !(root instanceof THREE.Mesh)) { continue; }
+      if (root === mainCityGroup || root === interiorRoot || root instanceof THREE.Group) { /* ok */ }
+      root.updateWorldMatrix(true, true);
+      var rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+      var meshes = [];
+      root.traverse(function (o) {
+        if (o instanceof THREE.Mesh && o.geometry && o.material && !Array.isArray(o.material)) {
+          var dyn = false, p = o;
+          while (p) { if (p.userData && p.userData.dynamic) { dyn = true; break; } p = p.parent; }
+          if (dyn) { return; }
+          if (o.userData && (o.userData.animated || o.userData.noMerge)) { return; }
+          meshes.push(o);
+        }
+      });
+      var byMat = {};
+      for (var i = 0; i < meshes.length; i++) {
+        var m = meshes[i];
+        var key = m.material.uuid;
+        if (!byMat[key]) { byMat[key] = { mat: m.material, meshes: [] }; }
+        byMat[key].meshes.push(m);
+      }
+      var matKeys = Object.keys(byMat);
+      for (var k = 0; k < matKeys.length; k++) {
+        var entry = byMat[matKeys[k]];
+        if (entry.meshes.length < 2) { continue; }
+        var geoms = [];
+        var anyCast = false, anyReceive = false;
+        for (var i = 0; i < entry.meshes.length; i++) {
+          var m = entry.meshes[i];
+          var g = m.geometry.clone();
+          m.updateWorldMatrix(true, false);
+          var worldToRoot = new THREE.Matrix4().multiplyMatrices(rootInv, m.matrixWorld);
+          g.applyMatrix4(worldToRoot);
+          geoms.push(g);
+          if (m.castShadow) { anyCast = true; }
+          if (m.receiveShadow) { anyReceive = true; }
+        }
+        var mergedGeom = mergeGeoms(geoms);
+        if (!mergedGeom) { continue; }
+        var mergedMesh = new THREE.Mesh(mergedGeom, entry.mat);
+        mergedMesh.castShadow = anyCast;
+        mergedMesh.receiveShadow = anyReceive;
+        mergedMesh.frustumCulled = true;
+        for (var i = 0; i < entry.meshes.length; i++) {
+          var m = entry.meshes[i];
+          if (m.parent) { m.parent.remove(m); }
+        }
+        root.add(mergedMesh);
+      }
+    }
+
+  } catch (e) { console.warn('mergeStaticPass error', e); }
+}
+
+mergeStaticPass();
 
 /* ================= Boshlash ================= */
 (function initGame() {
