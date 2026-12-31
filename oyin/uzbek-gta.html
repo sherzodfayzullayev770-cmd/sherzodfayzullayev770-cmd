@@ -269,7 +269,7 @@ function updateInventory() { if (invBread) { invBread.textContent = (player.brea
 var moneyText = $('moneyText'), clockText = $('clockText'), miniCanvas = $('miniCanvas'), miniCtx = miniCanvas.getContext('2d'), miniEl = $('minimap');
 var healthBar = $('healthBar'), armorBar = $('armorBar'), hungerBar = $('hungerBar'), fatigueBar = $('fatigueBar'), wantedText = $('wantedText'), radioText = $('radioText');
 function updateStatus() { if (healthBar) { healthBar.style.width = Math.max(0, Math.min(100, player.health)) + '%'; } if (armorBar) { armorBar.style.width = Math.max(0, Math.min(100, player.armor)) + '%'; } if (hungerBar) { hungerBar.style.width = Math.max(0, Math.min(100, player.hunger)) + '%'; } if (fatigueBar) { fatigueBar.style.width = Math.max(0, Math.min(100, player.fatigue)) + '%'; } if (wantedText) { var w = state.wanted || 0; wantedText.textContent = 'Qidiruv: ' + (w > 0 ? '★'.repeat(w) : '0★'); } if (radioText) { radioText.textContent = 'Radio: ' + (state.radioOn ? 'yon' : "o'ch"); } }
-var canvas = $('game'), joystickEl = $('joystick'), joystickKnob = $('joystickKnob'), joyCaption = $('joyCaption'), lookZone = $('lookZone');
+var canvas = $('game'), vignetteEl = $('vignette'), joystickEl = $('joystick'), joystickKnob = $('joystickKnob'), joyCaption = $('joyCaption'), lookZone = $('lookZone');
 var touchDayBtn = $('touchDay'), touchQualityBtn = $('touchQuality'), touchHelpBtn = $('touchHelp'), touchPhoneBtn = $('touchPhone'), touchRunBtn = $('touchRun'), touchJumpBtn = $('touchJump'), touchViewBtn = $('touchView'), touchActionBtn = $('touchAction');
 var isTouch = ('ontouchstart' in win) || (navigator.maxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0);
 if (isTouch) { body.classList.add('touch'); }
@@ -277,7 +277,7 @@ function showFatal(msg) { nameStep.classList.add('hidden'); playStep.classList.r
 if (!win.THREE) { showFatal('Three.js kutubxonasi yuklanmadi. Internet aloqasini tekshirib, sahifani yangilang.'); return; }
 var THREE = win.THREE, renderer;
 var _instDummy = null;
-try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' }); }
+try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, powerPreference: 'high-performance' }); }
 catch (err) { showFatal('Brauzeringiz 3D chizishni qo\'llamaydi yoki xotira yetarli emas.'); return; }
 
 var PI = Math.PI, HALF = PI / 2, TAU = PI * 2;
@@ -288,7 +288,7 @@ var SUN_DIR = new THREE.Vector3(-0.42, 0.76, 0.46).normalize();
 var LAKE = { x: -38, z: 62, rx: 18, rz: 12 };
 var SPAWN = { x: -62, z: -36, yaw: PI };
 var MOUSE_SENS = 0.00215, TOUCH_SENS = 0.0044, THIRD_DIST = 4.6;
-var qualityLow = true, nightState = false, blurred = false;
+var qualityLow = true, nightState = false, blurred = false, ultraLow = false, lastRender = 0, rafId = 0;
 if (renderer.outputEncoding !== undefined) { renderer.outputEncoding = THREE.sRGBEncoding; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
@@ -1589,7 +1589,7 @@ function updateNPCs(dt, t) {
   var px = player.x, pz = player.z;
   for (var i = 0; i < npcs.length; i++) {
     var n = npcs[i]; n.moving = false; if (n.hitCooldown) { n.hitCooldown -= dt; }
-    var _nd = Math.hypot(n.x - px, n.z - pz); n.mesh.group.visible = _nd < 45; if (n.bubble && _nd >= 60) { n.bubble.visible = false; }
+    var _nd = Math.hypot(n.x - px, n.z - pz); var _npcDist = qualityLow ? (ultraLow ? 20 : 30) : 45; n.mesh.group.visible = _nd < _npcDist; if (n.bubble && _nd >= 60) { n.bubble.visible = false; }
     if (n.talk) {
       var dx = px - n.x, dz = pz - n.z, d = Math.sqrt(dx * dx + dz * dz);
       if (player.mode === 'walk' && d < n.range) {
@@ -1649,7 +1649,7 @@ function applyNight(on) {
   nightState = !!on; var P = nightState ? PAL.night : PAL.day;
   skyMat.uniforms.topColor.value.copy(srgb(P.top)); skyMat.uniforms.horizonColor.value.copy(srgb(P.horizon));
   scene.fog.color.copy(srgb(P.fog)); scene.background.copy(srgb(P.horizon));
-  var far = nightState ? (qualityLow ? 90 : 170) : (qualityLow ? 130 : 180), near = nightState ? (qualityLow ? 24 : 40) : (qualityLow ? 30 : 45); scene.fog.near = near; scene.fog.far = far;
+  var far = nightState ? (qualityLow ? 55 : 170) : (qualityLow ? 60 : 180), near = nightState ? (qualityLow ? 18 : 40) : (qualityLow ? 22 : 45); scene.fog.near = near; scene.fog.far = far;
   hemiLight.color.copy(srgb(P.hemiSky)); hemiLight.groundColor.copy(srgb(P.hemiGround)); hemiLight.intensity = P.hemiI;
   fillLight.color.copy(srgb(P.fill)); fillLight.intensity = P.fillI; sunLight.color.copy(srgb(P.sun)); sunLight.intensity = P.sunI;
   sunGroup.visible = !nightState; moonGroup.visible = nightState; stars.visible = nightState; cloudMat.color.copy(srgb(nightState ? 0x2b3b58 : 0xffffff));
@@ -1668,6 +1668,12 @@ function applyNight(on) {
 function applyQuality(low) {
   qualityLow = !!low; var dpr = win.devicePixelRatio || 1; renderer.setPixelRatio(qualityLow ? 1 : Math.min(dpr, 1.5));
   renderer.shadowMap.enabled = !qualityLow; sunLight.castShadow = !qualityLow; renderer.shadowMap.needsUpdate = true;
+  renderer.toneMapping = qualityLow ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = qualityLow ? 1.0 : 1.08;
+  if (vignetteEl) { vignetteEl.style.display = qualityLow ? 'none' : ''; }
+  if (dustPts) { dustPts.visible = !qualityLow; }
+  if (skyDome) { skyDome.visible = !qualityLow; }
+  if (clouds && clouds.length) { for (var ci = 0; ci < clouds.length; ci++) { clouds[ci].visible = !qualityLow || ci < 3; } }
   scene.traverse(function (o) { if (o.material) { if (o.material.length) { for (var k = 0; k < o.material.length; k++) { o.material[k].needsUpdate = true; } } else { o.material.needsUpdate = true; } } });
   if (touchQualityBtn) { touchQualityBtn.textContent = qualityLow ? 'Sifat: past' : 'Sifat: yuqori'; }
   applyNight(nightState);
@@ -1677,7 +1683,7 @@ function applySeason(i) {
   var names = ['Bahor', 'Yoz', 'Kuz', 'Qish'];
   var grassColor = [0x4f8f3a, 0x3f8f2a, 0x8a7a2a, 0xdfe6ee];
   var fogFar = [150, 160, 145, 135];
-  if (scene.fog) { scene.fog.far = fogFar[state.season]; }
+  if (scene.fog) { scene.fog.far = qualityLow ? Math.min(fogFar[state.season], 60) : fogFar[state.season]; }
   toast('Fasl: ' + names[state.season]);
   saveState();
 }
@@ -1742,16 +1748,18 @@ function requestLock() { if (isTouch) { return; } try { if (canvas.requestPointe
 function startGame() {
   if (overlay) { overlay.classList.add('hidden'); }
   hud.classList.add('show'); body.classList.add('in-game'); state.started = true; state.paused = false;
-  initAudio(); updateHud(); updateViewClasses(); requestLock();
+  initAudio(); updateHud(); updateViewClasses(); requestLock(); startLoop();
 }
 function setPaused(p) {
   if (!state.started) { return; } state.paused = !!p;
   if (state.paused) {
     if (doc.pointerLockElement === canvas && doc.exitPointerLock) { try { doc.exitPointerLock(); } catch (e) {} }
     nameStep.classList.add('hidden'); playStep.classList.remove('hidden'); overlayText.textContent = 'Pauza'; playBtn.textContent = 'Davom etish'; overlay.classList.remove('hidden'); saveState();
-  } else { overlay.classList.add('hidden'); requestLock(); }
+    try { renderer.render(scene, camera); } catch (e) {}
+    stopLoop();
+  } else { overlay.classList.add('hidden'); requestLock(); startLoop(); }
 }
-function resumeGame() { if (!state.started) { startGame(); return; } state.paused = false; overlay.classList.add('hidden'); requestLock(); }
+function resumeGame() { if (!state.started) { startGame(); return; } state.paused = false; overlay.classList.add('hidden'); requestLock(); startLoop(); }
 
 /* ================= Kiritish ================= */
 function bindHold(el, onDown, onUp) {
@@ -2027,7 +2035,7 @@ function updateDriving(dt) {
 function updateTraffic(dt) {
   for (var i = 0; i < traffic.length; i++) {
     var tv = traffic[i], fx = -Math.sin(tv.yaw), fz = -Math.cos(tv.yaw), blocked = false, j;
-    var _td = Math.hypot(tv.x - player.x, tv.z - player.z); tv.group.visible = _td < 45;
+    var _td = Math.hypot(tv.x - player.x, tv.z - player.z); tv.group.visible = _td < (qualityLow ? (ultraLow ? 20 : 30) : 45);
     var ax = tv.x + fx * 7.5, az = tv.z + fz * 7.5;
     if (player.mode === 'walk') { var ddx = player.x - ax, ddz = player.z - az; if (ddx * ddx + ddz * ddz < 13 && Math.abs(player.y) < 1.4) { blocked = true; } }
     else if (player.car) { var cx = player.car.x - tv.x, cz = player.car.z - tv.z, along = cx * fx + cz * fz, side = Math.abs(cx * fz - cz * fx); if (along > 0 && along < 11.5 && side < 2.5) { blocked = true; } }
@@ -2328,9 +2336,15 @@ function updateVisuals(dt, t) {
 
 /* ================= Asosiy sikl ================= */
 var lastTime = 0;
+function startLoop() { if (!rafId) { rafId = requestAnimationFrame(frame); } }
+function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
 function frame(nowArg) {
-  requestAnimationFrame(frame);
-  var now = nowArg || nowMs(); if (!lastTime) { lastTime = now; } var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)); lastTime = now; var t = now / 1000;
+  rafId = requestAnimationFrame(frame);
+  var now = nowArg || nowMs();
+  if (qualityLow && lastRender && now - lastRender < 33.33) { return; }
+  if (qualityLow) { lastRender = now; }
+  if (doc.hidden) { return; }
+  if (!lastTime) { lastTime = now; } var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)); lastTime = now; var t = now / 1000;
   fpsFrames++; fpsTime += dt; if (fpsTime >= 0.5) { fps = fpsFrames / fpsTime; fpsFrames = 0; fpsTime = 0; }
   if (!state.started) {
     var a = t * 0.1; camera.position.set(SPAWN.x + 3.4 + Math.sin(a) * 1.2, 3.3, SPAWN.z + 7.6); camera.lookAt(SPAWN.x - 2.4, 1.5, SPAWN.z - 8);
@@ -2339,23 +2353,24 @@ function frame(nowArg) {
   if (!state.paused) {
     elapsed += dt; state.clock += dt * 3; if (state.clock >= 1440) { state.clock -= 1440; }
     player.hunger = Math.max(0, player.hunger - dt * 0.4); player.fatigue = Math.max(0, player.fatigue - dt * 0.25);
-    if (!qualityLow && fps > 0 && fps < 25) { lowFpsTimer += dt; if (lowFpsTimer > 2) { applyQuality(true); lowFpsTimer = 0; toast('Sifat avtomatik pasaytirildi (FPS past).'); } } else { lowFpsTimer = 0; }
+    if (!qualityLow && fps > 0 && fps < 25) { lowFpsTimer += dt; if (lowFpsTimer > 2) { applyQuality(true); lowFpsTimer = 0; toast('Sifat avtomatik pasaytirildi (FPS past).'); } } else if (qualityLow && !ultraLow && fps > 0 && fps < 22) { lowFpsTimer += dt; if (lowFpsTimer > 3) { ultraLow = true; lowFpsTimer = 0; toast('Grafika yana yengillashtirildi.'); } } else { lowFpsTimer = 0; }
     updateVisuals(dt, t); updateTraffic(dt); updateNPCs(dt, t); updateWanted(dt); updatePoliceChaser(dt); updateFootball(dt);
     if (player.mode === 'drive') { updateDriving(dt); } else if (player.mode === 'busride') { updateBusRide(dt); } else { updateWalk(dt, t); }
     updateJob(dt, t); updateMarkers(t, dt); updatePrompt(dt); updateCamera(dt, t); retargetLights();
     if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) { toastEl.classList.remove('show'); } }
-    clockTimer -= dt; if (clockTimer <= 0) { clockTimer = 0.25; updateHud(); }
+    clockTimer -= dt; if (clockTimer <= 0) { clockTimer = 0.2; updateHud(); }
     miniTimer -= dt; if (miniTimer <= 0) { miniTimer = 0.08; drawMini(); }
     saveTimer -= dt; if (saveTimer <= 0) { saveTimer = 6; if (player.mode === 'walk') { saveState(); } }
   }
   // Uzoq guruh va birlashgan meshlarni berkitish
   var _cx = player.x, _cz = player.z;
+  var _cull = qualityLow ? (ultraLow ? 50 : 80) : 130;
   scene.children.forEach(function (ch) {
     if (!ch.isGroup) { return; }
     if (ch === interiorRoot || (ch.userData && ch.userData.dynamic) || ch.name === 'mergedRoot') { return; }
     if (ch.name === 'mainCity') { return; }
     var _d = Math.hypot(ch.position.x - _cx, ch.position.z - _cz);
-    ch.visible = _d < 130;
+    ch.visible = _d < _cull;
   });
   var _mr = scene.getObjectByName('mergedRoot');
   if (_mr) {
@@ -2364,7 +2379,7 @@ function frame(nowArg) {
       if (!m.geometry.boundingSphere) { m.geometry.computeBoundingSphere(); }
       var bs = m.geometry.boundingSphere;
       var ccx = bs ? bs.center.x : 0, ccz = bs ? bs.center.z : 0;
-      m.visible = Math.hypot(ccx - _cx, ccz - _cz) < 130;
+      m.visible = Math.hypot(ccx - _cx, ccz - _cz) < _cull;
     });
   }
   renderer.render(scene, camera);
@@ -2516,7 +2531,8 @@ function mergeStaticPass() {
   if (saved && saved.name) { nameStep.classList.add('hidden'); playStep.classList.remove('hidden'); overlayText.textContent = 'Bosing va o\'ynang'; playBtn.textContent = 'O\'ynashni boshlash'; }
   else { playBtn.textContent = 'O\'ynashni boshlash'; }
   camera.position.set(SPAWN.x + 3.4, 3.3, SPAWN.z + 7.6); camera.lookAt(SPAWN.x - 2.4, 1.5, SPAWN.z - 8);
-  drawMini(); requestAnimationFrame(frame);
+  drawMini(); startLoop();
+  doc.addEventListener('visibilitychange', function () { if (doc.hidden) { stopLoop(); } else if (state.started && !state.paused) { startLoop(); } });
 })();
 
 win.__dunyo = {
