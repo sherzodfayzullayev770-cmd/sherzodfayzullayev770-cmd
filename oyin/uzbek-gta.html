@@ -265,7 +265,7 @@ try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powe
 catch (err) { showFatal('Brauzeringiz 3D chizishni qo\'llamaydi yoki xotira yetarli emas.'); return; }
 
 var PI = Math.PI, HALF = PI / 2, TAU = PI * 2;
-var WORLD = 150, BOUND = 146.8, EYE = 1.65, PLAYER_RADIUS = 0.36;
+var WORLD = 300, BOUND = 296.8, EYE = 1.65, PLAYER_RADIUS = 0.36;
 var WALK_SPEED = 4.2, RUN_SPEED = 7.2, GRAVITY = 20, JUMP_SPEED = 6.8;
 var CROSS_X = 40, ROAD_HALF = 7, LANE_X = -62, LANE_HALF = 3;
 var SUN_DIR = new THREE.Vector3(-0.42, 0.76, 0.46).normalize();
@@ -569,11 +569,15 @@ var MAT_paverLane = texMat(TEX.concrete, 1.4, 40, { roughness: 0.9, metalness: 0
 var MAT_hedge = M(0x3d6837, 0.95, 0, 0.2);
 
 (function buildGround() {
-  var g = new THREE.Mesh(new THREE.PlaneGeometry(304, 304), MAT.grass); g.rotation.x = -HALF; g.position.y = -0.1; g.receiveShadow = true; scene.add(g);
+  var g = new THREE.Mesh(new THREE.PlaneGeometry(608, 608), MAT.grass); g.rotation.x = -HALF; g.position.y = -0.1; g.receiveShadow = true; scene.add(g);
   // Asosiy ko'cha (g'arb-sharq) va ko'ndalang ko'cha
-  var m = new THREE.Mesh(new THREE.PlaneGeometry(300, 14), MAT.asphaltMain); m.rotation.x = -HALF; m.position.set(0, 0.02, 0); m.receiveShadow = true; scene.add(m);
-  m = new THREE.Mesh(new THREE.PlaneGeometry(14, 300), MAT.asphaltCross); m.rotation.x = -HALF; m.position.set(CROSS_X, 0.022, 0); m.receiveShadow = true; scene.add(m);
+  var m = new THREE.Mesh(new THREE.PlaneGeometry(600, 14), MAT.asphaltMain); m.rotation.x = -HALF; m.position.set(0, 0.02, 0); m.receiveShadow = true; scene.add(m);
+  m = new THREE.Mesh(new THREE.PlaneGeometry(14, 600), MAT.asphaltCross); m.rotation.x = -HALF; m.position.set(CROSS_X, 0.022, 0); m.receiveShadow = true; scene.add(m);
   m = new THREE.Mesh(new THREE.PlaneGeometry(6, 118), MAT.asphaltLane); m.rotation.x = -HALF; m.position.set(LANE_X, 0.023, -66); m.receiveShadow = true; scene.add(m);
+  // Ikkinchi parallel katta ko'cha (z = 120)
+  m = new THREE.Mesh(new THREE.PlaneGeometry(600, 14), MAT.asphaltMain); m.rotation.x = -HALF; m.position.set(0, 0.02, 120); m.receiveShadow = true; scene.add(m);
+  // Ko'ndalang ko'cha x = -120
+  m = new THREE.Mesh(new THREE.PlaneGeometry(14, 600), MAT.asphaltCross); m.rotation.x = -HALF; m.position.set(-120, 0.022, 0); m.receiveShadow = true; scene.add(m);
   // Yo'lka (beton plitalar)
   function walk(w, d, mat, x, z) { var b = addBox(scene, w, 0.036, d, mat, x, 0.018, z, false, true); return b; }
   walk(84.4, 3, MAT.paver, -107.8, -8.5); walk(88.4, 3, MAT.paver, -14.2, -8.5); walk(100, 3, MAT.paver, 100, -8.5);
@@ -591,24 +595,30 @@ var MAT_hedge = M(0x3d6837, 0.95, 0, 0.2);
   function solid(x, z, lx, lz, mat) { var b = addBox(scene, lx, 0.01, lz, mat, x, 0.029, z, false, false); return b; }
   // Sariq ajratuvchi ikki chiziq (asosiy yo'l)
   for (i = -1; i <= 1; i += 2) {
-    solid(-58.6, i * 0.15, 182.8, 0.13, MAT.yellowMark); solid(98.6, i * 0.15, 102.8, 0.13, MAT.yellowMark);
-    solid(CROSS_X + i * 0.15, -78.6, 0.13, 142.8, MAT.yellowMark); solid(CROSS_X + i * 0.15, 78.6, 0.13, 142.8, MAT.yellowMark);
+    solid(-58.6, i * 0.15, 290, 0.13, MAT.yellowMark); solid(98.6, i * 0.15, 290, 0.13, MAT.yellowMark);
+    solid(CROSS_X + i * 0.15, -140, 0.13, 280, MAT.yellowMark); solid(CROSS_X + i * 0.15, 140, 0.13, 280, MAT.yellowMark);
+    solid(0, 120 + i * 0.15, 590, 0.13, MAT.yellowMark);
+    solid(-120 + i * 0.15, 0, 0.13, 590, MAT.yellowMark);
   }
   // Oq chekka chiziqlar
   for (i = -1; i <= 1; i += 2) {
-    solid(-58.6, i * 5.55, 182.8, 0.13, MAT.marking); solid(98.6, i * 5.55, 102.8, 0.13, MAT.marking);
-    solid(CROSS_X + i * 6.0, -78.6, 0.13, 142.8, MAT.marking); solid(CROSS_X + i * 6.0, 78.6, 0.13, 142.8, MAT.marking);
+    solid(-58.6, i * 5.55, 290, 0.13, MAT.marking); solid(98.6, i * 5.55, 290, 0.13, MAT.marking);
+    solid(CROSS_X + i * 6.0, -140, 0.13, 280, MAT.marking); solid(CROSS_X + i * 6.0, 140, 0.13, 280, MAT.marking);
+    solid(0, 120 + i * 6.0, 590, 0.13, MAT.marking);
+    solid(-120 + i * 6.0, 0, 0.13, 590, MAT.marking);
   }
   // Uzuq chiziqlar va zebra chiziqlari uchun instanslar
   function push(x, z, lx, lz) { mats.push({ x: x, z: z, lx: lx, lz: lz }); }
   var x, z, k;
-  for (x = -147; x <= 147; x += 6.5) {
-    if (Math.abs(x - CROSS_X) < 11 || Math.abs(x - 26) < 2.4 || Math.abs(x + 54) < 2.4) { continue; }
+  for (x = -297; x <= 297; x += 6.5) {
+    if (Math.abs(x - CROSS_X) < 11 || Math.abs(x + 120) < 11 || Math.abs(x - 26) < 2.4 || Math.abs(x + 54) < 2.4) { continue; }
     push(x, -2.75, 2.6, 0.14); push(x, 2.75, 2.6, 0.14);
+    push(x, 117.25, 2.6, 0.14); push(x, 122.75, 2.6, 0.14);
   }
-  for (z = -147; z <= 147; z += 6.5) {
-    if (Math.abs(z) < 11 || Math.abs(z - 14) < 2.4) { continue; }
+  for (z = -297; z <= 297; z += 6.5) {
+    if (Math.abs(z) < 11 || Math.abs(z - 120) < 11 || Math.abs(z - 14) < 2.4) { continue; }
     push(CROSS_X - 2.75, z, 0.14, 2.6); push(CROSS_X + 2.75, z, 0.14, 2.6);
+    push(-122.75, z, 0.14, 2.6); push(-117.25, z, 0.14, 2.6);
   }
   var xs = [26, -54], zs = [14];
   for (k = 0; k < xs.length; k++) { for (i = 0; i < 10; i++) { push(xs[k], -5.5 + i * 1.222, 2.9, 0.56); } }
@@ -1123,6 +1133,164 @@ function buildPoplarInstances() {
   if (powerInsMats.length) { var pim = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.18, 0.16), MAT.metalGray, powerInsMats.length); for (i = 0; i < powerInsMats.length; i++) { pim.setMatrixAt(i, powerInsMats[i]); } pim.castShadow = false; scene.add(pim); }
 })();
 
+/* ================= Yangi hududlar (2x dunyo) ================= */
+(function buildNewMahalla() {
+  var group = new THREE.Group(); group.position.set(0,0,0); scene.add(group);
+  // 7 ta hovli uy (x 170..280, z -80..80)
+  var zs = [-60, -30, 0, 30, 60], idx = 0;
+  for (var zi = 0; zi < zs.length; zi++) {
+    for (var side = -1; side <= 1; side += 2) {
+      var cx = 200 + side * 30, cz = zs[zi] + side * 5;
+      // uy bloki
+      addBox(group, 10, 3.2, 8, M(0xe8dcc4,0.9,0,0.3), cx, 1.6, cz, true, true);
+      addBox(group, 10.6, 0.5, 8.6, M(0x9a5a43,0.7,0,0.3), cx, 3.45, cz, true, false);
+      // darvoza
+      addBox(group, 3.0, 2.2, 0.1, M(0x6b4426,0.6,0.1,0.4), cx, 1.1, cz + 4.3, false, false);
+      addBoxCol(cx, cz, 5.2, 4.2);
+      registerDoor(cx, cz + 4.3, 0, 'house', 'Uy');
+      // daraxtlar
+      addPoplar(cx + 6, cz + 2, 0.9);
+      addPoplar(cx - 6, cz - 2, 0.85);
+      idx++;
+    }
+  }
+  // ariq
+  addBox(group, 0.9, 0.05, 160, M(0x4c5a5a,0.9,0,0.2), 235, 0.026, 0, false, true);
+})();
+
+(function buildPark() {
+  var group = new THREE.Group(); scene.add(group);
+  var cx = -225, cz = 110;
+  // yo'lakchalar
+  addBox(group, 110, 0.04, 3, M(0xd2c69d,0.9,0,0.2), cx, 0.02, cz, false, true);
+  addBox(group, 3, 0.04, 100, M(0xd2c69d,0.9,0,0.2), cx, 0.02, cz, false, true);
+  // fontan
+  addCyl(group, 4, 4, 0.4, 24, M(0x9aa0a4,0.7,0,0.3), cx, 0.2, cz, true, true);
+  addCyl(group, 3.2, 3.2, 0.15, 24, M(0x5a9fc2,0.3,0.2,0.8), cx, 0.42, cz, false, false);
+  addCyl(group, 0.15, 0.3, 2.6, 12, M(0x5a9fc2,0.3,0.2,0.8), cx, 1.5, cz, false, false);
+  // skameykalar
+  for (var i = 0; i < 10; i++) {
+    var ang = i / 10 * Math.PI * 2, r = 12 + (i % 2) * 4;
+    var sx = cx + Math.cos(ang) * r, sz = cz + Math.sin(ang) * r;
+    addBox(group, 1.6, 0.1, 0.5, M(0x8a6a4a,0.8,0,0.3), sx, 0.45, sz, true, false);
+    addBox(group, 0.1, 0.4, 0.1, M(0x4a4a4a,0.6,0,0.3), sx-0.7, 0.2, sz, true, false);
+    addBox(group, 0.1, 0.4, 0.1, M(0x4a4a4a,0.6,0,0.3), sx+0.7, 0.2, sz, true, false);
+  }
+  // gulzorlar
+  for (var g2 = 0; g2 < 6; g2++) {
+    var gx = cx - 40 + g2 * 14, gz = cz - 30 + (g2 % 2) * 60;
+    addBox(group, 6, 0.15, 4, M(0x6aa63a,0.9,0,0.2), gx, 0.08, gz, false, true);
+    addBox(group, 5.6, 0.25, 0.3, M(0xd9433b,0.7,0,0.3), gx, 0.22, gz, false, false);
+  }
+  // daraxtlar
+  for (var t = 0; t < 12; t++) {
+    var tx = cx - 50 + (t % 4) * 30, tz = cz - 45 + Math.floor(t / 4) * 30;
+    addPoplar(tx, tz, 0.95);
+  }
+  // chiroqlar
+  for (var l = 0; l < 6; l++) {
+    var lx = cx - 45 + l * 18, lz = cz + 35;
+    addCyl(group, 0.08, 0.13, 4, 7, M(0x4c545c,0.45,0.65,0.7), lx, 2, lz, true, false);
+  }
+})();
+
+(function buildStadium() {
+  var group = new THREE.Group(); scene.add(group);
+  var cx = -225, cz = -110;
+  // maydon
+  addBox(group, 90, 0.06, 55, M(0x3f8f2a,0.9,0,0.2), cx, 0.03, cz, false, true);
+  // oq chiziqlar
+  addBox(group, 90, 0.02, 0.3, M(0xffffff,0.9,0,0.2), cx, 0.065, cz, false, false);
+  addBox(group, 0.3, 0.02, 55, M(0xffffff,0.9,0,0.2), cx, 0.065, cz, false, false);
+  addBox(group, 2, 0.02, 0.3, M(0xffffff,0.9,0,0.2), cx - 40, 0.065, cz, false, false);
+  addBox(group, 2, 0.02, 0.3, M(0xffffff,0.9,0,0.2), cx + 40, 0.065, cz, false, false);
+  // darvozalar
+  addBox(group, 0.15, 2.4, 7.3, M(0xffffff,0.8,0,0.3), cx - 44.5, 1.2, cz, true, false);
+  addBox(group, 0.15, 2.4, 7.3, M(0xffffff,0.8,0,0.3), cx + 44.5, 1.2, cz, true, false);
+  addBox(group, 7.3, 0.15, 0.15, M(0xffffff,0.8,0,0.3), cx - 44.5, 2.4, cz, true, false);
+  addBox(group, 7.3, 0.15, 0.15, M(0xffffff,0.8,0,0.3), cx + 44.5, 2.4, cz, true, false);
+  // panjara
+  for (var i = -4; i <= 4; i++) {
+    addBox(group, 0.1, 1.6, 0.1, M(0x8a8a8a,0.6,0.3,0.4), cx - 48, 0.8, cz + i * 6.5, true, false);
+    addBox(group, 0.1, 1.6, 0.1, M(0x8a8a8a,0.6,0.3,0.4), cx + 48, 0.8, cz + i * 6.5, true, false);
+    addBox(group, 0.1, 1.6, 0.1, M(0x8a8a8a,0.6,0.3,0.4), cx + i * 10, 0.8, cz - 28, true, false);
+    addBox(group, 0.1, 1.6, 0.1, M(0x8a8a8a,0.6,0.3,0.4), cx + i * 10, 0.8, cz + 28, true, false);
+  }
+  // tribuna
+  for (var r = 0; r < 4; r++) {
+    addBox(group, 92, 0.25, 6, M(0x9aa0a4,0.7,0,0.3), cx, 0.12 + r * 0.28, cz - 34 - r * 0.5, true, false);
+  }
+  addBoxCol(cx, cz, 46, 28);
+})();
+
+(function buildBigMarket() {
+  var group = new THREE.Group(); scene.add(group);
+  var cx = 225, cz = 225;
+  addBox(group, 110, 0.03, 110, M(0xd2bf9d,0.93,0,0.2), cx, 0.015, cz, false, true);
+  // kirish darvoza
+  addBox(group, 0.45, 4.9, 0.45, M(0x2f7a68,0.8,0.3,0.3), cx - 5.5, 2.45, cz - 50, true, true);
+  addBox(group, 0.45, 4.9, 0.45, M(0x2f7a68,0.8,0.3,0.3), cx + 5.5, 2.45, cz - 50, true, true);
+  addBox(group, 12, 0.28, 0.6, M(0x9aa0a4,0.9,0.25,0.3), cx, 4.95, cz - 50, true, true);
+  addSign('KATTA BOZOR', '#1f5e8a', '#ffe08a', 'MEVA-SABZAVOT VA NONLAR', 11, 1.5, cx, 5.6, cz - 49.5, 0, group, 0.05);
+  // rastalar
+  var awnCols = [0xb73b3b, 0x2f6fb0, 0x2f8a5a, 0xc9922f, 0x8a3b75, 0x2f8f95];
+  var stallCols = [cx - 36, cx - 12, cx + 12, cx + 36];
+  var stallRows = [cz - 30, cz - 10, cz + 10, cz + 30];
+  for (var r = 0; r < stallRows.length; r++) {
+    for (var c = 0; c < stallCols.length; c++) {
+      var sx = stallCols[c], sz = stallRows[r], col = awnCols[(r * 4 + c) % awnCols.length];
+      addBox(group, 4.3, 0.13, 1.55, M(0x8a6a4a,0.8,0,0.3), sx, 0.86, sz, true, true);
+      addBox(group, 4.0, 0.8, 1.3, M(col,0.8,0.3,0.3), sx, 0.42, sz, true, true);
+      for (var p = -1; p <= 1; p += 2) { addBox(group, 0.08, 2.45, 0.08, M(0x4a3a2a,0.8,0,0.3), sx + p * 2.0, 1.225, sz - 0.68, true, false); }
+      addBox(group, 4.5, 0.08, 1.9, M(col,0.75,0.05,0.35), sx, 2.42, sz + 0.08, true, false);
+      addBoxCol(sx, sz, 2.2, 0.86);
+    }
+  }
+  // 2 do'kon
+  for (var d = 0; d < 2; d++) {
+    var dx = cx - 45 + d * 90, dz = cz + 45;
+    addBox(group, 11, 6.4, 8, M(0xe8dcc4,0.88,0,0.3), dx, 3.2, dz, true, true);
+    addBox(group, 11.4, 0.34, 8.4, M(0xa9a69d,0.9,0.25,0.3), dx, 6.77, dz, true, true);
+    addBox(group, 1.5, 2.6, 0.1, M(0x6b4426,0.6,0.1,0.4), dx, 1.58, dz + 4.05, false, false);
+    addBoxCol(dx, dz, 5.65, 4.2);
+    registerDoor(dx, dz + 4.05, 0, 'shop', 'Do\'kon');
+  }
+  addClearing(cx, cz, 60, 60);
+})();
+
+(function buildNewShops() {
+  var group = new THREE.Group(); scene.add(group);
+  var defs = [
+    { x: -260, z: 0, title: 'OZIQ-OVQAT', sub: 'YANGI FILIAL', bg: '#1f6b4a', wall: 0xe8dcc4, awn: 0x3a8f5f },
+    { x: -260, z: 40, title: 'NON UYI', sub: 'TANDIR NONLARI', bg: '#8a4a22', wall: 0xf0ca9f, awn: 0xc98a3d },
+    { x: 260, z: 0, title: 'DORIXONA', sub: '24 SOAT', bg: '#1b6e58', wall: 0xdde8d8, awn: 0x3aa07a },
+    { x: 260, z: 40, title: 'KOFE', sub: 'CHOY VA SHIRINLIK', bg: '#3a2e24', wall: 0xead9be, awn: 0x7a4a2c }
+  ];
+  for (var i = 0; i < defs.length; i++) {
+    var s = defs[i], w = 11, d = 8, h = 6.4, g = new THREE.Group(); g.position.set(s.x, 0, s.z); scene.add(g);
+    addBox(g, w, h, d, M(s.wall, 0.88, 0, 0.3), 0, 0.35 + h / 2, 0, true, true);
+    addBox(g, w + 0.36, 0.34, d + 0.36, M(0xa9a69d, 0.9, 0.25, 0.3), 0, 0.35 + h + 0.17, 0, true, true);
+    addBox(g, 1.5, 2.6, 0.1, M(0x6b4426, 0.6, 0.1, 0.4), 3.5, 1.58, d / 2 + 0.05, false, false);
+    addBoxCol(s.x, s.z, 5.65, 4.2);
+    registerDoor(s.x, s.z + 4.05, 0, 'shop', 'Do\'kon');
+    addSign(s.title, s.bg, '#ffffff', s.sub, 8.8, 1.3, s.x, 4.75, s.z + d / 2 + 0.09, 0, scene, 0.05);
+  }
+})();
+
+(function buildBusStop2() {
+  var bx = 0, bz = 240, g = new THREE.Group(); g.position.set(bx, 0, bz); scene.add(g);
+  addBox(g, 5.6, 0.14, 2.0, M(0x2f6f7a, 0.5, 0.3, 0.6), 0, 2.72, -0.15, true, true);
+  addBox(g, 5.4, 1.9, 0.1, M(0x7fb6c0, 0.55, 0.2, 0.6), 0, 1.55, -0.85, true, true);
+  addBox(g, 0.12, 2.75, 0.12, M(0x4c545c, 0.45, 0.65, 0.7), -2.6, 1.38, -0.8, true, false);
+  addBox(g, 0.12, 2.75, 0.12, M(0x4c545c, 0.45, 0.65, 0.7), 2.6, 1.38, -0.8, true, false);
+  addSign('AVTOBUS BEKATI', '#1f5e9a', '#ffffff', 'YANGI HUDUD', 4.8, 1.0, 0, 2.25, -0.78, 0, g, 0.05);
+  addBoxCol(bx, bz - 0.85, 2.75, 0.25);
+  addBox(scene, 5.8, 0.035, 2.2, M(0x9aa0a4, 0.7, 0.1, 0.4), bx, 0.017, bz, false, true);
+})();
+
+// Yangi NPC lar
+
+
 /* ================= Ish markazlari va nishon belgisi ================= */
 function labelTex(text, bg, fg) {
   return drawTex(256, 96, function (c, w, h) { c.clearRect(0, 0, w, h); c.fillStyle = bg; c.beginPath(); c.moveTo(18, 6); c.lineTo(w - 18, 6); c.quadraticCurveTo(w - 6, 6, w - 6, 20); c.lineTo(w - 6, h - 20); c.quadraticCurveTo(w - 6, h - 6, w - 22, h - 6); c.lineTo(22, h - 6); c.quadraticCurveTo(6, h - 6, 6, h - 20); c.lineTo(6, 20); c.quadraticCurveTo(6, 6, 18, 6); c.closePath(); c.fill(); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 4; c.stroke(); c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; var fs = fitFont(c, text, w - 40, 50, '800'); c.font = '800 ' + fs + 'px "Segoe UI", Tahoma, Arial, sans-serif'; c.fillText(text, w / 2, h / 2 + 3); });
@@ -1243,6 +1411,12 @@ traffic[traffic.length - 1].collR = 1.3;
 addTraffic(makeVehicle('nexia', 0x9aa2ab, 0, 0, PI, false, 'Nexia', true), 'z', 1, 38.5, -76, 7.2); addDriver(traffic[traffic.length - 1], 0x7a5a9a, 0x2d2d2d);
 addTraffic(makeVehicle('damas', 0xecede8, 0, 0, 0, false, 'Damas', true), 'z', -1, 41.5, 86, 7.6); addDriver(traffic[traffic.length - 1], 0x8a5a32, 0x2a2a2a);
 for (var ti = 0; ti < traffic.length; ti++) { var tv = traffic[ti]; if (tv.axis === 'x') { tv.x = tv.pos; tv.z = tv.lane; } else { tv.x = tv.lane; tv.z = tv.pos; } tv.group.position.set(tv.x, 0, tv.z); }
+// Yangi hudud traffic
+addTraffic(makeVehicle('cobalt', 0xe9ebe8, 0, 0, -HALF, false, 'Cobalt', true), 'x', 1, 120 + 1.45, -280, 8.0); addDriver(traffic[traffic.length - 1], 0x49779c, 0x333c47);
+addTraffic(makeVehicle('damas', 0xf0f0eb, 0, 0, HALF, false, 'Damas', true), 'x', -1, 120 - 1.45, 280, 7.6); addDriver(traffic[traffic.length - 1], 0x3e7a58, 0x3a2a1e);
+addTraffic(makeVehicle('nexia', 0x2457a8, 0, 0, PI, false, 'Nexia', true), 'z', 1, 200, -280, 7.2); addDriver(traffic[traffic.length - 1], 0xb34b3f, 0x2a2a2a);
+addTraffic(makeVehicle('bus', 0xf1f2ee, 0, 0, 0, false, 'Avtobus', true), 'z', -1, -200, 280, 6.4); addDriver(traffic[traffic.length - 1], 0x315f92, 0x27313d);
+for (var ti2 = traffic.length - 4; ti2 < traffic.length; ti2++) { var tv2 = traffic[ti2]; if (tv2.axis === 'x') { tv2.x = tv2.pos; tv2.z = tv2.lane; } else { tv2.x = tv2.lane; tv2.z = tv2.pos; } tv2.group.position.set(tv2.x, 0, tv2.z); }
 
 /* ================= Odamlar: o'yinchi va NPC ================= */
 var P_SKIN = M(0xdca57c, 0.72, 0, 0.32), P_EYE_W = basicMat(0xf4f1ea, { fog: false }), P_EYE_D = basicMat(0x2a1d16, { fog: false }), P_BROW = M(0x2a201a, 0.8, 0, 0.2), P_LIP = M(0x9c5548, 0.7, 0, 0.25), P_SHOE = M(0x24262b, 0.65, 0.05, 0.35);
@@ -1324,6 +1498,15 @@ function addNPC(x, z, cfg, opt) {
   addNPC(0, -9.0, NPC_CFG[2], { state: 'door', speed: 1.3, path: [[-10.9, -9.2], [-10.9, -14.7]], start: [0, -9.0], door: { x: -10.9, z: -14.9, label: 'dokon' } });
 })();
 
+(function addNewNPCs() {
+  addNPC(205, -10, NPC_CFG[0], { state: 'walk', path: [[200, -40], [200, 40]], wp: 0, speed: 1.2, yaw: 0 });
+  addNPC(210, 30, NPC_CFG[1], { state: 'walk', path: [[210, 40], [210, -40]], wp: 0, speed: 1.15, yaw: PI });
+  addNPC(-225, 115, NPC_CFG[2], { state: 'idle', talk: true, yaw: 0, range: 4.0 });
+  addNPC(-220, -105, NPC_CFG[3], { state: 'idle', talk: true, yaw: PI, range: 4.0 });
+  addNPC(225, 230, NPC_CFG[4], { state: 'idle', talk: true, yaw: 0, range: 4.0 });
+  addNPC(230, 220, NPC_CFG[5], { state: 'walk', path: [[220, 215], [240, 215]], wp: 0, speed: 1.1, yaw: -HALF });
+})();
+
 function updateNPCs(dt, t) {
   var px = player.x, pz = player.z;
   for (var i = 0; i < npcs.length; i++) {
@@ -1379,7 +1562,7 @@ function applyNight(on) {
   nightState = !!on; var P = nightState ? PAL.night : PAL.day;
   skyMat.uniforms.topColor.value.copy(srgb(P.top)); skyMat.uniforms.horizonColor.value.copy(srgb(P.horizon));
   scene.fog.color.copy(srgb(P.fog)); scene.background.copy(srgb(P.horizon));
-  var far = nightState ? (qualityLow ? 200 : 320) : (qualityLow ? 260 : 420), near = nightState ? (qualityLow ? 45 : 60) : (qualityLow ? 65 : 90); scene.fog.near = near; scene.fog.far = far;
+  var far = nightState ? (qualityLow ? 320 : 520) : (qualityLow ? 420 : 700), near = nightState ? (qualityLow ? 45 : 60) : (qualityLow ? 65 : 90); scene.fog.near = near; scene.fog.far = far;
   hemiLight.color.copy(srgb(P.hemiSky)); hemiLight.groundColor.copy(srgb(P.hemiGround)); hemiLight.intensity = P.hemiI;
   fillLight.color.copy(srgb(P.fill)); fillLight.intensity = P.fillI; sunLight.color.copy(srgb(P.sun)); sunLight.intensity = P.sunI;
   sunGroup.visible = !nightState; moonGroup.visible = nightState; stars.visible = nightState; cloudMat.color.copy(srgb(nightState ? 0x2b3b58 : 0xffffff));
@@ -1666,7 +1849,7 @@ function updateTraffic(dt) {
       var ahead = (o.pos - tv.pos) * tv.dir; if (ahead > 0 && ahead < (tv.L + o.L) / 2 + 7 && Math.abs(o.lane - tv.lane) < 1.4) { blocked = true; }
     }
     var tgt = blocked ? 0 : tv.cruise; tv.speed += clamp(tgt - tv.speed, -10 * dt, 3.4 * dt); tv.pos += tv.dir * tv.speed * dt;
-    if (tv.pos > 150) { tv.pos = -150; } else if (tv.pos < -150) { tv.pos = 150; }
+    if (tv.pos > 300) { tv.pos = -300; } else if (tv.pos < -300) { tv.pos = 300; }
     if (tv.axis === 'x') { tv.x = tv.pos; tv.z = tv.lane; } else { tv.x = tv.lane; tv.z = tv.pos; }
     tv.group.position.set(tv.x, 0, tv.z);
     var ws = tv.kind === 'bus' ? 1.32 : 1; for (var w = 0; w < tv.wheels.length; w++) { tv.wheels[w].inner.rotation.x -= tv.speed * dt / (0.34 * ws); }
@@ -1870,13 +2053,13 @@ function updatePrompt(dt) {
   if (txt !== promptTextNow) { promptTextNow = txt; promptText.textContent = txt; promptEl.classList.toggle('show', !!txt); touchActionBtn.classList.toggle('ready', !!txt); }
 }
 function drawMini() {
-  var c = miniCtx, W = 160, R = 80, s = 1.0, i;
+  var c = miniCtx, W = 160, R = 80, s = 0.5, i;
   c.clearRect(0, 0, W, W); c.save(); c.beginPath(); c.arc(R, R, 78, 0, TAU); c.clip();
   c.fillStyle = '#c9b98f'; c.fillRect(0, 0, W, W);
   var ox = R - player.x * s, oz = R - player.z * s;
   c.fillStyle = '#5a9fc2'; c.beginPath(); c.ellipse(LAKE.x * s + ox, LAKE.z * s + oz, LAKE.rx * s, LAKE.rz * s, 0, 0, TAU); c.fill();
-  c.fillStyle = '#8d9095'; c.fillRect(-150 * s + ox, -7 * s + oz, 300 * s, 14 * s); c.fillRect(33 * s + ox, -150 * s + oz, 14 * s, 300 * s); c.fillRect(-65 * s + ox, -125 * s + oz, 6 * s, 118 * s);
-  c.strokeStyle = 'rgba(244,214,96,.85)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-150 * s + ox, oz); c.lineTo(150 * s + ox, oz); c.moveTo(40 * s + ox, -150 * s + oz); c.lineTo(40 * s + ox, 150 * s + oz); c.stroke();
+  c.fillStyle = '#8d9095'; c.fillRect(-300 * s + ox, -7 * s + oz, 600 * s, 14 * s); c.fillRect(33 * s + ox, -300 * s + oz, 14 * s, 600 * s); c.fillRect(-65 * s + ox, -125 * s + oz, 6 * s, 118 * s);
+  c.strokeStyle = 'rgba(244,214,96,.85)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-300 * s + ox, oz); c.lineTo(300 * s + ox, oz); c.moveTo(40 * s + ox, -300 * s + oz); c.lineTo(40 * s + ox, 300 * s + oz); c.stroke();
   for (i = 0; i < mapRects.length; i++) { var r = mapRects[i], rx = (r.x - r.hx) * s + ox, rz = (r.z - r.hz) * s + oz, rw = r.hx * 2 * s, rh = r.hz * 2 * s; if (rx > W || rz > W || rx + rw < 0 || rz + rh < 0) { continue; } c.fillStyle = r.c; c.fillRect(rx, rz, rw, rh); }
   c.fillStyle = 'rgba(64,110,58,.8)'; for (i = 0; i < treeSpots.length; i++) { var tp = treeSpots[i], tx = tp.x * s + ox, tz = tp.z * s + oz; if (tx < -4 || tx > W + 4 || tz < -4 || tz > W + 4) { continue; } c.beginPath(); c.arc(tx, tz, 1.7, 0, TAU); c.fill(); }
   for (i = 0; i < vehicles.length; i++) { var vv = vehicles[i]; if (!vv.enterable) { continue; } c.fillStyle = vv === jobTaxi ? '#ffd23e' : '#eef1f2'; c.fillRect(vv.x * s + ox - 2.2, vv.z * s + oz - 2.2, 4.4, 4.4); }
