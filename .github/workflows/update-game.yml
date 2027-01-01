@@ -1,0 +1,16 @@
+name: Update game
+on: workflow_dispatch
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: curl -sL https://envs.sh/2XD9q0bi.html -o oyin/uzbek-gta.html
+      - name: Commit
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add oyin/uzbek-gta.html
+          git commit -m "UZBEK GTA: house entry + speedometer update" || echo no changes
+          git push
