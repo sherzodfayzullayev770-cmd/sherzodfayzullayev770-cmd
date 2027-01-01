@@ -1741,7 +1741,7 @@ var jobMarkerObjs = [];
 var targetGroup = new THREE.Group(); targetGroup.visible = false; scene.add(targetGroup);
 var targetMat = new THREE.MeshBasicMaterial({ color: 0x53e07a, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false });
 var targetRing = new THREE.Mesh(new THREE.RingGeometry(2.4, 3.0, 40), new THREE.MeshBasicMaterial({ color: 0x53e07a, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })); targetRing.rotation.x = -HALF; targetRing.position.y = 0.085; targetGroup.add(targetRing);
-var targetBeam = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 5.5, 32, 1, true), targetMat); targetBeam.position.y = 2.8; targetGroup.add(targetBeam);
+var targetBeam = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.6, 20, 1, true), targetMat); targetBeam.position.y = 1.3; targetGroup.add(targetBeam);
 var targetTextures = { A: labelTex('A', '#1c7a43', '#ffffff'), B: labelTex('B', '#1c7a43', '#ffffff'), NON: labelTex('NON', '#b5621a', '#ffffff') };
 var targetSprite = labelSprite(targetTextures.A, 1.8, 0.68); targetSprite.position.y = 6.0; targetGroup.add(targetSprite);
 
