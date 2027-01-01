@@ -1738,6 +1738,11 @@ function newPlace(def) {
     registerDoor(bx, fz2 - 0.55, PI, 'block', 'Yangi mahalla');
     newPlaces.push({ id: 'block' + bi, kind: 'block', label: 'Yangi mahalla bloki', short: 'Y', x: bx, z: fz2 - 0.55, cx: bx, cz: bz, hx: BW / 2, hz: BD / 2, color: '#c06bd8', atlas: 'D', cell: 2, signY: 3.9, front: -1 });
   }
+  // Yangi binolar: masjid, choyxona, nonvoyxona, bozor rastasi
+  newPlace({ id: 'masjid', kind: 'masjid', label: 'Masjid', short: 'M', x: 60, z: 110, w: 16, d: 12, h: 7.2, wall: 0xe8e2d4, roofC: 0x2f7a5c, doorCol: 0x2f7a5c, atlas: 'B', cell: 0, front: 1, pathTo: 113.2, mark: '#2ecc71', mapC: '#bfe3cf', glass: 0x8fc6b3 });
+  newPlace({ id: 'choyxona', kind: 'choyxona', label: 'Choyxona', short: 'C', x: -40, z: 110, w: 14, d: 10, h: 5.8, wall: 0xf0dcc0, roofC: 0x8a4a2c, doorCol: 0x7a4a2c, atlas: 'B', cell: 1, front: 1, pathTo: 113.2, mark: '#d98a3a', mapC: '#dcc39f', glass: 0x9bb8c9 });
+  newPlace({ id: 'nonvoyxona', kind: 'nonvoyxona', label: 'Nonvoyxona', short: 'N', x: 20, z: 110, w: 12, d: 9, h: 5.4, wall: 0xf4eee1, roofC: 0x8a5a43, doorCol: 0x7a4a2c, atlas: 'B', cell: 2, front: 1, pathTo: 113.2, mark: '#e0a23a', mapC: '#d9cfae', glass: 0x7fa6c4 });
+  newPlace({ id: 'bozorrasta', kind: 'bozorrasta', label: 'Bozor rastasi', short: 'B', x: 120, z: 110, w: 20, d: 10, h: 5.0, wall: 0xe8e2d4, roofC: 0x6a7078, doorCol: 0x4a5560, atlas: 'B', cell: 3, front: 1, pathTo: 113.2, mark: '#f2c14e', mapC: '#d9cfae', glass: 0x7fa6c4 });
 })();
 
 // Barcha yangi binolar uchun bitta birlashgan mesh
@@ -1902,6 +1907,10 @@ function changeCarColor(v) {
 }
 function paintMat(color) { if (!paintCache[color]) { paintCache[color] = stdMat({ color: color, roughness: 0.3, metalness: 0.55, env: 1.05 }); } return paintCache[color]; }
 function makeVehicle(kind, color, x, z, yaw, enterable, name, trafficCar) {
+  var origKind = kind;
+  if (kind === 'matiz') { kind = 'hatch'; }
+  if (kind === 'jeep') { kind = 'van'; }
+  if (kind === 'sportcar') { kind = 'sport'; }
   var L, W, H, eyeY, g = new THREE.Group();
   if (kind === 'damas') { L = 3.8; W = 1.66; H = 2.0; eyeY = 1.68; } else if (kind === 'bus') { L = 9.6; W = 2.46; H = 3.05; eyeY = 2.32; } else if (kind === 'minibus') { L = 5.5; W = 2.02; H = 2.45; eyeY = 1.98; } else if (kind === 'van') { L = 4.95; W = 1.96; H = 2.18; eyeY = 1.76; } else if (kind === 'hatch') { L = 3.72; W = 1.7; H = 1.56; eyeY = 1.4; } else if (kind === 'sport') { L = 4.4; W = 1.92; H = 1.24; eyeY = 1.06; } else if (kind === 'police') { L = 4.45; W = 1.82; H = 1.6; eyeY = 1.43; } else if (kind === 'bicycle') { L = 1.7; W = 0.55; H = 1.05; eyeY = 1.15; } else if (kind === 'truck') { L = 6.2; W = 2.2; H = 2.3; eyeY = 1.9; } else { L = 4.45; W = 1.82; H = 1.62; eyeY = 1.43; }
   var paint; if (enterable) { paint = new THREE.MeshStandardMaterial(); paint.color.copy(srgb(color)); paint.roughness = 0.3; paint.metalness = 0.55; paint.envMapIntensity = 1.05; } else { paint = paintMat(color); } var glass = MAT.carGlass, dark = MAT.bodyTrim, wheelScale = kind === 'bus' ? 1.32 : (kind === 'minibus' ? 1.08 : 1.0);
@@ -1985,13 +1994,13 @@ function makeVehicle(kind, color, x, z, yaw, enterable, name, trafficCar) {
   addBox(g, W * 0.78, 0.22, 0.34, dark, 0, kind === 'bus' ? 1.35 : (kind === 'damas' ? 1.16 : 0.96), -L * 0.15, false, false);
   addBox(g, W * 0.78, kind === 'bus' ? 0.5 : 0.45, L * 0.36, M(0x2a2f36, 0.9, 0, 0.2), 0, kind === 'bus' ? 1.3 : (kind === 'damas' ? 1.05 : 0.86), L * 0.06, false, false);
   g.position.set(x, 0, z); g.rotation.y = yaw; scene.add(g);
-  var v = { kind: kind, color: color, group: g, L: L, W: W, H: H, wheels: wheels, enterable: !!enterable, name: name || kind, trafficCar: !!trafficCar, x: x, z: z, yaw: yaw, speed: 0, steer: 0, eyeY: eyeY, driverX: -0.37 * (kind === 'bus' ? 1.35 : 1), driverZ: -0.05, collR: kind === 'bus' ? 1.25 : (kind === 'minibus' ? 1.18 : (kind === 'van' ? 1.08 : (kind === 'bicycle' ? 0.45 : (kind === 'truck' ? 1.15 : 0.95)))), wheelBase: L * 0.56, paintMat: paint };
+  var v = { kind: origKind, color: color, group: g, L: L, W: W, H: H, wheels: wheels, enterable: !!enterable, name: name || origKind, trafficCar: !!trafficCar, x: x, z: z, yaw: yaw, speed: 0, steer: 0, eyeY: eyeY, driverX: -0.37 * (kind === 'bus' ? 1.35 : 1), driverZ: -0.05, collR: kind === 'bus' ? 1.25 : (kind === 'minibus' ? 1.18 : (kind === 'van' ? 1.08 : (kind === 'bicycle' ? 0.45 : (kind === 'truck' ? 1.15 : 0.95)))), wheelBase: L * 0.56, paintMat: paint };
   vehicles.push(v); if (enterable) { enterables.push(v); addParkCol(v); }
   return v;
 }
 function addParkCol(v) { var cs = Math.abs(Math.cos(v.yaw)), sn = Math.abs(Math.sin(v.yaw)); var col = { x: v.x, z: v.z, hx: (v.W / 2 + 0.08) * cs + (v.L / 2 + 0.12) * sn, hz: (v.W / 2 + 0.08) * sn + (v.L / 2 + 0.12) * cs }; boxColliders.push(col); v.parkCol = col; }
 function addDriver(v, shirt, hat) {
-  var g = v.group, h = v.kind === 'bus' ? 2.0 : (v.kind === 'minibus' ? 1.8 : (v.kind === 'van' ? 1.52 : (v.kind === 'sport' ? 1.0 : (v.kind === 'hatch' ? 1.18 : (v.kind === 'damas' ? 1.62 : 1.34)))));
+  var g = v.group, h = v.kind === 'bus' ? 2.0 : (v.kind === 'minibus' ? 1.8 : (v.kind === 'van' || v.kind === 'jeep' ? 1.52 : (v.kind === 'sport' || v.kind === 'sportcar' ? 1.0 : (v.kind === 'hatch' || v.kind === 'matiz' ? 1.18 : (v.kind === 'damas' ? 1.62 : 1.34)))));
   var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), M(v.skin || 0xe0ac84, 0.7, 0, 0.3)); head.position.set(v.driverX, h, v.driverZ); g.add(head);
   var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.125, 0.07, 10), M(hat || 0x2b3442, 0.7, 0, 0.3)); cap.position.set(v.driverX, h + 0.08, v.driverZ); g.add(cap);
   var torso = addBox(g, 0.34, 0.38, 0.2, M(shirt || 0x3b6a9a, 0.85, 0, 0.3), v.driverX, h - 0.28, v.driverZ + 0.04, false, false);
@@ -2011,6 +2020,10 @@ makeVehicle('hatch', 0xd84c3a, 30, 6.15, -HALF, true, 'Hatchback');
 makeVehicle('van', 0x3b6ea5, 96, 6.15, -HALF, true, 'Furgon');
 makeVehicle('sport', 0xf2c14e, 150, -6.15, HALF, true, 'Sport mashina');
 makeVehicle('minibus', 0xf0f0ea, 64, -6.15, HALF, true, 'Mikroavtobus');
+// Yangi turdagi to'xtab turgan mashinalar
+makeVehicle('matiz', 0xd84c3a, 110, 6.15, -HALF, true, 'Matiz');
+makeVehicle('jeep', 0x4a5a3a, 130, -6.15, HALF, true, 'Jip');
+makeVehicle('sportcar', 0xf2c14e, 170, 6.15, -HALF, true, 'Sportkar');
 // Harakatlanuvchi transport
 function addTraffic(v, axis, dir, lane, start, speed) { v.trafficCar = true; v.axis = axis; v.dir = dir; v.lane = lane; v.pos = start; v.cruise = speed; v.maxSpeed = speed; v.yaw = axis === 'x' ? (dir > 0 ? -HALF : HALF) : (dir > 0 ? PI : 0);   v.group.rotation.y = v.yaw; v.group.userData.dynamic = true; traffic.push(v); }
 addTraffic(makeVehicle('cobalt', 0xe9ebe8, 0, 0, -HALF, false, 'Cobalt', true), 'x', 1, 1.45, -118, 8.8); addDriver(traffic[traffic.length - 1], 0x49779c, 0x333c47);
@@ -2782,6 +2795,10 @@ function handleDoor(nd) {
   if (nd.kind === 'busstation') { toast('Avtovokzal: Toshkent, Samarqand, Buxoro, Nukus. Chipta kassada.'); return true; }
   if (nd.kind === 'factory') { toast('Zavod-ombor: yuk tashish va saqlash.'); return true; }
   if (nd.kind === 'block') { toast('Yangi mahalla: turar joy bloki.'); return true; }
+  if (nd.kind === 'masjid') { toast('Masjid: namoz vaqtida ochiq.'); return true; }
+  if (nd.kind === 'choyxona') { toast('Choyxona: choy va non.'); return true; }
+  if (nd.kind === 'nonvoyxona') { toast('Nonvoyxona: issiq non tayyor.'); return true; }
+  if (nd.kind === 'bozorrasta') { toast('Bozor rastasi: meva va sabzavot.'); return true; }
   if (nd.kind === 'shop') { cycleClothes(); return true; }
   if (nd.kind === 'house' || nd.kind === 'newhouse') {
     var hsale = null;
@@ -2886,8 +2903,8 @@ function updateDriving(dt) {
   var kf = ((keys.KeyW || keys.ArrowUp) ? 1 : 0) - ((keys.KeyS || keys.ArrowDown) ? 1 : 0), ks = ((keys.KeyA || keys.ArrowLeft) ? 1 : 0) - ((keys.KeyD || keys.ArrowRight) ? 1 : 0);
   if (joy.active) { if (joy.y < -0.14) { kf += -joy.y; } else if (joy.y > 0.14) { kf += -joy.y; } if (Math.abs(joy.x) > 0.14) { ks += -joy.x; } }
   kf = clamp(kf, -1, 1); ks = clamp(ks, -1, 1);
-  var hand = !!(keys.Space || brakeHeld), isBus = v.kind === 'bus', isDamas = v.kind === 'damas' || v.kind === 'van', isBike = v.kind === 'bicycle', isTruck = v.kind === 'truck', isMini = v.kind === 'minibus', isSport = v.kind === 'sport', isHatch = v.kind === 'hatch';
-  var maxFwd = isBus ? 13.5 : (isMini ? 15 : (isSport ? 30 : (isHatch ? 19 : (isDamas ? 17 : (isBike ? 12 : (isTruck ? 16 : 21)))))), maxRev = isBus ? -4.5 : (isBike ? -4 : -6.5), accel = isBus ? 4.0 : (isMini ? 5.6 : (isSport ? 12 : (isHatch ? 8.8 : (isDamas ? 6.4 : (isBike ? 9 : (isTruck ? 5.5 : 8.2))))));
+  var hand = !!(keys.Space || brakeHeld), isBus = v.kind === 'bus', isDamas = v.kind === 'damas' || v.kind === 'van' || v.kind === 'jeep', isBike = v.kind === 'bicycle', isTruck = v.kind === 'truck', isMini = v.kind === 'minibus', isSport = v.kind === 'sport' || v.kind === 'sportcar', isHatch = v.kind === 'hatch' || v.kind === 'matiz', isJeep = v.kind === 'jeep', isSportcar = v.kind === 'sportcar', isMatiz = v.kind === 'matiz';
+  var maxFwd = isMatiz ? 16 : (isJeep ? 20 : (isSportcar ? 32 : (isBus ? 13.5 : (isMini ? 15 : (isSport ? 30 : (isHatch ? 19 : (isDamas ? 17 : (isBike ? 12 : (isTruck ? 16 : 21))))))))), maxRev = isBus ? -4.5 : (isBike ? -4 : -6.5), accel = isMatiz ? 7.2 : (isJeep ? 7.8 : (isSportcar ? 13.5 : (isBus ? 4.0 : (isMini ? 5.6 : (isSport ? 12 : (isHatch ? 8.8 : (isDamas ? 6.4 : (isBike ? 9 : (isTruck ? 5.5 : 8.2)))))))));
   if (hand) { v.speed -= v.speed * Math.min(1, dt * 6); if (Math.abs(v.speed) < 0.2) { v.speed = 0; } }
   else if (kf > 0.05) { if (v.speed < -0.2) { v.speed += 18 * dt * kf; } else { v.speed += accel * kf * dt * (1 - Math.max(0, v.speed) / maxFwd * 0.72); } }
   else if (kf < -0.05) { if (v.speed > 0.3) { v.speed += 17 * dt * kf; } else { v.speed += accel * 0.5 * kf * dt * (1 - Math.max(0, -v.speed) / (-maxRev) * 0.7); } }
@@ -3251,6 +3268,10 @@ function doorPrompt(nd) {
   if (nd.kind === 'busstation') { return 'E: ma\'lumot — Avtovokzal'; }
   if (nd.kind === 'factory') { return 'E: ma\'lumot — Zavod-ombor'; }
   if (nd.kind === 'block') { return 'E: ma\'lumot — Yangi mahalla'; }
+  if (nd.kind === 'masjid') { return 'E: kirish — Masjid'; }
+  if (nd.kind === 'choyxona') { return 'E: choy — Choyxona'; }
+  if (nd.kind === 'nonvoyxona') { return 'E: non — Nonvoyxona'; }
+  if (nd.kind === 'bozorrasta') { return 'E: xarid — Bozor rastasi'; }
   return 'E: kiring — ' + nd.label;
 }
 function updatePrompt(dt) {
