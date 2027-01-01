@@ -48,6 +48,26 @@ body.help-open .help-hint,body.touch .help-hint,body.driving .help-hint{display:
 .prompt kbd{margin-right:7px;background:rgba(255,212,94,.9);color:#1a2636;border-color:#fff}
 .drive-hint{position:absolute;left:50%;bottom:16px;-webkit-transform:translateX(-50%);transform:translateX(-50%);display:none;padding:6px 13px;border-radius:999px;background:rgba(8,20,34,.62);border:1px solid rgba(255,255,255,.16);font-size:11.5px;color:#eaf4ff;white-space:nowrap}
 body.driving .drive-hint{display:block}
+#speedo{position:absolute;right:16px;bottom:16px;display:none;-webkit-box-align:end;align-items:flex-end;padding:8px 12px 8px 10px;border-radius:16px;background:rgba(8,20,34,.62);border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 26px rgba(0,0,0,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body.driving #speedo{display:-webkit-box;display:flex}
+.sp-num{text-align:right;line-height:1;padding:0 0 8px 2px}
+#speedNum{display:block;font-size:38px;font-weight:800;letter-spacing:.5px;color:#fff;min-width:76px;text-shadow:0 3px 12px rgba(0,0,0,.35)}
+#speedUnit{display:block;font-size:11px;font-weight:700;letter-spacing:1.6px;color:#ffd45e;margin-top:4px}
+#speedo svg{display:block;width:88px;height:88px}
+#speedArc{stroke:#ffd45e}
+#speedNeedle{stroke:#ffffff}
+#speedo.brake #speedArc{stroke:#ff4d4d}
+#speedo.brake #speedNeedle{stroke:#ffb3ad}
+#speedo.brake #speedUnit{color:#ff8a86}
+#speedo.brake #speedHub{fill:#ff4d4d}
+#speedo.drift #speedArc{stroke:#ffe14d}
+#speedo.drift #speedNeedle{stroke:#fff3a8}
+#speedo.drift #speedUnit{color:#ffe14d}
+#speedo.drift #speedHub{fill:#ffe14d}
+@media (max-width:760px){
+ #speedo{right:8px;bottom:8px;padding:6px 9px 6px 7px}#speedo svg{width:66px;height:66px}#speedNum{font-size:27px;min-width:56px}#speedUnit{font-size:9.5px}
+ body.touch #speedo{bottom:196px;right:10px}
+}
 #toast{position:absolute;left:50%;top:20px;-webkit-transform:translate(-50%,-10px);transform:translate(-50%,-10px);max-width:86vw;padding:9px 18px;border-radius:999px;background:rgba(8,20,34,.84);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:13px;font-weight:600;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.26);opacity:0;pointer-events:none;-webkit-transition:opacity .25s,-webkit-transform .25s;transition:opacity .25s,transform .25s;z-index:40}
 #toast.show{opacity:1;-webkit-transform:translate(-50%,0);transform:translate(-50%,0)}
 #fade{position:fixed;top:0;left:0;right:0;bottom:0;z-index:45;background:#04101e;opacity:0;pointer-events:none;-webkit-transition:opacity .2s;transition:opacity .2s}
@@ -165,7 +185,7 @@ body.touch.help-open .touch-phone{opacity:0;pointer-events:none}
     <div style="display:flex;align-items:center;margin-bottom:4px;"><span style="font-size:11px;margin-right:6px;">💤</span><div style="flex:1;height:8px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;"><div id="fatigueBar" style="height:100%;width:100%;background:#8a6ae8;"></div></div></div>
     <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;"><span id="wantedText">Qidiruv: 0★</span><span id="radioText">Radio: o'ch</span></div>
   </div>
-  <div class="minimap" id="minimap"><canvas id="miniCanvas" width="160" height="160"></canvas><div class="mini-legend"><span><i style="background:#ffcf40"></i>Taksi</span><span><i style="background:#ff8a3c"></i>Non</span><span><i style="background:#3d8bff"></i>Politsiya</span></div></div>
+  <div class="minimap" id="minimap"><canvas id="miniCanvas" width="160" height="160"></canvas><div class="mini-legend"><span><i style="background:#ffcf40"></i>Ish</span><span><i style="background:#e06bd0"></i>Yangi bino</span><span><i style="background:#3d8bff"></i>Politsiya</span></div></div>
 
   <div class="help-card" id="help">
     <div class="help-title">Boshqaruv <span>T — kun/tun • P — telefon</span></div>
@@ -194,6 +214,15 @@ body.touch.help-open .touch-phone{opacity:0;pointer-events:none}
   <div class="help-hint" id="helpHint"><kbd>H</kbd> — yordam</div>
   <div class="prompt" id="prompt"><kbd id="promptKey">E</kbd><span id="promptText"></span></div>
   <div class="drive-hint">W/S — gaz va tormoz • A/D — rul • Space — qo'l tormozi • H — signal • V — kamera • E — tushish / ta'mirlash</div>
+  <div id="speedo">
+    <div class="sp-num"><b id="speedNum">0</b><span id="speedUnit">km/h</span></div>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M 16 78 A 42 42 0 1 1 84 78" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="7" stroke-linecap="round"/>
+      <path id="speedArc" d="M 16 78 A 42 42 0 1 1 84 78" fill="none" stroke="#ffd45e" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+      <line id="speedNeedle" x1="50" y1="50" x2="50" y2="19" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" transform="rotate(-130 50 50)"/>
+      <circle id="speedHub" cx="50" cy="50" r="5.5" fill="#ffd45e" stroke="#0e1c2c" stroke-width="2"/>
+    </svg>
+  </div>
   <div id="toast"></div>
 
   <div class="look-zone" id="lookZone"></div>
@@ -265,6 +294,7 @@ var doc = document, win = window, body = doc.body;
 function $(id) { return doc.getElementById(id); }
 var overlay = $('overlay'), nameStep = $('nameStep'), playStep = $('playStep'), nameForm = $('nameForm'), nameInput = $('nameInput'), nameError = $('nameError'), overlayText = $('overlayText'), playBtn = $('playBtn');
 var hud = $('hud'), helpCard = $('help'), helpHint = $('helpHint'), toastEl = $('toast'), fadeEl = $('fade'), promptEl = $('prompt'), promptText = $('promptText');
+var speedoEl = $('speedo'), speedNum = $('speedNum'), speedArc = $('speedArc'), speedNeedle = $('speedNeedle'), speedoKmh = -1, speedoMode = '';
 var phoneEl = $('phone'), phoneClose = $('phoneClose'), phoneCancel = $('phoneCancel'), phoneName = $('phoneName'), phoneMoney = $('phoneMoney'), phoneJobName = $('phoneJobName'), phoneJobTask = $('phoneJobTask');
 var invEl = $('inventory'), invClose = $('invClose'), invBread = $('invBread'), invFuel = $('invFuel'), invMoney = $('invMoney');
 var appInfo = $('appInfo'), appInfoTitle = $('appInfoTitle'), appInfoBody = $('appInfoBody');
@@ -792,11 +822,11 @@ var yardTrees = [], housesData = [], saleHouses = [], stuntZones = [], packages 
         if (lf % 2 === 0) { var gr = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 0), M(0x5b3670, 0.7, 0, 0.3)); gr.position.set(leaf.position.x + 0.2, 2.86, leaf.position.z - 0.1); g.add(gr); }
       }
     }
-    registerDoor(rot > 0 ? cx + 4.5 : cx - 4.5, cz, rot > 0 ? -HALF : HALF, 'house', 'Uy');
+    var _gx = rot > 0 ? cx + wallZ : cx - wallZ;
+    registerDoor(_gx, cz, rot > 0 ? -HALF : HALF, 'house', 'Uy');
     if (variant < 3) {
-      var _dx = rot > 0 ? cx + 4.5 : cx - 4.5;
-      saleHouses.push({ x: _dx, z: cz, sold: false });
-      addSign('SOTILADI', '#1f5e8a', '#ffe08a', '5 000 000 so\'m', 2.6, 1.0, _dx, 2.6, cz, rot > 0 ? -HALF : HALF, scene, 0.05);
+      saleHouses.push({ x: _gx, z: cz, sold: false });
+      addSign('SOTILADI', '#1f5e8a', '#ffe08a', '5 000 000 so\'m', 2.6, 1.0, _gx + (rot > 0 ? 0.12 : -0.12), 3.55, cz, rot > 0 ? HALF : -HALF, scene, 0.05);
     }
     yardTrees.push({ lx: (variant % 2 ? 3.2 : -3.2), lz: fz + 2.0, cx: cx, cz: cz, rot: rot, open: openGate });
     scene.add(g);
@@ -1410,7 +1440,9 @@ function signAtlasTex(texts, bgs, fgs, subs) {
 }
 var atlasA = signAtlasTex(['BANK', 'OSHXONA', 'MEHMONXONA', 'ATM'], ['#1f5e9a', '#8a3a1f', '#283a52', '#1f6b4a'], ['#ffffff', '#ffe6b0', '#ffffff', '#ffffff'], ['MARKAZIY BANK', 'MILLIY TAOMLAR', 'HOTEL', 'PUL YECHISH']);
 var atlasB = signAtlasTex(['MASHINA YUVISH', 'USTAXONA', 'TURAR JOY', 'SOTILADI'], ['#1f6b8a', '#3a3f45', '#5b4636', '#1f5e8a'], ['#ffffff', '#ffd98a', '#ffe6b0', '#ffe08a'], ['3 000 SO\'M', 'TA\'MIRLASH 8 000 SO\'M', 'YANGI UYLAR', '5 000 000 SO\'M']);
-var SIGNQ = { A: { pos: [], norm: [], uv: [] }, B: { pos: [], norm: [], uv: [] } };
+var atlasC = signAtlasTex(['SAVDO MARKAZI', 'DORIXONA', 'KAFE', 'SPORT ZALI'], ['#7a3a8a', '#1b6e58', '#3a2e24', '#1f4f8a'], ['#ffffff', '#eafff4', '#ffe6b0', '#ffffff'], ['KIYIM VA SOVG\'ALAR', '24 SOAT — DORI', 'KOFE VA SHIRINLIK', 'FITNESS VA MASHQ']);
+var atlasD = signAtlasTex(['AVTOVOKZAL', 'ZAVOD-OMBOR', 'YANGI MAHALLA', 'AVTOBUS BEKATI'], ['#1f5e9a', '#4a4f55', '#5b4636', '#1f6b8a'], ['#ffffff', '#ffd98a', '#ffe6b0', '#ffffff'], ['SHAHARLARARO', 'YUK VA SAQLASH', 'TURAR JOY BLOKLARI', 'BEKAT']);
+var SIGNQ = { A: { pos: [], norm: [], uv: [] }, B: { pos: [], norm: [], uv: [] }, C: { pos: [], norm: [], uv: [] }, D: { pos: [], norm: [], uv: [] } };
 function newSign(atlasId, cell, x, y, z, w, h, rotY, boardCol) {
   var ry = rotY || 0, cs = Math.cos(ry), sn = Math.sin(ry), hw = w / 2, hh = h / 2;
   var v0 = 1 - (cell + 1) * 0.25, v1 = 1 - cell * 0.25;
@@ -1615,6 +1647,99 @@ var REPAIR = { x: 136, z: 48 };
   }
 })();
 
+// ===== Yangi binolar (bitta umumiy material, NEWB ga birlashadi) =====
+var newPlaces = [];
+function newPlace(def) {
+  var x = def.x, z = def.z, w = def.w, d = def.d, h = def.h, front = def.front || 1;
+  var fz = z + front * (d / 2), y = 0.12;
+  var wall = def.wall, roofC = def.roofC || 0xb4bcc4, doorCol = def.doorCol || 0x6b4a30, glassC = def.glass || 0x7fa6c4, face = front > 0 ? 0 : 1;
+  newBox(x, 0.06, z, w + 0.5, 0.12, d + 0.5, 0x8f8a80);
+  newBox(x, y + h / 2, z, w, h, d, wall);
+  newBox(x, y + h + 0.14, z, w + 0.6, 0.28, d + 0.6, roofC);
+  newBox(x, y + h + 0.44, z + front * (-0.4), w - 2.4, 0.6, d - 2.4, 0xa8b0b8);
+  newBox(x, 1.48, fz + front * 0.05, 2.3, 2.75, 0.12, 0x2b3440);
+  newBox(x, 1.42, fz + front * 0.11, 1.85, 2.45, 0.08, doorCol);
+  newBox(x + 0.42, 1.42, fz + front * 0.16, 0.07, 0.07, 0.05, 0xd6b25a);
+  newBox(x, 2.98, fz + front * 0.55, 3.4, 0.2, 1.1, 0xb9b2a4);
+  newBox(x, 0.16, fz + front * 0.95, 3.0, 0.32, 1.7, 0xb9b2a4);
+  newWindow(x - 2.9, 2.2, fz, 1.8, 1.7, face, 0xf2eee2, glassC);
+  newWindow(x + 2.9, 2.2, fz, 1.8, 1.7, face, 0xf2eee2, glassC);
+  if (w > 13) { newWindow(x - 6.2, 2.2, fz, 1.8, 1.7, face, 0xf2eee2, glassC); newWindow(x + 6.2, 2.2, fz, 1.8, 1.7, face, 0xf2eee2, glassC); }
+  newWindow(x - w / 2, 2.4, z, 2.2, 1.8, 3, 0xf2eee2, glassC);
+  newWindow(x + w / 2, 2.4, z, 2.2, 1.8, 2, 0xf2eee2, glassC);
+  newSign(def.atlas, def.cell, x, def.signY || (y + h - 0.95), fz + front * 0.16, Math.min(w * 0.62, 8.6), 1.35, front > 0 ? 0 : PI, 0x16263e);
+  addBoxCol(x, z, w / 2 + 0.35, d / 2 + 0.35);
+  newMap(x, z, w / 2, d / 2, def.mapC || '#b7b2a6');
+  if (def.pathTo !== undefined) {
+    var pz0 = fz + front * 0.2, pz1 = def.pathTo, pm = (pz0 + pz1) / 2, pl = Math.max(0.1, Math.abs(pz1 - pz0));
+    newBox(x, 0.03, pm, 3.4, 0.06, pl, 0xd2cabb);
+  }
+  var doorZ = fz + front * 0.55;
+  registerDoor(x, doorZ, front > 0 ? 0 : PI, def.kind, def.label);
+  newPlaces.push({ id: def.id, kind: def.kind, label: def.label, short: def.short, x: x, z: doorZ, cx: x, cz: z, hx: w / 2, hz: d / 2, color: def.mark || '#ffcf40', atlas: def.atlas, cell: def.cell, signY: def.signY || (y + h - 0.95), front: front });
+}
+(function buildNewPlaces() {
+  // Savdo markazi — bozor yonida
+  newPlace({ id: 'mall', kind: 'mall', label: 'Savdo markazi', short: 'S', x: 90, z: -22, w: 18, d: 13, h: 8.6, wall: 0xe8e2d8, roofC: 0x8a3a7a, doorCol: 0x6a2f78, atlas: 'C', cell: 0, front: 1, pathTo: -7.2, mark: '#e06bd0', mapC: '#c9a7c4', glass: 0x8fb6d6 });
+  for (var m = -1; m <= 1; m += 2) { newBox(90 + m * 8.4, 4.6, -15.15, 0.8, 8.2, 0.7, 0xf2eee2); }
+  newBox(90, 4.95, -15.34, 15.2, 2.4, 0.12, 0x8fb6d6);
+  for (var m2 = -1; m2 <= 1; m2 += 2) { newBox(90 + m2 * 3.8, 4.95, -15.32, 0.35, 2.4, 0.2, 0xe8e2d8); }
+  // Dorixona
+  newPlace({ id: 'pharmacy', kind: 'pharmacy', label: 'Dorixona', short: 'D', x: 84, z: 14, w: 11, d: 8, h: 5.2, wall: 0xdcebdf, roofC: 0x2f7a5c, doorCol: 0x2f8a6a, atlas: 'C', cell: 1, front: 1, pathTo: 8.2, mark: '#2ecc71', mapC: '#bfe3cf', glass: 0x8fc6b3 });
+  newBox(84, 3.58, 18.4, 9.2, 0.16, 1.0, 0x2ecc71);
+  newBox(84 - 4.3, 2.95, 18.85, 0.12, 1.1, 0.12, 0xe8e2d8); newBox(84 + 4.3, 2.95, 18.85, 0.12, 1.1, 0.12, 0xe8e2d8);
+  // Kafe
+  newPlace({ id: 'cafe', kind: 'cafe', label: 'Kafe', short: 'K', x: -88, z: 107, w: 13, d: 9, h: 5.6, wall: 0xf0dcc0, roofC: 0x8a4a2c, doorCol: 0x7a4a2c, atlas: 'C', cell: 2, front: 1, pathTo: 113.2, mark: '#d98a3a', mapC: '#dcc39f', glass: 0x9bb8c9 });
+  for (var k = 0; k < 6; k++) { newBox(-88 - 4.5 + k * 1.8, 3.5, 112.3, 0.9, 0.14, 1.5, k % 2 ? 0xb73b3b : 0xf2eee2); }
+  // Sport zali
+  newPlace({ id: 'gym', kind: 'gym', label: 'Sport zali', short: 'G', x: 80, z: 106, w: 18, d: 11, h: 7.4, wall: 0xd8e2ee, roofC: 0x3f5f8a, doorCol: 0x2f5f9a, atlas: 'C', cell: 3, front: 1, pathTo: 113.2, mark: '#4f8ef7', mapC: '#a9c1e0', glass: 0x7fa6c4 });
+  newBox(80, 4.95, 111.63, 15.4, 0.95, 0.12, 0x8fb6d6);
+  newBox(80, 8.1, 111.3, 16.6, 0.7, 0.5, 0x4f8ef7);
+  // Avtovokzal va avtobus bekati
+  newPlace({ id: 'busstation', kind: 'busstation', label: 'Avtovokzal', short: 'A', x: 14, z: 104, w: 22, d: 12, h: 6.6, wall: 0xe8e2d4, roofC: 0x2f6f8a, doorCol: 0x2f6f8a, atlas: 'D', cell: 0, front: 1, pathTo: 113.2, mark: '#f2c14e', mapC: '#d9cfae', glass: 0x7fa6c4 });
+  for (var c2 = -1; c2 <= 1; c2 += 2) { newBox(14 + c2 * 2.3, 1.7, 110.85, 0.28, 3.4, 0.28, 0x9aa0a8); }
+  newBox(14, 3.58, 111.3, 6.2, 0.22, 2.2, 0x2f6f8a);
+  var bsx = -4, bsz = 111.4;
+  newBox(bsx, 2.7, bsz, 5.6, 0.14, 2.2, 0x2f6f8a);
+  newBox(bsx, 1.55, bsz - 0.95, 5.4, 1.9, 0.1, 0x7fb6c0);
+  for (var b2 = -1; b2 <= 1; b2 += 2) { newBox(bsx + b2 * 2.6, 1.35, bsz - 0.9, 0.12, 2.7, 0.12, 0x4c545c); }
+  newBox(bsx, 0.45, bsz + 0.35, 4.0, 0.1, 0.5, 0x8a6a4a); newBox(bsx - 1.6, 0.22, bsz + 0.35, 0.1, 0.44, 0.4, 0x4a4a4a); newBox(bsx + 1.6, 0.22, bsz + 0.35, 0.1, 0.44, 0.4, 0x4a4a4a);
+  newSign('D', 3, bsx, 3.18, bsz + 0.08, 3.4, 0.64, 0, 0x16263e);
+  addBoxCol(bsx, bsz - 0.95, 2.75, 0.2);
+  // Zavod-ombor
+  newPlace({ id: 'factory', kind: 'factory', label: 'Zavod-ombor', short: 'Z', x: 96, z: 138, w: 26, d: 14, h: 8.4, wall: 0xb9b4a8, roofC: 0x6a7078, doorCol: 0x4a5560, atlas: 'D', cell: 1, front: -1, pathTo: 127.2, mark: '#9aa0a6', mapC: '#b3b0a8', glass: 0x8ea6b8 });
+  newBox(96, 2.05, 130.9, 7.6, 3.9, 0.16, 0x3f474f);
+  for (var gr = 0; gr < 7; gr++) { newBox(92.6 + gr * 1.13, 2.05, 130.8, 0.08, 3.9, 0.08, 0x5a636c); }
+  newBox(96, 4.25, 130.85, 8.2, 0.22, 0.3, 0xd6b25a);
+  newBox(105.6, 7.4, 140.4, 1.7, 9.8, 1.7, 0x8a8378); newBox(105.6, 12.4, 140.4, 2.0, 0.35, 2.0, 0x6a645c);
+  newBox(89, 0.3, 130.5, 5.0, 0.6, 1.8, 0x8f8a80); newBox(103, 0.3, 130.5, 5.0, 0.6, 1.8, 0x8f8a80);
+  // Yangi mahalla bloklari (4 ta 5 qavatli blok)
+  var blx = [150, 174, 198, 222], bz = 140, BW = 17, BD = 11, BH = 15.6;
+  for (var bi = 0; bi < blx.length; bi++) {
+    var bx = blx[bi], fz2 = bz - BD / 2;
+    newBox(bx, 0.3, bz, BW + 0.8, 0.6, BD + 0.8, 0x8f9498);
+    newBox(bx, 0.6 + (BH - 0.6) / 2, bz, BW, BH - 0.6, BD, bi % 2 ? 0xd9d1c2 : 0xcfd2cf);
+    newBox(bx, BH + 0.15, bz, BW + 0.5, 0.3, BD + 0.5, 0xb4b2ab);
+    newBox(bx, BH + 0.65, bz - 1.4, 4.4, 1.1, 2.6, 0x9aa0a4); newBox(bx + 4.0, BH + 0.5, bz + 2.0, 3.0, 0.8, 2.2, 0x808a92);
+    newBox(bx, 1.45, fz2 - 0.04, 2.7, 2.7, 0.14, 0x384552); newBox(bx, 1.4, fz2 - 0.1, 2.2, 2.4, 0.08, 0x6e99b8);
+    newBox(bx, 2.98, fz2 - 0.75, 4.4, 0.2, 1.5, 0xbfc2c2);
+    newBox(bx - 2.0, 1.5, fz2 - 1.45, 0.16, 3.0, 0.16, 0xb0b4b6); newBox(bx + 2.0, 1.5, fz2 - 1.45, 0.16, 3.0, 0.16, 0xb0b4b6);
+    newWindow(bx - 5.3, 2.3, fz2, 2.1, 1.8, 1, 0xeef1f4, 0x86a9c2); newWindow(bx + 5.3, 2.3, fz2, 2.1, 1.8, 1, 0xeef1f4, 0x86a9c2);
+    newSign('D', 2, bx, 3.9, fz2 - 0.16, 4.6, 1.05, PI, 0x2a2018);
+    for (var fl = 0; fl < 4; fl++) {
+      var wy = 5.6 + fl * 2.4;
+      for (var wc = -5.4; wc <= 5.4; wc += 3.6) { newWindow(bx + wc, wy, fz2, 1.55, 1.65, 1, 0xeef1f4, 0x86a9c2); }
+    }
+    addBoxCol(bx, bz, BW / 2 + 0.4, BD / 2 + 0.4);
+    addCircleCol(bx - 2.0, fz2 - 1.45, 0.2); addCircleCol(bx + 2.0, fz2 - 1.45, 0.2);
+    addClearing(bx, bz, BW / 2 + 2, BD / 2 + 4);
+    newMap(bx, bz, BW / 2, BD / 2, '#9a8f84');
+    newBox(bx, 0.03, (fz2 - 0.2 + 127.5) / 2, 3.4, 0.06, Math.abs((fz2 - 0.2) - 127.5), 0xd2cabb);
+    registerDoor(bx, fz2 - 0.55, PI, 'block', 'Yangi mahalla');
+    newPlaces.push({ id: 'block' + bi, kind: 'block', label: 'Yangi mahalla bloki', short: 'Y', x: bx, z: fz2 - 0.55, cx: bx, cz: bz, hx: BW / 2, hz: BD / 2, color: '#c06bd8', atlas: 'D', cell: 2, signY: 3.9, front: -1 });
+  }
+})();
+
 // Barcha yangi binolar uchun bitta birlashgan mesh
 (function buildNewMesh() {
   var g = new THREE.BufferGeometry();
@@ -1629,7 +1754,7 @@ var REPAIR = { x: 136, z: 48 };
 })();
 // Belgilar (2 ta atlas)
 (function buildNewSigns() {
-  var mats = { A: atlasA, B: atlasB };
+  var mats = { A: atlasA, B: atlasB, C: atlasC, D: atlasD };
   for (var id in SIGNQ) { if (!SIGNQ.hasOwnProperty(id)) { continue; } var q = SIGNQ[id]; if (!q.pos.length) { continue; }
     var g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(q.pos, 3));
@@ -1778,8 +1903,8 @@ function changeCarColor(v) {
 function paintMat(color) { if (!paintCache[color]) { paintCache[color] = stdMat({ color: color, roughness: 0.3, metalness: 0.55, env: 1.05 }); } return paintCache[color]; }
 function makeVehicle(kind, color, x, z, yaw, enterable, name, trafficCar) {
   var L, W, H, eyeY, g = new THREE.Group();
-  if (kind === 'damas') { L = 3.8; W = 1.66; H = 2.0; eyeY = 1.68; } else if (kind === 'bus') { L = 9.6; W = 2.46; H = 3.05; eyeY = 2.32; } else if (kind === 'police') { L = 4.45; W = 1.82; H = 1.6; eyeY = 1.43; } else if (kind === 'bicycle') { L = 1.7; W = 0.55; H = 1.05; eyeY = 1.15; } else if (kind === 'truck') { L = 6.2; W = 2.2; H = 2.3; eyeY = 1.9; } else { L = 4.45; W = 1.82; H = 1.62; eyeY = 1.43; }
-  var paint; if (enterable) { paint = new THREE.MeshStandardMaterial(); paint.color.copy(srgb(color)); paint.roughness = 0.3; paint.metalness = 0.55; paint.envMapIntensity = 1.05; } else { paint = paintMat(color); } var glass = MAT.carGlass, dark = MAT.bodyTrim, wheelScale = kind === 'bus' ? 1.32 : 1.0;
+  if (kind === 'damas') { L = 3.8; W = 1.66; H = 2.0; eyeY = 1.68; } else if (kind === 'bus') { L = 9.6; W = 2.46; H = 3.05; eyeY = 2.32; } else if (kind === 'minibus') { L = 5.5; W = 2.02; H = 2.45; eyeY = 1.98; } else if (kind === 'van') { L = 4.95; W = 1.96; H = 2.18; eyeY = 1.76; } else if (kind === 'hatch') { L = 3.72; W = 1.7; H = 1.56; eyeY = 1.4; } else if (kind === 'sport') { L = 4.4; W = 1.92; H = 1.24; eyeY = 1.06; } else if (kind === 'police') { L = 4.45; W = 1.82; H = 1.6; eyeY = 1.43; } else if (kind === 'bicycle') { L = 1.7; W = 0.55; H = 1.05; eyeY = 1.15; } else if (kind === 'truck') { L = 6.2; W = 2.2; H = 2.3; eyeY = 1.9; } else { L = 4.45; W = 1.82; H = 1.62; eyeY = 1.43; }
+  var paint; if (enterable) { paint = new THREE.MeshStandardMaterial(); paint.color.copy(srgb(color)); paint.roughness = 0.3; paint.metalness = 0.55; paint.envMapIntensity = 1.05; } else { paint = paintMat(color); } var glass = MAT.carGlass, dark = MAT.bodyTrim, wheelScale = kind === 'bus' ? 1.32 : (kind === 'minibus' ? 1.08 : 1.0);
   var wheels = [];
   function wheelAt(wx, wz, front) { var outer = new THREE.Group(); outer.position.set(wx, 0.34 * wheelScale, wz); var inner = new THREE.Group(); var tire = new THREE.Mesh(wheelTireGeo, MAT.tire); tire.scale.setScalar(wheelScale); tire.castShadow = true; var hub = new THREE.Mesh(wheelHubGeo, MAT.hub); hub.scale.setScalar(wheelScale); inner.add(tire); inner.add(hub); outer.add(inner); g.add(outer); wheels.push({ outer: outer, inner: inner, front: front }); }
   if (kind === 'damas') {
@@ -1801,6 +1926,39 @@ function makeVehicle(kind, color, x, z, yaw, enterable, name, trafficCar) {
     addBox(g, W * 0.9, 1.05, 0.07, glass, 0, 2.0, -L / 2 - 0.02, false, false); addBox(g, W * 0.86, 0.95, 0.07, glass, 0, 2.02, L / 2 + 0.02, false, false); addBox(g, W * 0.94, 0.24, 0.2, dark, 0, 0.55, -L / 2 - 0.03, false, false); addBox(g, W * 0.94, 0.24, 0.2, dark, 0, 0.55, L / 2 + 0.03, false, false);
     var route = signMat('12 — MARKAZ', '#1a1a1a', '#ffcf40', null, 0.1); var routeMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.42), route); routeMesh.position.set(0, 2.68, -L / 2 - 0.065); routeMesh.rotation.y = PI; g.add(routeMesh);
     for (var b2 = -1; b2 <= 1; b2 += 2) { addBox(g, 0.34, 0.22, 0.07, MAT_HEAD, b2 * 0.82, 0.82, -L / 2 - 0.03, false, false); addBox(g, 0.26, 0.3, 0.07, MAT_TAIL, b2 * 0.9, 1.0, L / 2 + 0.03, false, false); }
+  } else if (kind === 'minibus') {
+    addBox(g, W, 1.75, L * 0.96, paint, 0, 1.28, 0, true, true); addBox(g, W * 0.94, 0.38, L * 0.88, paint, 0, 2.26, 0, true, false);
+    for (var ms = -1; ms <= 1; ms += 2) {
+      addBox(g, 0.05, 0.62, L * 0.84, glass, ms * (W / 2 + 0.012), 1.75, 0.1, false, false);
+      for (var mp = -2; mp <= 2; mp++) { addBox(g, 0.07, 0.68, 0.11, paint, ms * (W / 2 + 0.03), 1.75, mp * L * 0.16 + 0.08, false, false); }
+      addBox(g, 0.06, 0.16, L * 0.94, paintMat(0x2866b0), ms * (W / 2 + 0.03), 0.98, 0, false, false);
+    }
+    addBox(g, W * 0.86, 0.6, 0.07, glass, 0, 1.72, -L / 2 - 0.01, false, false); addBox(g, W * 0.86, 0.56, 0.07, glass, 0, 1.74, L / 2 + 0.01, false, false);
+    addBox(g, W * 0.95, 0.2, 0.18, dark, 0, 0.52, -L / 2 - 0.02, false, false); addBox(g, W * 0.95, 0.2, 0.18, dark, 0, 0.52, L / 2 + 0.02, false, false);
+    for (var m2 = -1; m2 <= 1; m2 += 2) { addBox(g, 0.34, 0.2, 0.07, MAT_HEAD, m2 * 0.6, 0.8, -L / 2 - 0.025, false, false); addBox(g, 0.28, 0.26, 0.07, MAT_TAIL, m2 * 0.68, 0.92, L / 2 + 0.025, false, false); }
+    addBox(g, 0.52, 0.16, 0.07, dark, 0, 0.8, -L / 2 - 0.03, false, false);
+  } else if (kind === 'van') {
+    addBox(g, W, 0.72, L * 0.96, paint, 0, 0.78, 0, true, true); addBox(g, W * 0.97, 1.28, L * 0.7, paint, 0, 1.76, 0.36, true, true); addBox(g, W * 0.94, 0.32, L * 0.58, M(0xdfe3e6, 0.7, 0.2, 0.5), 0, 2.46, 0.42, true, false);
+    addBox(g, W * 0.86, 0.62, 0.07, glass, 0, 1.86, -L * 0.365, false, false);
+    for (var vs = -1; vs <= 1; vs += 2) { addBox(g, 0.05, 0.54, L * 0.46, glass, vs * (W / 2 + 0.008), 1.84, 0.46, false, false); addBox(g, 0.06, 0.05, L * 0.68, paint, vs * (W / 2 + 0.01), 1.6, 0.3, false, false); }
+    addBox(g, W * 0.9, 0.55, 0.05, paint, 0, 1.82, L * 0.485, false, false);
+    addBox(g, W * 0.98, 0.18, 0.16, dark, 0, 0.52, -L / 2 - 0.02, false, false); addBox(g, W * 0.98, 0.18, 0.16, dark, 0, 0.52, L / 2 + 0.02, false, false);
+    for (var v2 = -1; v2 <= 1; v2 += 2) { addBox(g, 0.34, 0.18, 0.07, MAT_HEAD, v2 * 0.62, 0.84, -L / 2 - 0.03, false, false); addBox(g, 0.26, 0.34, 0.07, MAT_TAIL, v2 * 0.72, 0.96, L / 2 + 0.025, false, false); }
+    addBox(g, 0.8, 0.16, 0.07, dark, 0, 0.66, -L / 2 - 0.035, false, false);
+  } else if (kind === 'hatch') {
+    addBox(g, W, 0.5, L * 0.95, paint, 0, 0.66, 0, true, true); addBox(g, W * 0.94, 0.2, L * 0.24, paint, 0, 0.97, -L * 0.34, true, false); addBox(g, W * 0.9, 0.44, L * 0.52, glass, 0, 1.2, 0.06, false, false); addBox(g, W * 0.86, 0.1, L * 0.42, paint, 0, 1.49, 0.2, true, false);
+    addBox(g, W * 0.8, 0.4, 0.06, glass, 0, 1.2, L * 0.345, false, false).rotation.x = 0.35;
+    for (var hs = -1; hs <= 1; hs += 2) { addBox(g, 0.08, 0.46, 0.1, paint, hs * W * 0.42, 1.2, 0.02, false, false); addBox(g, 0.08, 0.46, 0.1, paint, hs * W * 0.42, 1.2, 0.33, false, false); }
+    addBox(g, W * 0.98, 0.18, 0.16, dark, 0, 0.52, -L / 2 - 0.02, false, false); addBox(g, W * 0.98, 0.18, 0.16, dark, 0, 0.52, L / 2 + 0.02, false, false);
+    for (var h2 = -1; h2 <= 1; h2 += 2) { addBox(g, 0.34, 0.17, 0.07, MAT_HEAD, h2 * 0.54, 0.84, -L / 2 - 0.025, false, false); addBox(g, 0.28, 0.2, 0.07, MAT_TAIL, h2 * 0.58, 0.9, L / 2 + 0.025, false, false); }
+    addBox(g, 0.7, 0.16, 0.07, dark, 0, 0.66, -L / 2 - 0.03, false, false);
+  } else if (kind === 'sport') {
+    addBox(g, W, 0.38, L * 0.96, paint, 0, 0.54, 0, true, true); addBox(g, W * 0.97, 0.16, L * 0.3, paint, 0, 0.78, -L * 0.32, true, false); addBox(g, W * 0.86, 0.36, L * 0.4, glass, 0, 0.94, 0.06, false, false); addBox(g, W * 0.82, 0.08, L * 0.26, paint, 0, 1.16, 0.12, true, false);
+    addBox(g, W * 0.96, 0.05, 0.42, dark, 0, 1.12, L * 0.46, false, false);
+    for (var sp2 = -1; sp2 <= 1; sp2 += 2) { addBox(g, 0.07, 0.22, 0.08, dark, sp2 * W * 0.34, 1.02, L * 0.45, false, false); addBox(g, 0.06, 0.08, L * 0.84, dark, sp2 * W * 0.43, 0.42, 0, false, false); }
+    addBox(g, 0.16, 0.02, L * 0.94, paintMat(0x15171a), 0, 0.735, 0, false, false); addBox(g, 0.16, 0.02, L * 0.94, paintMat(0x15171a), 0.3, 0.735, 0, false, false); addBox(g, 0.16, 0.02, L * 0.94, paintMat(0x15171a), -0.3, 0.735, 0, false, false);
+    addBox(g, W * 0.98, 0.14, 0.16, dark, 0, 0.42, -L / 2 - 0.02, false, false); addBox(g, W * 0.98, 0.14, 0.16, dark, 0, 0.42, L / 2 + 0.02, false, false);
+    for (var s4 = -1; s4 <= 1; s4 += 2) { addBox(g, 0.34, 0.12, 0.06, MAT_HEAD, s4 * 0.58, 0.68, -L / 2 - 0.025, false, false); addBox(g, 0.3, 0.1, 0.06, MAT_TAIL, s4 * 0.6, 0.72, L / 2 + 0.025, false, false); }
   } else if (kind === 'bicycle') {
     addBox(g, W, 0.06, L * 0.85, paint, 0, 0.55, 0, true, true);
     addBox(g, 0.06, 0.55, 0.06, dark, 0, 0.82, -L * 0.32, true, false);
@@ -1827,13 +1985,13 @@ function makeVehicle(kind, color, x, z, yaw, enterable, name, trafficCar) {
   addBox(g, W * 0.78, 0.22, 0.34, dark, 0, kind === 'bus' ? 1.35 : (kind === 'damas' ? 1.16 : 0.96), -L * 0.15, false, false);
   addBox(g, W * 0.78, kind === 'bus' ? 0.5 : 0.45, L * 0.36, M(0x2a2f36, 0.9, 0, 0.2), 0, kind === 'bus' ? 1.3 : (kind === 'damas' ? 1.05 : 0.86), L * 0.06, false, false);
   g.position.set(x, 0, z); g.rotation.y = yaw; scene.add(g);
-  var v = { kind: kind, color: color, group: g, L: L, W: W, H: H, wheels: wheels, enterable: !!enterable, name: name || kind, trafficCar: !!trafficCar, x: x, z: z, yaw: yaw, speed: 0, steer: 0, eyeY: eyeY, driverX: -0.37 * (kind === 'bus' ? 1.35 : 1), driverZ: -0.05, collR: kind === 'bus' ? 1.25 : (kind === 'bicycle' ? 0.45 : (kind === 'truck' ? 1.15 : 0.95)), wheelBase: L * 0.56, paintMat: paint };
+  var v = { kind: kind, color: color, group: g, L: L, W: W, H: H, wheels: wheels, enterable: !!enterable, name: name || kind, trafficCar: !!trafficCar, x: x, z: z, yaw: yaw, speed: 0, steer: 0, eyeY: eyeY, driverX: -0.37 * (kind === 'bus' ? 1.35 : 1), driverZ: -0.05, collR: kind === 'bus' ? 1.25 : (kind === 'minibus' ? 1.18 : (kind === 'van' ? 1.08 : (kind === 'bicycle' ? 0.45 : (kind === 'truck' ? 1.15 : 0.95)))), wheelBase: L * 0.56, paintMat: paint };
   vehicles.push(v); if (enterable) { enterables.push(v); addParkCol(v); }
   return v;
 }
 function addParkCol(v) { var cs = Math.abs(Math.cos(v.yaw)), sn = Math.abs(Math.sin(v.yaw)); var col = { x: v.x, z: v.z, hx: (v.W / 2 + 0.08) * cs + (v.L / 2 + 0.12) * sn, hz: (v.W / 2 + 0.08) * sn + (v.L / 2 + 0.12) * cs }; boxColliders.push(col); v.parkCol = col; }
 function addDriver(v, shirt, hat) {
-  var g = v.group, h = v.kind === 'bus' ? 2.0 : (v.kind === 'damas' ? 1.62 : 1.34);
+  var g = v.group, h = v.kind === 'bus' ? 2.0 : (v.kind === 'minibus' ? 1.8 : (v.kind === 'van' ? 1.52 : (v.kind === 'sport' ? 1.0 : (v.kind === 'hatch' ? 1.18 : (v.kind === 'damas' ? 1.62 : 1.34)))));
   var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 10, 8), M(v.skin || 0xe0ac84, 0.7, 0, 0.3)); head.position.set(v.driverX, h, v.driverZ); g.add(head);
   var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.125, 0.07, 10), M(hat || 0x2b3442, 0.7, 0, 0.3)); cap.position.set(v.driverX, h + 0.08, v.driverZ); g.add(cap);
   var torso = addBox(g, 0.34, 0.38, 0.2, M(shirt || 0x3b6a9a, 0.85, 0, 0.3), v.driverX, h - 0.28, v.driverZ + 0.04, false, false);
@@ -1846,6 +2004,13 @@ makeVehicle('nexia', 0x1e4fa3, -8, -6.15, HALF, true, 'Ko\'k Nexia');
 makeVehicle('cobalt', 0xf2f2ee, 14, 6.15, -HALF, true, 'Oq Cobalt');
 makeVehicle('bus', 0xf1f2ee, 72, 6.55, HALF, true, 'Shahar avtobusi');
 makeVehicle('police', 0xf1f2ee, 54.8, 53.0, HALF, true, 'Politsiya mashinasi');
+// Yangi turdagi to'xtab turgan mashinalar
+makeVehicle('sedanw', 0xf3f3ee, -48, 6.15, -HALF, true, 'Oq Sedan');
+makeVehicle('sedanb', 0x16181c, -48, -6.15, HALF, true, 'Qora Sedan');
+makeVehicle('hatch', 0xd84c3a, 30, 6.15, -HALF, true, 'Hatchback');
+makeVehicle('van', 0x3b6ea5, 96, 6.15, -HALF, true, 'Furgon');
+makeVehicle('sport', 0xf2c14e, 150, -6.15, HALF, true, 'Sport mashina');
+makeVehicle('minibus', 0xf0f0ea, 64, -6.15, HALF, true, 'Mikroavtobus');
 // Harakatlanuvchi transport
 function addTraffic(v, axis, dir, lane, start, speed) { v.trafficCar = true; v.axis = axis; v.dir = dir; v.lane = lane; v.pos = start; v.cruise = speed; v.maxSpeed = speed; v.yaw = axis === 'x' ? (dir > 0 ? -HALF : HALF) : (dir > 0 ? PI : 0);   v.group.rotation.y = v.yaw; v.group.userData.dynamic = true; traffic.push(v); }
 addTraffic(makeVehicle('cobalt', 0xe9ebe8, 0, 0, -HALF, false, 'Cobalt', true), 'x', 1, 1.45, -118, 8.8); addDriver(traffic[traffic.length - 1], 0x49779c, 0x333c47);
@@ -1862,6 +2027,16 @@ addTraffic(makeVehicle('damas', 0xf0f0eb, 0, 0, HALF, false, 'Damas', true), 'x'
 addTraffic(makeVehicle('nexia', 0x2457a8, 0, 0, PI, false, 'Nexia', true), 'z', 1, 200, -280, 7.2); addDriver(traffic[traffic.length - 1], 0xb34b3f, 0x2a2a2a);
 addTraffic(makeVehicle('bus', 0xf1f2ee, 0, 0, 0, false, 'Avtobus', true), 'z', -1, -200, 280, 6.4); addDriver(traffic[traffic.length - 1], 0x315f92, 0x27313d);
 for (var ti2 = traffic.length - 4; ti2 < traffic.length; ti2++) { var tv2 = traffic[ti2]; if (tv2.axis === 'x') { tv2.x = tv2.pos; tv2.z = tv2.lane; } else { tv2.x = tv2.lane; tv2.z = tv2.pos; } tv2.group.position.set(tv2.x, 0, tv2.z); }
+// Yangi mashina turlari (ko'chada harakatlanadi, o'g'irlab bo'ladi)
+addTraffic(makeVehicle('sedanw', 0xf3f3ee, 0, 0, -HALF, false, 'Oq Sedan', true), 'x', 1, 4.0, -150, 8.8); addDriver(traffic[traffic.length - 1], 0x3a6a92, 0x333c47);
+addTraffic(makeVehicle('sedanb', 0x16181c, 0, 0, HALF, false, 'Qora Sedan', true), 'x', -1, -4.0, 30, 9.0); addDriver(traffic[traffic.length - 1], 0x8a3a3a, 0x1f1f24);
+addTraffic(makeVehicle('hatch', 0xd84c3a, 0, 0, -HALF, false, 'Hatchback', true), 'x', 1, 121.45, 40, 8.2); addDriver(traffic[traffic.length - 1], 0x4f8a5c, 0x2a2a2a);
+addTraffic(makeVehicle('van', 0x3b6ea5, 0, 0, HALF, false, 'Furgon', true), 'x', -1, 118.55, 230, 7.0); addDriver(traffic[traffic.length - 1], 0x5a5a6a, 0x5a3a1e);
+addTraffic(makeVehicle('sedanb', 0x1b1d23, 0, 0, PI, false, 'Qora Sedan', true), 'z', 1, -121.5, 180, 8.5); addDriver(traffic[traffic.length - 1], 0x2f6f8a, 0x2a2a2a);
+addTraffic(makeVehicle('sedanw', 0xf2f2ec, 0, 0, 0, false, 'Oq Sedan', true), 'z', -1, -118.5, -60, 8.8); addDriver(traffic[traffic.length - 1], 0xb34b3f, 0x3a2a1e);
+addTraffic(makeVehicle('sport', 0xf2c14e, 0, 0, -HALF, false, 'Sport mashina', true), 'x', 1, 1.45, 190, 12.0); addDriver(traffic[traffic.length - 1], 0x22262c, 0x15171a);
+addTraffic(makeVehicle('minibus', 0xf0f0ea, 0, 0, HALF, false, 'Mikroavtobus', true), 'x', -1, -1.45, 170, 6.4); addDriver(traffic[traffic.length - 1], 0x3b6a4a, 0x2b3442);
+for (var ti3 = traffic.length - 8; ti3 < traffic.length; ti3++) { var tv3 = traffic[ti3]; if (tv3.axis === 'x') { tv3.x = tv3.pos; tv3.z = tv3.lane; } else { tv3.x = tv3.lane; tv3.z = tv3.pos; } tv3.group.position.set(tv3.x, 0, tv3.z); }
 // Politsiya quvuvchi mashinasi
 var policeChaser = makeVehicle('police', 0xf1f2ee, -200, -200, 0, false, 'Politsiya', false);
 policeChaser.group.userData.dynamic = true; policeChaser.group.visible = false; policeChaser.x = -200; policeChaser.z = -200; policeChaser.yaw = 0; policeChaser.speed = 0;
@@ -1871,49 +2046,108 @@ makeVehicle('bicycle', 0x2d8657, 10, -20, -HALF, true, 'Velosiped');
 makeVehicle('truck', 0x3a5a8a, -100, 80, HALF, true, 'Yuk mashinasi');
 
 /* ================= Odamlar: o'yinchi va NPC ================= */
-var P_SKIN = M(0xdca57c, 0.72, 0, 0.32), P_EYE_W = basicMat(0xf4f1ea, { fog: false }), P_EYE_D = basicMat(0x2a1d16, { fog: false }), P_BROW = M(0x2a201a, 0.8, 0, 0.2), P_LIP = M(0x9c5548, 0.7, 0, 0.25), P_SHOE = M(0x24262b, 0.65, 0.05, 0.35);
+/* Odamlar: bitta umumiy material, har bir a'zo alohida (bosh, tana, qo'l, oyoq), ~450 uchburchak */
+var PERSON_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, metalness: 0, envMapIntensity: 0.25 });
+var _pbCol = new THREE.Color(), _pbM = new THREE.Matrix4(), _pbE = new THREE.Euler(), _pbV = new THREE.Vector3();
+function PartBuf() { this.p = []; this.n = []; this.c = []; this.r = []; this.tag = ''; }
+PartBuf.prototype.add = function (geo, x, y, z, color, ry, rx, rz, sx, sy, sz) {
+  _pbE.set(rx || 0, ry || 0, rz || 0); _pbM.makeRotationFromEuler(_pbE);
+  _pbM.scale(_pbV.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz)); _pbM.setPosition(x, y, z);
+  var g = geo.index ? geo.toNonIndexed() : geo; g.applyMatrix4(_pbM);
+  var pa = g.attributes.position.array, na = g.attributes.normal.array, i; _pbCol.copy(srgb(color));
+  var start = this.p.length / 3;
+  for (i = 0; i < pa.length; i += 3) { this.p.push(pa[i], pa[i + 1], pa[i + 2]); this.n.push(na[i], na[i + 1], na[i + 2]); this.c.push(_pbCol.r, _pbCol.g, _pbCol.b); }
+  if (this.tag) { this.r.push({ tag: this.tag, s: start, e: this.p.length / 3 }); }
+  geo.dispose(); if (g !== geo) { g.dispose(); }
+};
+PartBuf.prototype.box = function (w, h, d, x, y, z, color) { this.add(new THREE.BoxGeometry(w, h, d), x, y, z, color); };
+PartBuf.prototype.pbox = function (w, h, d, x, y, z, color, ry, rx, rz) { this.add(new THREE.BoxGeometry(w, h, d), x, y, z, color, ry, rx, rz); };
+PartBuf.prototype.sphere = function (r, ws, hs, x, y, z, color, sx, sy, sz, thLen) { this.add(new THREE.SphereGeometry(r, ws, hs, 0, TAU, 0, thLen === undefined ? PI : thLen), x, y, z, color, 0, 0, 0, sx, sy, sz); };
+PartBuf.prototype.cyl = function (rt, rb, h, seg, x, y, z, color) { this.add(new THREE.CylinderGeometry(rt, rb, h, seg), x, y, z, color); };
+PartBuf.prototype.mesh = function () {
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+  g.computeBoundingSphere();
+  var m = new THREE.Mesh(g, PERSON_MAT); m.castShadow = true; m.userData.ranges = this.r; return m;
+};
+function recolorMesh(mesh, tag, color) {
+  if (!mesh) { return; } var r = mesh.userData.ranges || [], ca = mesh.geometry.attributes.color; if (!ca) { return; }
+  _pbCol.copy(srgb(color));
+  for (var i = 0; i < r.length; i++) { if (r[i].tag !== tag) { continue; } for (var v = r[i].s; v < r[i].e; v++) { ca.array[v * 3] = _pbCol.r; ca.array[v * 3 + 1] = _pbCol.g; ca.array[v * 3 + 2] = _pbCol.b; } }
+  ca.needsUpdate = true;
+}
 function makePerson(cfg) {
   var g = new THREE.Group();
-  var shirtM; if (cfg.player) { shirtM = new THREE.MeshStandardMaterial(); shirtM.color.copy(srgb(cfg.shirt)); shirtM.roughness = 0.86; shirtM.metalness = 0; shirtM.envMapIntensity = 0.25; } else { shirtM = M(cfg.shirt, 0.86, 0, 0.25); } var pantsM = M(cfg.pants, 0.9, 0, 0.2), skinM = cfg.skin ? M(cfg.skin, 0.72, 0, 0.32) : P_SKIN, hairM = M(cfg.hair || 0x1d1815, 0.82, 0, 0.25);
-  var legL = new THREE.Group(); legL.position.set(0.1, 0.9, 0); g.add(legL);
-  var legR = new THREE.Group(); legR.position.set(-0.1, 0.9, 0); g.add(legR);
-  function buildLeg(p) { var th = addBox(p, 0.155, 0.45, 0.175, pantsM, 0, -0.215, 0, true, false); var knee = new THREE.Group(); knee.position.y = -0.44; p.add(knee); addBox(knee, 0.135, 0.43, 0.15, pantsM, 0, -0.21, 0, true, false); addBox(knee, 0.15, 0.1, 0.275, P_SHOE, 0, -0.44, -0.045, true, false); return knee; }
-  var kneeL = buildLeg(legL), kneeR = buildLeg(legR);
-  addBox(g, 0.37, 0.2, 0.215, pantsM, 0, 0.93, 0, true, false);
-  addBox(g, 0.4, 0.5, 0.235, shirtM, 0, 1.2, 0, true, false);
-  addBox(g, 0.43, 0.12, 0.25, shirtM, 0, 1.405, 0, true, false);
-  if (cfg.vest) { addBox(g, 0.415, 0.4, 0.25, M(cfg.vest, 0.8, 0, 0.25), 0, 1.17, 0, true, false); }
-  var armL = new THREE.Group(); armL.position.set(0.26, 1.38, 0); g.add(armL); var armR = new THREE.Group(); armR.position.set(-0.26, 1.38, 0); g.add(armR);
-  function buildArm(p) { addBox(p, 0.11, 0.31, 0.125, shirtM, 0, -0.15, 0, true, false); var elbow = new THREE.Group(); elbow.position.y = -0.3; p.add(elbow); addBox(elbow, 0.095, 0.27, 0.1, shirtM, 0, -0.13, 0, true, false); var hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 6), skinM); hand.position.y = -0.29; hand.castShadow = true; elbow.add(hand); return elbow; }
-  var elbowL = buildArm(armL), elbowR = buildArm(armR);
-  addBox(g, 0.11, 0.1, 0.11, skinM, 0, 1.48, 0, false, false);
-  var head = new THREE.Group(); head.position.y = 1.6; g.add(head);
-  var skull = new THREE.Mesh(new THREE.SphereGeometry(0.118, 12, 10), skinM); skull.scale.set(0.94, 1.08, 0.98); skull.castShadow = true; head.add(skull);
-  addBox(head, 0.15, 0.1, 0.05, skinM, 0, -0.085, -0.085, false, false);
-  function eye(sx) { var w = new THREE.Mesh(new THREE.SphereGeometry(0.023, 8, 6), P_EYE_W); w.position.set(sx * 0.043, 0.022, -0.104); w.scale.set(1, 0.8, 0.5); head.add(w); var p = new THREE.Mesh(new THREE.SphereGeometry(0.0115, 7, 6), P_EYE_D); p.position.set(sx * 0.043, 0.021, -0.116); head.add(p); addBox(head, 0.045, 0.011, 0.014, P_BROW, sx * 0.045, 0.056, -0.108, false, false).rotation.z = -sx * 0.12; }
-  eye(1); eye(-1);
-  var nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 7, 6), skinM); nose.scale.set(0.8, 1.15, 1.1); nose.position.set(0, -0.015, -0.125); head.add(nose); addBox(head, 0.056, 0.012, 0.012, P_LIP, 0, -0.058, -0.107, false, false);
-  if (cfg.scarf) {
-    var sc = M(cfg.scarf, 0.85, 0, 0.2); var sh = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10, 0, TAU, 0, PI * 0.68), sc); sh.position.set(0, 0.018, 0.014); sh.scale.set(1, 1.08, 1.06); head.add(sh); addBox(head, 0.26, 0.36, 0.1, sc, 0, -0.17, 0.09, true, false); addBox(g, 0.3, 0.16, 0.28, sc, 0, 1.44, 0.02, true, false);
-  } else {
-    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.123, 12, 9, 0, TAU, 0, PI * 0.56), hairM); hair.position.set(0, 0.022, 0.012); hair.scale.set(0.98, 1.06, 1.02); head.add(hair); addBox(head, 0.2, 0.11, 0.07, hairM, 0, 0.01, 0.085, false, false);
+  var skin = cfg.skin || 0xdca57c, shirt = cfg.shirt, pants = cfg.pants || 0x2d3442, hairCol = cfg.hair || 0x1d1815, shoe = cfg.shoe || 0x24262b, shoeSole = 0x1a1c20;
+  var shirtParts = [];
+  function buildLeg(parent, sx) {
+    var leg = new THREE.Group(); leg.position.set(sx * 0.1, 0.9, 0); parent.add(leg);
+    var tp = new PartBuf(); tp.box(0.16, 0.46, 0.18, 0, -0.22, 0, pants); leg.add(tp.mesh());
+    var knee = new THREE.Group(); knee.position.y = -0.45; leg.add(knee);
+    var pb = new PartBuf(); pb.box(0.14, 0.42, 0.155, 0, -0.2, 0, pants); pb.box(0.15, 0.095, 0.26, 0, -0.42, -0.045, shoe); knee.add(pb.mesh());
+    return { leg: leg, knee: knee };
   }
-  if (cfg.hat === 'dopi') { var dp = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.128, 0.085, 14), M(cfg.hatColor || 0x1c1c22, 0.75, 0, 0.25)); dp.position.y = 0.105; dp.castShadow = true; head.add(dp); }
-  else if (cfg.hat === 'cap') { var cp = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.128, 0.07, 12), M(cfg.hatColor || 0x2b3442, 0.8, 0, 0.25)); cp.position.y = 0.095; head.add(cp); addBox(head, 0.2, 0.022, 0.13, M(cfg.hatColor || 0x2b3442, 0.8, 0, 0.25), 0, 0.07, -0.14, false, false); }
+  var Lg = buildLeg(g, 1), Rg = buildLeg(g, -1);
+  var bodyG = new THREE.Group(); g.add(bodyG);
+  var tp = new PartBuf();
+  tp.box(0.36, 0.2, 0.215, 0, 0.94, 0, pants);
+  tp.tag = 'shirt'; tp.box(0.4, 0.47, 0.24, 0, 1.215, 0, shirt); tp.box(0.46, 0.13, 0.255, 0, 1.405, 0, shirt); tp.tag = '';
+  if (cfg.vest) { tp.tag = 'vest'; tp.box(0.418, 0.37, 0.252, 0, 1.2, 0, cfg.vest); tp.tag = ''; }
+  tp.box(0.105, 0.1, 0.105, 0, 1.49, 0, skin);
+  var torso = tp.mesh(); bodyG.add(torso); shirtParts.push(torso);
+  var head = new THREE.Group(); head.position.y = 1.6; bodyG.add(head);
+  var hp = new PartBuf();
+  hp.sphere(0.118, 8, 6, 0, 0, 0, skin, 0.94, 1.08, 0.98);
+  hp.box(0.022, 0.05, 0.04, 0.114, 0.0, 0.0, skin); hp.box(0.022, 0.05, 0.04, -0.114, 0.0, 0.0, skin);
+  hp.box(0.03, 0.05, 0.045, 0, -0.012, -0.122, skin);
+  if (cfg.scarf) {
+    hp.sphere(0.148, 8, 4, 0, 0.018, 0.014, cfg.scarf, 1, 1.08, 1.06, PI * 0.68);
+    hp.box(0.26, 0.36, 0.1, 0, -0.17, 0.09, cfg.scarf);
+    hp.box(0.3, 0.16, 0.28, 0, -0.16, 0.02, cfg.scarf);
+  } else {
+    hp.sphere(0.126, 8, 3, 0, 0.022, 0.012, hairCol, 0.98, 1.06, 1.02, PI * 0.56);
+    hp.box(0.2, 0.12, 0.07, 0, 0.0, 0.085, hairCol);
+    if (cfg.longHair) { hp.box(0.2, 0.28, 0.075, 0, -0.15, 0.09, hairCol); }
+  }
+  hp.box(0.03, 0.034, 0.024, 0.045, 0.022, -0.101, 0x1b1410); hp.box(0.03, 0.034, 0.024, -0.045, 0.022, -0.101, 0x1b1410);
+  hp.pbox(0.052, 0.012, 0.018, 0.046, 0.058, -0.103, hairCol, 0, 0, -0.1); hp.pbox(0.052, 0.012, 0.018, -0.046, 0.058, -0.103, hairCol, 0, 0, 0.1);
+  hp.box(0.054, 0.014, 0.02, 0, -0.062, -0.1, 0x9c5548);
+  if (cfg.hat === 'dopi') { hp.cyl(0.122, 0.128, 0.085, 8, 0, 0.106, 0, cfg.hatColor || 0x1c1c22); }
+  else if (cfg.hat === 'cap') { hp.cyl(0.12, 0.128, 0.07, 8, 0, 0.098, 0, cfg.hatColor || 0x2b3442); hp.box(0.2, 0.024, 0.13, 0, 0.07, -0.14, cfg.hatColor || 0x2b3442); }
+  head.add(hp.mesh());
+  function buildArm(sx) {
+    var arm = new THREE.Group(); arm.position.set(sx * 0.265, 1.38, 0); bodyG.add(arm);
+    var up = new PartBuf(); up.tag = 'shirt'; up.box(0.12, 0.12, 0.145, sx * 0.005, 0.01, 0, shirt); up.box(0.105, 0.22, 0.125, 0, -0.145, 0, shirt); up.tag = '';
+    var upMesh = up.mesh(); arm.add(upMesh); shirtParts.push(upMesh);
+    var elbow = new THREE.Group(); elbow.position.y = -0.31; arm.add(elbow);
+    var fp = new PartBuf();
+    fp.box(0.088, 0.25, 0.098, 0, -0.14, 0, skin);
+    fp.box(0.085, 0.09, 0.1, 0, -0.3, 0, skin);
+    elbow.add(fp.mesh());
+    return { arm: arm, elbow: elbow };
+  }
+  var aL = buildArm(1), aR = buildArm(-1);
   g.scale.setScalar(cfg.height || 1.0);
-  var res = { group: g, legL: legL, legR: legR, kneeL: kneeL, kneeR: kneeR, armL: armL, armR: armR, elbowL: elbowL, elbowR: elbowR, head: head };
-  if (cfg.player) { res.shirtMat = shirtM; }
+  var res = { group: g, bodyG: bodyG, torso: torso, head: head, legL: Lg.leg, legR: Rg.leg, kneeL: Lg.knee, kneeR: Rg.knee, armL: aL.arm, armR: aR.arm, elbowL: aL.elbow, elbowR: aR.elbow, shirtParts: shirtParts, _ph: (cfg.height || 1) * 7.3, _amp: 0 };
+  res.recolorShirt = function (color) { for (var i = 0; i < shirtParts.length; i++) { recolorMesh(shirtParts[i], 'shirt', color); } };
   return res;
 }
-function applyPose(p, phase, amp, moving, t, seated) {
+function applyPose(p, phase, amp, moving, t, seated, dt) {
   if (seated) { p.legL.rotation.x = -1.35; p.legR.rotation.x = -1.35; p.kneeL.rotation.x = 1.25; p.kneeR.rotation.x = 1.25; p.armL.rotation.x = -1.05; p.armR.rotation.x = -1.05; p.armL.rotation.z = 0.12; p.armR.rotation.z = -0.12; p.elbowL.rotation.x = 0.35; p.elbowR.rotation.x = 0.35; return; }
-  var s = Math.sin(phase), c = Math.cos(phase), a = moving ? amp : 0;
+  var k = dt ? Math.min(1, dt * 9) : 0.3;
+  p._amp += ((moving ? amp : 0) - p._amp) * k;
+  var a = p._amp, s = Math.sin(phase), c = Math.cos(phase), idle = 1 - Math.min(1, a), br = Math.sin(t * 1.7 + (p._ph || 0));
   p.legL.rotation.x = s * 0.62 * a; p.legR.rotation.x = -s * 0.62 * a;
   p.kneeL.rotation.x = -Math.max(0, Math.cos(phase - 0.4)) * 0.95 * a; p.kneeR.rotation.x = -Math.max(0, -Math.cos(phase - 0.4)) * 0.95 * a;
-  p.armL.rotation.x = -s * 0.5 * a; p.armR.rotation.x = s * 0.5 * a; p.armL.rotation.z = 0.07 + (moving ? 0 : 0.02); p.armR.rotation.z = -0.07;
-  p.elbowL.rotation.x = -0.18 - Math.max(0, s) * 0.55 * a; p.elbowR.rotation.x = -0.18 - Math.max(0, -s) * 0.55 * a;
-  p.head.rotation.y = Math.sin(t * 0.55 + phase * 0.1) * (moving ? 0.12 : 0.28); p.head.rotation.x = Math.sin(t * 0.7) * 0.035;
-  p.group.position.y = moving ? Math.abs(c) * 0.035 : 0;
+  p.armL.rotation.x = -s * 0.5 * a + br * 0.02 * idle; p.armR.rotation.x = s * 0.5 * a - br * 0.02 * idle;
+  p.armL.rotation.z = 0.085 + 0.025 * a; p.armR.rotation.z = -0.085 - 0.025 * a;
+  p.elbowL.rotation.x = -0.16 - Math.max(0, s) * 0.62 * a - 0.05 * a - br * 0.02 * idle;
+  p.elbowR.rotation.x = -0.16 - Math.max(0, -s) * 0.62 * a - 0.05 * a + br * 0.02 * idle;
+  p.head.rotation.y = Math.sin(t * 0.55 + phase * 0.1 + (p._ph || 0)) * (moving ? 0.1 : 0.3) * (0.35 + 0.65 * idle);
+  p.head.rotation.x = Math.sin(t * 0.7 + (p._ph || 0)) * 0.03 * idle + 0.02 * a;
+  if (p.bodyG) { p.bodyG.position.y = Math.abs(c) * 0.04 * a; p.bodyG.rotation.z = s * 0.025 * a; }
 }
 
 var PHRASES = ['Assalomu alaykum!', 'Choy ichamizmi?', 'Non juda issiq!', 'Bugun havo juda issiq.', 'Yaxshi kun tilayman!', 'Mahallamiz tinch.', 'Bozorga ketyapman.', 'Taksi kerakmi?', 'Ishlaringiz yaxshimi?'];
@@ -1921,12 +2155,18 @@ function bubbleTex(text) { return drawTex(512, 124, function (c, w, h) { c.clear
 
 var npcs = [];
 var NPC_CFG = [
-  { shirt: 0x3f7fae, pants: 0x2c3340, hair: 0x1e1917, hat: 'dopi', hatColor: 0x1d1d24, height: 1.0 },
-  { shirt: 0xe8e2d2, pants: 0x3b3d46, hair: 0x2a211c, height: 0.96, female: true, scarf: 0xc98a3a },
-  { shirt: 0xb54a3c, pants: 0x2b3140, hair: 0x1b1614, height: 1.01 },
-  { shirt: 0x4f8a5c, pants: 0x4a4036, hair: 0x2c221c, hat: 'cap', hatColor: 0x3a4a5a, height: 0.98 },
-  { shirt: 0xd8d2c6, pants: 0x30343e, hair: 0x211a15, height: 0.97, female: true, scarf: 0x8a5a9a },
-  { shirt: 0x6a5a8e, pants: 0x2e3340, hair: 0x1c1714, height: 1.0 }
+  { shirt: 0x3f7fae, pants: 0x2c3340, hair: 0x1e1917, skin: 0xdca57c, shoe: 0x2a2320, hat: 'dopi', hatColor: 0x1d1d24, height: 1.0 },
+  { shirt: 0xe8e2d2, pants: 0x3b3d46, hair: 0x2a211c, skin: 0xe2b08a, shoe: 0x4a3628, height: 0.96, female: true, scarf: 0xc98a3a },
+  { shirt: 0xb54a3c, pants: 0x2b3140, hair: 0x1b1614, skin: 0xc98f66, shoe: 0x1f2226, height: 1.01 },
+  { shirt: 0x4f8a5c, pants: 0x4a4036, hair: 0x2c221c, skin: 0xd9a077, shoe: 0x30281f, hat: 'cap', hatColor: 0x3a4a5a, height: 0.98 },
+  { shirt: 0xd8d2c6, pants: 0x30343e, hair: 0x211a15, skin: 0xe4b692, shoe: 0x5a3a2a, height: 0.97, female: true, scarf: 0x8a5a9a },
+  { shirt: 0x6a5a8e, pants: 0x2e3340, hair: 0x1c1714, skin: 0xcf9a72, shoe: 0x22252b, height: 1.0 },
+  { shirt: 0xe0a23a, pants: 0x39424e, hair: 0x231c17, skin: 0xd39b70, shoe: 0x2d2620, vest: 0x8a6a3a, hat: 'dopi', hatColor: 0x3a2a22, height: 0.99 },
+  { shirt: 0x2e8a8f, pants: 0x2f3038, hair: 0x1d1815, skin: 0xe0ac84, shoe: 0x26303a, height: 0.95, female: true, longHair: true },
+  { shirt: 0xf2c14e, pants: 0x2c3340, hair: 0x2a201a, skin: 0xc48a60, shoe: 0x23262d, hat: 'cap', hatColor: 0x2f7a3c, height: 0.97 },
+  { shirt: 0x8a5a9a, pants: 0x33383f, hair: 0x1f1a16, skin: 0xe6b48e, shoe: 0x402a24, height: 1.02 },
+  { shirt: 0x59646f, pants: 0x272e38, hair: 0x2e2620, skin: 0xcc9169, shoe: 0x1e2024, vest: 0x3a5a8a, height: 1.0 },
+  { shirt: 0xd96a4a, pants: 0x32343c, hair: 0x17130f, skin: 0xdca57c, shoe: 0x282422, height: 0.97, female: true, scarf: 0x3a7a8a }
 ];
 function addNPC(x, z, cfg, opt) {
   opt = opt || {}; var mesh = makePerson(cfg), n = { mesh: mesh, x: x, z: z, yaw: opt.yaw || 0, phase: opt.phase || (x * 0.7 + z * 0.3), speed: opt.speed || 0, state: opt.state || 'walk', path: opt.path || null, wp: opt.wp || 0, dirSign: opt.dirSign || 1, talk: !!opt.talk, line: 0, bubble: null, timer: 0, homeX: x, homeZ: z, moving: false, cfg: cfg, door: opt.door || null, start: opt.start || null, range: opt.range || 3.4, seat: opt.seat || null, active: true, health: 100, maxHealth: 100, aggro: false, knockVx: 0, knockVz: 0, knockTimer: 0, downTimer: 0, attackTimer: 0, swingT: 0, defeated: false, arenaRef: null };
@@ -1943,22 +2183,20 @@ function addNPC(x, z, cfg, opt) {
   addNPC(48.6, -52, NPC_CFG[3], { state: 'walk', path: [[48.6, 40], [48.6, -96]], wp: 1, speed: 1.3, yaw: PI });
   addNPC(66, -15.5, NPC_CFG[5], { state: 'walk', path: [[66, -15], [56.5, -17], [56.5, -38], [76.5, -38], [76.5, -17]], wp: 1, speed: 1.15, yaw: HALF });
   // Suhbatlashadiganlar
-  addNPC(53.4, -52.6, NPC_CFG[1], { state: 'idle', talk: true, yaw: -HALF, range: 4.0 });
+  addNPC(53.4, -52.6, NPC_CFG[7], { state: 'idle', talk: true, yaw: -HALF, range: 4.0 });
   addNPC(21.2, 9.0, NPC_CFG[0], { state: 'idle', talk: true, yaw: PI, range: 3.6 });
   addNPC(-13.8, -9.0, NPC_CFG[2], { state: 'idle', talk: true, yaw: 0.4, range: 3.6 });
-  addNPC(-59.2, -29.5, NPC_CFG[3], { state: 'idle', talk: true, yaw: -1.2, range: 3.6 });
+  addNPC(-59.2, -29.5, NPC_CFG[8], { state: 'idle', talk: true, yaw: -1.2, range: 3.6 });
   // Eshikdan kirib chiquvchilar
-  addNPC(36, -62, NPC_CFG[5], { state: 'door', speed: 1.3, path: [[36, -56.4], [62.3, -56.2]], start: [36, -62], door: { x: 62.5, z: -55.6, label: 'choyxona' } });
-  addNPC(0, -9.0, NPC_CFG[2], { state: 'door', speed: 1.3, path: [[-10.9, -9.2], [-10.9, -14.7]], start: [0, -9.0], door: { x: -10.9, z: -14.9, label: 'dokon' } });
+  addNPC(36, -62, NPC_CFG[11], { state: 'door', speed: 1.3, path: [[36, -56.4], [62.3, -56.2]], start: [36, -62], door: { x: 62.5, z: -55.6, label: 'choyxona' } });
+  addNPC(0, -9.0, NPC_CFG[6], { state: 'door', speed: 1.3, path: [[-10.9, -9.2], [-10.9, -14.7]], start: [0, -9.0], door: { x: -10.9, z: -14.9, label: 'dokon' } });
 })();
 
 (function addNewNPCs() {
-  addNPC(205, -10, NPC_CFG[0], { state: 'walk', path: [[200, -40], [200, 40]], wp: 0, speed: 1.2, yaw: 0 });
-  addNPC(210, 30, NPC_CFG[1], { state: 'walk', path: [[210, 40], [210, -40]], wp: 0, speed: 1.15, yaw: PI });
-  addNPC(-225, 115, NPC_CFG[2], { state: 'idle', talk: true, yaw: 0, range: 4.0 });
-  addNPC(-220, -105, NPC_CFG[3], { state: 'idle', talk: true, yaw: PI, range: 4.0 });
-  addNPC(225, 230, NPC_CFG[4], { state: 'idle', talk: true, yaw: 0, range: 4.0 });
-  addNPC(230, 220, NPC_CFG[5], { state: 'walk', path: [[220, 215], [240, 215]], wp: 0, speed: 1.1, yaw: -HALF });
+  addNPC(205, -10, NPC_CFG[9], { state: 'walk', path: [[200, -40], [200, 40]], wp: 0, speed: 1.2, yaw: 0 });
+  addNPC(-225, 115, NPC_CFG[10], { state: 'idle', talk: true, yaw: 0, range: 4.0 });
+  addNPC(-220, -105, NPC_CFG[6], { state: 'idle', talk: true, yaw: PI, range: 4.0 });
+  addNPC(225, 230, NPC_CFG[1], { state: 'idle', talk: true, yaw: 0, range: 4.0 });
 })();
 
 // Ko'cha urishlari uchun raqiblar (doim tayyor, kerak bo'lganda faollashadi)
@@ -1966,7 +2204,7 @@ function addNPC(x, z, cfg, opt) {
   for (var ai = 0; ai < fightArenas.length; ai++) {
     var a = fightArenas[ai];
     for (var k = 0; k < 2; k++) {
-      var cfg = NPC_CFG[(ai + k + 2) % NPC_CFG.length];
+      var cfg = NPC_CFG[(ai * 2 + k + 6) % NPC_CFG.length];
       var n = addNPC(a.x + (k === 0 ? 2.2 : -2.2), a.z + (k === 0 ? 1.0 : -1.0), cfg, { state: 'idle', yaw: 0, speed: 0 });
       n.arenaRef = a; n.active = false; n.health = 60; n.maxHealth = 60; n.mesh.group.visible = false; a.enemies.push(n);
     }
@@ -2009,7 +2247,7 @@ function updateNPCs(dt, t) {
       n.attackTimer -= dt;
       if (ad < 2.05 && n.attackTimer <= 0) { n.attackTimer = 1.25; n.swingT = 0.3; damagePlayer(state.blocking ? 2 : (n.arenaRef ? 9 : 7)); }
       n.mesh.group.position.set(n.x, 0, n.z); n.mesh.group.rotation.set(0, n.yaw, 0);
-      applyPose(n.mesh, n.phase, n.moving ? 0.85 : 0, n.moving, t + i, false);
+      applyPose(n.mesh, n.phase, n.moving ? 0.85 : 0, n.moving, t + i, false, dt);
       if (n.swingT > 0) { n.swingT -= dt; n.mesh.armR.rotation.x = -1.5; n.mesh.elbowR.rotation.x = -0.1; }
       continue;
     }
@@ -2020,7 +2258,7 @@ function updateNPCs(dt, t) {
         if (!n.bubble.visible) { n.line = (n.line + 1 + Math.floor(t * 3.1 + i)) % PHRASES.length; n.bubble.material.map = bubbleTex(PHRASES[n.line]); n.bubble.material.needsUpdate = true; n.speaking = true; }
         n.bubble.visible = true; n.bubble.position.set(n.x, 2.28 * (n.cfg.height || 1) + Math.sin(t * 2.2) * 0.03, n.z);
       } else { n.bubble.visible = false; }
-      applyPose(n.mesh, n.phase, 0, false, t + i, false);
+      applyPose(n.mesh, n.phase, 0, false, t + i, false, dt);
       if (n.bubble.visible) { n.mesh.head.rotation.y = 0; n.mesh.armR.rotation.x = Math.sin(t * 2.6 + i) * 0.22 - 0.15; n.mesh.elbowR.rotation.x = -0.5; }
       continue;
     }
@@ -2031,27 +2269,27 @@ function updateNPCs(dt, t) {
       var dx2 = tp.x - n.x, dz2 = tp.z - n.z, d2 = Math.sqrt(dx2 * dx2 + dz2 * dz2);
       if (d2 < 0.16) { if (n.wp === 0) { n.wp = 1; } else { n.mesh.group.visible = false; n.state = 'inside'; n.timer = 5 + Math.random() * 7; if (n.bubble) { n.bubble.visible = false; } } }
       else { var step = Math.min(d2, n.speed * dt); n.x += dx2 / d2 * step; n.z += dz2 / d2 * step; n.yaw += wrapAngle(Math.atan2(-dx2, -dz2) - n.yaw) * Math.min(1, dt * 8); n.phase += dt * n.speed * 4.6; n.moving = true; }
-      n.mesh.group.position.set(n.x, 0, n.z); n.mesh.group.rotation.y = n.yaw; applyPose(n.mesh, n.phase, 1, n.moving, t, false); continue;
+      n.mesh.group.position.set(n.x, 0, n.z); n.mesh.group.rotation.y = n.yaw; applyPose(n.mesh, n.phase, 1, n.moving, t, false, dt); continue;
     }
-    if (n.state === 'idle') { applyPose(n.mesh, 0, 0, false, t + i, false); continue; }
+    if (n.state === 'idle') { applyPose(n.mesh, 0, 0, false, t + i, false, dt); continue; }
     if (n.path && n.path.length > 1) {
       var w = n.path[n.wp], ddx = w[0] - n.x, ddz = w[1] - n.z, dd = Math.sqrt(ddx * ddx + ddz * ddz);
       if (dd < 0.35) { n.wp = (n.wp + 1) % n.path.length; } else { var st = Math.min(dd, n.speed * dt); n.x += ddx / dd * st; n.z += ddz / dd * st; n.yaw += wrapAngle(Math.atan2(-ddx, -ddz) - n.yaw) * Math.min(1, dt * 7); n.phase += dt * n.speed * 4.6; n.moving = true; }
       n.mesh.group.position.set(n.x, 0, n.z); n.mesh.group.rotation.y = n.yaw;
     }
-    applyPose(n.mesh, n.phase, 1, n.moving, t, false);
+    applyPose(n.mesh, n.phase, 1, n.moving, t, false, dt);
   }
 }
 
 // O'yinchi
 var player = { x: -62, z: -36, y: 0, vy: 0, yaw: PI, mode: 'walk', car: null, speed: 0, anim: 0, moving: false, name: 'Mehmon', money: 50000, hat: 'none', startMoney: 50000, health: 100, armor: 0, hunger: 100, fatigue: 100, shirtIdx: 0, punchCombo: 0, punchTimer: 0, blocking: false };
-var playerMesh = makePerson({ shirt: 0x2c6b9e, pants: 0x2d3442, hair: 0x1e1815, hat: 'dopi', hatColor: 0x1f1f27, height: 1.02, player: true });
+var CLOTHES_COLORS = [0x2c6b9e, 0xb54a3c, 0x4f8a5c, 0x8a5a9a, 0xd98a2b];
+var playerMesh = makePerson({ shirt: CLOTHES_COLORS[0], pants: 0x2d3442, hair: 0x1e1815, skin: 0xdca57c, shoe: 0x2a2320, hat: 'dopi', hatColor: 0x1f1f27, height: 1.02, player: true });
 playerMesh.group.userData.dynamic = true;
 scene.add(playerMesh.group);
-var CLOTHES_COLORS = [0x2c6b9e, 0xb54a3c, 0x4f8a5c, 0x8a5a9a];
 function applyClothes() {
-  if (!playerMesh.shirtMat) { return; }
-  playerMesh.shirtMat.color.copy(srgb(CLOTHES_COLORS[player.shirtIdx % CLOTHES_COLORS.length]));
+  if (!playerMesh.recolorShirt) { return; }
+  playerMesh.recolorShirt(CLOTHES_COLORS[player.shirtIdx % CLOTHES_COLORS.length]);
   saveState(); toast('Kiyim: ' + (player.shirtIdx + 1) + '/' + CLOTHES_COLORS.length);
 }
 function cycleClothes() { player.shirtIdx = (player.shirtIdx + 1) % CLOTHES_COLORS.length; applyClothes(); }
@@ -2142,7 +2380,15 @@ function loadState() {
     if (typeof d.packages === 'number' && isFinite(d.packages)) { state.packages = Math.max(0, Math.min(10, Math.floor(d.packages))); }
     if (typeof d.fightsWon === 'number' && isFinite(d.fightsWon)) { state.fightsWon = Math.max(0, Math.floor(d.fightsWon)); }
     if (d.pkgTaken && typeof d.pkgTaken.length === 'number') { state.pkgTaken = d.pkgTaken.slice(0, 10); }
-    if (state.ownedHouse) { for (var sh = 0; sh < saleHouses.length; sh++) { if (Math.hypot(saleHouses[sh].x - state.ownedHouse.x, saleHouses[sh].z - state.ownedHouse.z) < 0.5) { saleHouses[sh].sold = true; } } }
+    if (state.ownedHouse) {
+      var _om = false;
+      for (var sh = 0; sh < saleHouses.length; sh++) { if (Math.hypot(saleHouses[sh].x - state.ownedHouse.x, saleHouses[sh].z - state.ownedHouse.z) < 0.6) { saleHouses[sh].sold = true; _om = true; } }
+      if (!_om) {
+        var _ob = 1e9, _od = null;
+        for (var di = 0; di < buildingDoors.length; di++) { var _dr = buildingDoors[di]; if (_dr.kind !== 'house' && _dr.kind !== 'newhouse') { continue; } var _dd = Math.hypot(_dr.x - state.ownedHouse.x, _dr.z - state.ownedHouse.z); if (_dd < _ob && _dd < 8) { _ob = _dd; _od = _dr; } }
+        if (_od) { state.ownedHouse = { x: _od.x, z: _od.z }; for (var sh2 = 0; sh2 < saleHouses.length; sh2++) { if (Math.hypot(saleHouses[sh2].x - _od.x, saleHouses[sh2].z - _od.z) < 0.6) { saleHouses[sh2].sold = true; } } }
+      }
+    }
     return d;
   } catch (e) { return null; }
 }
@@ -2150,6 +2396,16 @@ function fmtClock(mins) { var m = ((mins % 1440) + 1440) % 1440, h = Math.floor(
 function showPhoneApp(title, body) {
   if (!appInfo) { return; }
   appInfo.style.display = 'block'; appInfoTitle.textContent = title; appInfoBody.textContent = body;
+}
+function updateSpeedo() {
+  if (!speedoEl) { return; }
+  var v = player.car; if ((player.mode !== 'drive' && player.mode !== 'busride') || !v) { return; }
+  var kmh = Math.abs(v.speed) * 3.6, pct = Math.max(0, Math.min(1, kmh / 120)), i = Math.round(kmh);
+  var mode = v.drifting ? 'drift' : (v.braking ? 'brake' : 'normal');
+  if (i !== speedoKmh) { speedoKmh = i; if (speedNum) { speedNum.textContent = String(i); } }
+  if (mode !== speedoMode) { speedoMode = mode; if (speedoEl) { speedoEl.classList.toggle('brake', mode === 'brake'); speedoEl.classList.toggle('drift', mode === 'drift'); } }
+  if (speedArc) { speedArc.setAttribute('stroke-dashoffset', String(Math.round((1 - pct) * 1000) / 10)); }
+  if (speedNeedle) { speedNeedle.setAttribute('transform', 'rotate(' + Math.round(-130 + pct * 260) + ' 50 50)'); }
 }
 function updateHud() {
   moneyText.textContent = fmtMoney(player.money); phoneMoney.textContent = fmtMoney(player.money); phoneName.textContent = player.name; clockText.textContent = fmtClock(state.clock);
@@ -2412,7 +2668,7 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
   if (appClothes) { appClothes.addEventListener('click', function () { cycleClothes(); }); }
   if (appSettings) { appSettings.addEventListener('click', function () { toggleQuality(); applySeason(state.season + 1); toggleNight(); }); }
   var appBuildings = $('appBuildings'), appStats = $('appStats');
-  if (appBuildings) { appBuildings.addEventListener('click', function () { showPhoneApp('YANGI BINOLAR', 'Bank va ATM (112; 24) — pul saqlash\nKasalxona (12; 46) — 10 000 so\'mga davolanish\nOshxona (-96; 48) — 4 000 so\'mga ovqat\nMehmonxona (114; 48) — 20 000 so\'mga tunash\nUstaxona (136; 48) — mashina ta\'miri 8 000 so\'m\nMashina yuvish (116; -40) — 3 000 so\'m\nTramplinlar (3 ta) — stunt +5 000 so\'m\nKo\'cha urishlari (3 ta) — g\'alaba +20 000 so\'m\nYashirin paketlar (10 ta) — har biri +5 000 so\'m\nYangi uylar (5 ta) — 5 000 000 so\'m'); }); }
+  if (appBuildings) { appBuildings.addEventListener('click', function () { showPhoneApp('YANGI BINOLAR', 'Savdo markazi (90; -15) — kiyim\nDorixona (84; 18) — dori 2 000 so\'m, sog\'liq +15\nKafe (-88; 111) — 3 000 so\'m\nSport zali (80; 111) — mashq 4 000 so\'m\nAvtovokzal (14; 110) — shaharlararo avtobus\nZavod-ombor (96; 130) — ombor\nYangi mahalla bloklari (150..222; 134)\n\nBank va ATM (112; 24) — pul saqlash\nKasalxona (12; 46) — 10 000 so\'mga davolanish\nOshxona (-96; 48) — 4 000 so\'mga ovqat\nMehmonxona (114; 48) — 20 000 so\'mga tunash\nUstaxona (136; 48) — mashina ta\'miri 8 000 so\'m\nMashina yuvish (116; -40) — 3 000 so\'m\nTramplinlar (3 ta) — stunt +5 000 so\'m\nKo\'cha urishlari (3 ta) — g\'alaba +20 000 so\'m\nYashirin paketlar (10 ta) — har biri +5 000 so\'m\nYangi uylar (5 ta) — eshikda E, 5 000 000 so\'m\nEski uylar (SOTILADI) — eshikda E, 5 000 000 so\'m'); }); }
   if (appStats) { appStats.addEventListener('click', function () { showPhoneApp('STATISTIKA', 'Paketlar: ' + state.packages + '/' + state.totalPackages + '\nJanglar (nokaut): ' + state.fightsWon + '\nBank: ' + fmtMoney(state.bankBalance) + '\nNaqd pul: ' + fmtMoney(player.money) + '\nSog\'liq: ' + Math.round(player.health) + '%\nOchlik: ' + Math.round(player.hunger) + '%\nCharchoq: ' + Math.round(player.fatigue) + '%\nUy: ' + (state.ownedHouse ? 'bor' : 'yo\'q')); }); }
   if (invClose) { invClose.addEventListener('click', function () { toggleInventory(false); }); }
   // Sensorli boshqaruv
@@ -2498,7 +2754,7 @@ function toggleRadio() { state.radioOn = !state.radioOn; updateStatus(); toast(s
 /* ================= Mashinaga o'tirish va tushish ================= */
 function addCarDriver(v) {
   if (v.driverGroup) { v.driverGroup.visible = true; return; }
-  var g = new THREE.Group(); var head = new THREE.Mesh(new THREE.SphereGeometry(0.108, 10, 8), P_SKIN); head.position.set(v.driverX, v.eyeY - 0.02, v.driverZ); g.add(head);
+  var g = new THREE.Group(); var head = new THREE.Mesh(new THREE.SphereGeometry(0.108, 8, 6), M(0xdca57c, 0.72, 0, 0.32)); head.position.set(v.driverX, v.eyeY - 0.02, v.driverZ); g.add(head);
   var hat = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.12, 0.08, 12), M(0x1f1f27, 0.75, 0, 0.25)); hat.position.set(v.driverX, v.eyeY + 0.085, v.driverZ); g.add(hat);
   addBox(g, 0.36, 0.26, 0.22, M(0x2c6b9e, 0.85, 0, 0.25), v.driverX, v.eyeY - 0.26, v.driverZ + 0.03, false, false);
   g.visible = false; v.group.add(g); v.driverGroup = g;
@@ -2507,10 +2763,63 @@ function nearestJobCenter() { if (player.mode !== 'walk') { return null; } var b
 function nearestCar() { var best = null, bd = 1e9; for (var i = 0; i < enterables.length; i++) { var v = enterables[i], dx = player.x - v.x, dz = player.z - v.z, c = Math.cos(v.yaw), s = Math.sin(v.yaw); var lx = dx * c - dz * s, lz = dx * s + dz * c; var ex = Math.max(Math.abs(lx) - v.W / 2, 0), ez = Math.max(Math.abs(lz) - v.L / 2, 0), d = Math.sqrt(ex * ex + ez * ez); if (d < 2.3 && d < bd) { bd = d; best = v; } } return best; }
 function nearestDoor() { if (state.interior) { return null; } var best = null, bd = 1e9; for (var i = 0; i < buildingDoors.length; i++) { var d = buildingDoors[i], dist = Math.sqrt((player.x-d.x)*(player.x-d.x)+(player.z-d.z)*(player.z-d.z)); if (dist < 2.2 && dist < bd) { bd = dist; best = d; } } return best; }
 function updateParkCol(v) { var cs = Math.abs(Math.cos(v.yaw)), sn = Math.abs(Math.sin(v.yaw)); v.parkCol.x = v.x; v.parkCol.z = v.z; v.parkCol.hx = (v.W / 2 + 0.08) * cs + (v.L / 2 + 0.12) * sn; v.parkCol.hz = (v.W / 2 + 0.08) * sn + (v.L / 2 + 0.12) * cs; }
+function handleDoor(nd) {
+  if (!nd) { return false; }
+  if (nd.kind === 'pharmacy') {
+    if (player.health >= 100) { toast('Dorixona: sog\'liq to\'liq, dori kerak emas.'); return true; }
+    if (player.money < 2000) { toast('Dorixona: dori 2 000 so\'m. Pul yetarli emas.'); return true; }
+    player.money -= 2000; player.health = Math.min(100, player.health + 15); updateHud(); saveState(); toast('Dorixona: dori ichdingiz. Sog\'liq +15. -2 000 so\'m'); return true;
+  }
+  if (nd.kind === 'cafe') {
+    if (player.money < 3000) { toast('Kafe: 3 000 so\'m. Pul yetarli emas.'); return true; }
+    player.money -= 3000; player.hunger = Math.min(100, player.hunger + 20); player.fatigue = Math.min(100, player.fatigue + 25); updateHud(); saveState(); toast('Kafe: kofe va shirinlik. -3 000 so\'m'); return true;
+  }
+  if (nd.kind === 'gym') {
+    if (player.money < 4000) { toast('Sport zali: mashq 4 000 so\'m. Pul yetarli emas.'); return true; }
+    player.money -= 4000; player.health = Math.min(100, player.health + 10); player.fatigue = Math.min(100, player.fatigue + 10); updateHud(); saveState(); toast('Sport zali: mashq qildingiz. Sog\'liq +10. -4 000 so\'m'); return true;
+  }
+  if (nd.kind === 'mall') { cycleClothes(); return true; }
+  if (nd.kind === 'busstation') { toast('Avtovokzal: Toshkent, Samarqand, Buxoro, Nukus. Chipta kassada.'); return true; }
+  if (nd.kind === 'factory') { toast('Zavod-ombor: yuk tashish va saqlash.'); return true; }
+  if (nd.kind === 'block') { toast('Yangi mahalla: turar joy bloki.'); return true; }
+  if (nd.kind === 'shop') { cycleClothes(); return true; }
+  if (nd.kind === 'house' || nd.kind === 'newhouse') {
+    var hsale = null;
+    for (var si = 0; si < saleHouses.length; si++) { if (Math.hypot(saleHouses[si].x - nd.x, saleHouses[si].z - nd.z) < 0.6) { hsale = saleHouses[si]; break; } }
+    var howned = !!(state.ownedHouse && Math.hypot(state.ownedHouse.x - nd.x, state.ownedHouse.z - nd.z) < 0.6) || !!(hsale && hsale.sold);
+    if (!howned && hsale) {
+      if (player.money < 5000000) { toast('Uy narxi: 5 000 000 so\'m. Pul yetarli emas.'); return true; }
+      player.money -= 5000000; hsale.sold = true; state.ownedHouse = { x: nd.x, z: nd.z }; updateHud(); saveState();
+      toast('Uy sotib olindi! Eshik ochildi.');
+      enterInterior('house'); return true;
+    }
+    enterInterior('house'); return true;
+  }
+  if (nd.kind === 'hospital') {
+    if (player.health < 100) {
+      if (player.money < 10000) { toast('Kasalxona: davolanish 10 000 so\'m. Pul yetarli emas.'); return true; }
+      player.money -= 10000; player.health = 100; state.health = 100; state.armor = 0; player.armor = 0; updateHud(); saveState(); toast('Davolandingiz. -10 000 so\'m'); return true;
+    }
+    enterInterior('hospital'); return true;
+  }
+  if (nd.kind === 'bank' || nd.kind === 'atm') { bankAction(); return true; }
+  if (nd.kind === 'oshxona') {
+    if (player.money < 4000) { toast('Oshxona: 4 000 so\'m. Pul yetarli emas.'); return true; }
+    player.money -= 4000; player.hunger = Math.min(100, player.hunger + 70); player.health = Math.min(100, player.health + 20); updateHud(); saveState(); toast('Oshxona: issiq osh. -4 000 so\'m'); return true;
+  }
+  if (nd.kind === 'hotel') {
+    if (player.money < 20000) { toast('Mehmonxona: 20 000 so\'m. Pul yetarli emas.'); return true; }
+    player.money -= 20000; player.health = 100; state.health = 100; player.fatigue = 100; player.hunger = Math.min(100, player.hunger + 20); state.clock = 540; applyNight(false); updateHud(); saveState(); toast('Mehmonxonada tunab qoldingiz. Ertalab. -20 000 so\'m'); return true;
+  }
+  if (nd.kind === 'repair') { toast('Ustaxona: mashinada turing va E bosing.'); return true; }
+  enterInterior(nd.kind); return true;
+}
 function interact() {
   if (state.paused || !state.started) { return; }
   if (player.mode === 'drive') { if (repairCar()) { return; } exitCar(); return; }
   if (state.interior) { exitInterior(); return; }
+  var nd = nearestDoor();
+  if (nd && handleDoor(nd)) { return; }
   // NPC bilan gaplashish
   for (var ni2 = 0; ni2 < npcs.length; ni2++) { var nn = npcs[ni2]; if (nn.talk && dist2(player.x, player.z, nn.x, nn.z) < (nn.range || 3.6) + 0.6) { toast(PHRASES[Math.floor(Math.random() * PHRASES.length)]); return; } }
   // Futbol to'pi
@@ -2528,48 +2837,6 @@ function interact() {
       startFight(fa); return;
     }
   }
-  var nd = nearestDoor();
-  if (nd && nd.kind === 'shop') { cycleClothes(); return; }
-  if (nd && nd.kind === 'house') {
-    // sotiladigan uy?
-    var sale = null;
-    for (var si = 0; si < saleHouses.length; si++) { if (Math.hypot(saleHouses[si].x - nd.x, saleHouses[si].z - nd.z) < 0.5) { sale = saleHouses[si]; break; } }
-    if (sale && !sale.sold) {
-      if (player.money < 5000000) { toast('Uy narxi: 5 000 000 so\'m. Pul yetarli emas.'); return; }
-      player.money -= 5000000; sale.sold = true; state.ownedHouse = { x: nd.x, z: nd.z }; updateHud(); saveState(); toast('Uy sotib olindi!'); return;
-    }
-    // o'z uyi?
-    if (state.ownedHouse && Math.hypot(state.ownedHouse.x - nd.x, state.ownedHouse.z - nd.z) < 0.5) {
-      // uxla
-      state.clock = 540; player.health = 100; player.hunger = Math.min(100, player.hunger + 30); player.fatigue = 100; applyNight(false); updateHud(); saveState(); toast('Uyqudan keyin ertalab. Sog\'liq tiklandi.'); return;
-    }
-  }
-  if (nd && nd.kind === 'hospital') {
-    if (player.health < 100) {
-      if (player.money < 10000) { toast('Kasalxona: davolanish 10 000 so\'m. Pul yetarli emas.'); return; }
-      player.money -= 10000; player.health = 100; state.health = 100; state.armor = 0; player.armor = 0; updateHud(); saveState(); toast('Davolandingiz. -10 000 so\'m'); return;
-    }
-    enterInterior('hospital'); return;
-  }
-  if (nd && (nd.kind === 'bank' || nd.kind === 'atm')) { bankAction(); return; }
-  if (nd && nd.kind === 'oshxona') {
-    if (player.money < 4000) { toast('Oshxona: 4 000 so\'m. Pul yetarli emas.'); return; }
-    player.money -= 4000; player.hunger = Math.min(100, player.hunger + 70); player.health = Math.min(100, player.health + 20); updateHud(); saveState(); toast('Oshxona: issiq osh. -4 000 so\'m'); return;
-  }
-  if (nd && nd.kind === 'hotel') {
-    if (player.money < 20000) { toast('Mehmonxona: 20 000 so\'m. Pul yetarli emas.'); return; }
-    player.money -= 20000; player.health = 100; state.health = 100; player.fatigue = 100; player.hunger = Math.min(100, player.hunger + 20); state.clock = 540; applyNight(false); updateHud(); saveState(); toast('Mehmonxonada tunab qoldingiz. Ertalab. -20 000 so\'m'); return;
-  }
-  if (nd && nd.kind === 'repair') { toast('Ustaxona: mashinada turing va E bosing.'); return; }
-  if (nd && nd.kind === 'newhouse') {
-    var nsale = null;
-    for (var nsi = 0; nsi < saleHouses.length; nsi++) { if (Math.hypot(saleHouses[nsi].x - nd.x, saleHouses[nsi].z - nd.z) < 0.5) { nsale = saleHouses[nsi]; break; } }
-    var nowned = state.ownedHouse && Math.hypot(state.ownedHouse.x - nd.x, state.ownedHouse.z - nd.z) < 0.5;
-    if (nowned || (nsale && nsale.sold)) { enterInterior('house'); return; }
-    if (player.money < 5000000) { toast('Uy narxi: 5 000 000 so\'m. Pul yetarli emas.'); return; }
-    player.money -= 5000000; if (nsale) { nsale.sold = true; } state.ownedHouse = { x: nd.x, z: nd.z }; updateHud(); saveState(); toast('Uy sotib olindi! Endi E bilan kiring.'); return;
-  }
-  if (nd) { enterInterior(nd.kind); return; }
   var jc = nearestJobCenter(); if (jc) { startJob(jc.id); return; }
   var v = nearestCar(); if (v) { enterCar(v); return; }
   var stolen = null, sbest = 1e9;
@@ -2619,8 +2886,8 @@ function updateDriving(dt) {
   var kf = ((keys.KeyW || keys.ArrowUp) ? 1 : 0) - ((keys.KeyS || keys.ArrowDown) ? 1 : 0), ks = ((keys.KeyA || keys.ArrowLeft) ? 1 : 0) - ((keys.KeyD || keys.ArrowRight) ? 1 : 0);
   if (joy.active) { if (joy.y < -0.14) { kf += -joy.y; } else if (joy.y > 0.14) { kf += -joy.y; } if (Math.abs(joy.x) > 0.14) { ks += -joy.x; } }
   kf = clamp(kf, -1, 1); ks = clamp(ks, -1, 1);
-  var hand = !!(keys.Space || brakeHeld), isBus = v.kind === 'bus', isDamas = v.kind === 'damas', isBike = v.kind === 'bicycle', isTruck = v.kind === 'truck';
-  var maxFwd = isBus ? 13.5 : (isDamas ? 17 : (isBike ? 12 : (isTruck ? 16 : 21))), maxRev = isBus ? -4.5 : (isBike ? -4 : -6.5), accel = isBus ? 4.0 : (isDamas ? 6.2 : (isBike ? 9 : (isTruck ? 5.5 : 8.2)));
+  var hand = !!(keys.Space || brakeHeld), isBus = v.kind === 'bus', isDamas = v.kind === 'damas' || v.kind === 'van', isBike = v.kind === 'bicycle', isTruck = v.kind === 'truck', isMini = v.kind === 'minibus', isSport = v.kind === 'sport', isHatch = v.kind === 'hatch';
+  var maxFwd = isBus ? 13.5 : (isMini ? 15 : (isSport ? 30 : (isHatch ? 19 : (isDamas ? 17 : (isBike ? 12 : (isTruck ? 16 : 21)))))), maxRev = isBus ? -4.5 : (isBike ? -4 : -6.5), accel = isBus ? 4.0 : (isMini ? 5.6 : (isSport ? 12 : (isHatch ? 8.8 : (isDamas ? 6.4 : (isBike ? 9 : (isTruck ? 5.5 : 8.2))))));
   if (hand) { v.speed -= v.speed * Math.min(1, dt * 6); if (Math.abs(v.speed) < 0.2) { v.speed = 0; } }
   else if (kf > 0.05) { if (v.speed < -0.2) { v.speed += 18 * dt * kf; } else { v.speed += accel * kf * dt * (1 - Math.max(0, v.speed) / maxFwd * 0.72); } }
   else if (kf < -0.05) { if (v.speed > 0.3) { v.speed += 17 * dt * kf; } else { v.speed += accel * 0.5 * kf * dt * (1 - Math.max(0, -v.speed) / (-maxRev) * 0.7); } }
@@ -2630,7 +2897,9 @@ function updateDriving(dt) {
   v.steer += (ks * maxSteer - v.steer) * Math.min(1, dt * 7); if (Math.abs(v.speed) < 0.15) { v.steer *= Math.max(0, 1 - dt * 6); }
   if (Math.abs(v.speed) > 0.03) { v.yaw = wrapAngle(v.yaw + (v.speed / v.wheelBase) * Math.tan(v.steer) * dt); }
   // Drift: qo'l tormozi bilan rul berilsa qo'shimcha burilish
-  if (hand && Math.abs(v.steer) > 0.05 && Math.abs(v.speed) > 2) { v.yaw = wrapAngle(v.yaw + v.steer * 1.6 * dt * Math.sign(v.speed)); }
+  v.drifting = !!(hand && Math.abs(v.steer) > 0.03 && Math.abs(v.speed) > 1.2);
+  v.braking = !!(Math.abs(v.speed) > 0.5 && (hand || (kf < -0.05 && v.speed > 0.4)));
+  if (v.drifting) { v.yaw = wrapAngle(v.yaw + v.steer * 1.6 * dt * Math.sign(v.speed)); }
   var fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), nx = v.x + fx * v.speed * dt, nz = v.z + fz * v.speed * dt;
   var off = v.L * 0.28, rr2 = v.kind === 'bus' ? 1.22 : (v.W / 2 + 0.2);
   var hit = collidesAt(nx + fx * off, nz + fz * off, rr2, v.parkCol) || collidesAt(nx - fx * off, nz - fz * off, rr2, v.parkCol);
@@ -2769,13 +3038,14 @@ function updateWalk(dt, t) {
   if (moving) { player.anim += dt * (run ? 11.2 : 7.6); }
   player.moving = moving;
   playerMesh.group.position.set(player.x, player.y, player.z); playerMesh.group.rotation.y = player.faceYaw;
-  applyPose(playerMesh, player.anim, moving ? (run ? 1.1 : 0.82) : 0, moving, t, false);
+  applyPose(playerMesh, player.anim, moving ? (run ? 1.1 : 0.82) : 0, moving, t, false, dt);
   if (player.y > 0.05) { playerMesh.legL.rotation.x = -0.45; playerMesh.legR.rotation.x = 0.35; playerMesh.kneeL.rotation.x = -0.75; playerMesh.kneeR.rotation.x = -0.35; playerMesh.armL.rotation.x = 0.5; playerMesh.armR.rotation.x = 0.4; }
   if (player.punchTimer > 0) {
     var pcombo = (player.punchCombo + 2) % 3;
-    if (pcombo === 0) { playerMesh.armL.rotation.x = -1.65; playerMesh.armR.rotation.x = 0.25; }
-    else if (pcombo === 1) { playerMesh.armR.rotation.x = -1.65; playerMesh.armL.rotation.x = 0.25; }
-    else { playerMesh.armR.rotation.x = -1.95; playerMesh.armL.rotation.x = 0.35; }
+    if (pcombo === 0) { playerMesh.armL.rotation.x = -1.65; playerMesh.elbowL.rotation.x = -0.15; playerMesh.armR.rotation.x = 0.25; }
+    else if (pcombo === 1) { playerMesh.armR.rotation.x = -1.65; playerMesh.elbowR.rotation.x = -0.15; playerMesh.armL.rotation.x = 0.25; }
+    else { playerMesh.armR.rotation.x = -1.95; playerMesh.elbowR.rotation.x = -0.1; playerMesh.armL.rotation.x = 0.35; }
+    playerMesh.armR.rotation.z = -0.22; playerMesh.armL.rotation.z = 0.22;
   }
   if (state.blocking) { playerMesh.armL.rotation.x = -1.15; playerMesh.armR.rotation.x = -1.15; playerMesh.elbowL.rotation.x = -0.95; playerMesh.elbowR.rotation.x = -0.95; }
   // Yashirin paketlar
@@ -2815,6 +3085,7 @@ function buildInterior(kind) {
   addIBox(1.4, 0.9, 0.15, M(0xf1e8d4,0.9,0,0.2), 0, H-0.45, D/2);
   // door marker (no collider)
   addIBox(1.2, 2.1, 0.05, M(0x6b4426,0.6,0.1,0.4), 0, 1.05, D/2+0.03); interiorColliders.pop();
+  var _sb = addIBox(1.4, 2.2, 0.12, M(0x000000, 1, 0, 0), 0, 1.1, D/2 + 0.22); _sb.visible = false;
   if (kind === 'house') {
     // divan + yostiq
     addIBox(2.6,0.45,1.0,M(0x8a5a3a,0.8,0,0.3), -2.6, 0.225, -1.8);
@@ -2966,12 +3237,20 @@ function doorPrompt(nd) {
   if (nd.kind === 'oshxona') { return "E: ovqatlanish (4 000 so'm) — Oshxona"; }
   if (nd.kind === 'hotel') { return "E: tunash (20 000 so'm) — Mehmonxona"; }
   if (nd.kind === 'repair') { return "E: ta'mirlash (mashinada) — Ustaxona"; }
-  if (nd.kind === 'newhouse') {
-    var owned = state.ownedHouse && Math.hypot(state.ownedHouse.x - nd.x, state.ownedHouse.z - nd.z) < 0.5, sale = null;
-    for (var i = 0; i < saleHouses.length; i++) { if (Math.hypot(saleHouses[i].x - nd.x, saleHouses[i].z - nd.z) < 0.5) { sale = saleHouses[i]; break; } }
-    if (owned || (sale && sale.sold)) { return 'E: kirish — Uy'; }
+  if (nd.kind === 'house' || nd.kind === 'newhouse') {
+    var hs = null;
+    for (var hi = 0; hi < saleHouses.length; hi++) { if (Math.hypot(saleHouses[hi].x - nd.x, saleHouses[hi].z - nd.z) < 0.6) { hs = saleHouses[hi]; break; } }
+    var ho = !!(state.ownedHouse && Math.hypot(state.ownedHouse.x - nd.x, state.ownedHouse.z - nd.z) < 0.6) || !!(hs && hs.sold);
+    if (ho || !hs) { return 'E: kirish — Uy'; }
     return "E: sotib olish (5 000 000 so'm) — Uy";
   }
+  if (nd.kind === 'pharmacy') { return "E: dori (2 000 so'm) — Dorixona"; }
+  if (nd.kind === 'cafe') { return "E: kofe (3 000 so'm) — Kafe"; }
+  if (nd.kind === 'gym') { return "E: mashq (4 000 so'm) — Sport zali"; }
+  if (nd.kind === 'mall') { return 'E: kiyim almashtirish — Savdo markazi'; }
+  if (nd.kind === 'busstation') { return 'E: ma\'lumot — Avtovokzal'; }
+  if (nd.kind === 'factory') { return 'E: ma\'lumot — Zavod-ombor'; }
+  if (nd.kind === 'block') { return 'E: ma\'lumot — Yangi mahalla'; }
   return 'E: kiring — ' + nd.label;
 }
 function updatePrompt(dt) {
@@ -2984,6 +3263,8 @@ function updatePrompt(dt) {
       else if (Math.hypot(v.x - WASH.x, v.z - WASH.z) < WASH.r) { txt = v.washCool > 0 ? 'Mashina yuvildi' : 'Mashina yuvilmoqda...'; }
       else if (Math.abs(v.speed) < 1.8) { txt = 'Mashinadan tushish — ' + v.name; }
     }
+  } else if (state.interior) {
+    txt = 'E: chiqish — ' + (state.interior === 'house' ? 'Uy' : state.interior);
   } else {
     var jc = nearestJobCenter();
     if (jc) { txt = jc.prompt + ' — ' + jc.title; }
@@ -3002,12 +3283,18 @@ function drawMini() {
   c.fillStyle = '#c9b98f'; c.fillRect(0, 0, W, W);
   var ox = R - player.x * s, oz = R - player.z * s;
   c.fillStyle = '#5a9fc2'; c.beginPath(); c.ellipse(LAKE.x * s + ox, LAKE.z * s + oz, LAKE.rx * s, LAKE.rz * s, 0, 0, TAU); c.fill();
-  c.fillStyle = '#8d9095'; c.fillRect(-300 * s + ox, -7 * s + oz, 600 * s, 14 * s); c.fillRect(33 * s + ox, -300 * s + oz, 14 * s, 600 * s); c.fillRect(-65 * s + ox, -125 * s + oz, 6 * s, 118 * s);
+  c.fillStyle = '#8d9095'; c.fillRect(-300 * s + ox, -7 * s + oz, 600 * s, 14 * s); c.fillRect(33 * s + ox, -300 * s + oz, 14 * s, 600 * s); c.fillRect(-65 * s + ox, -125 * s + oz, 6 * s, 118 * s); c.fillRect(-300 * s + ox, 113 * s + oz, 600 * s, 14 * s); c.fillRect(-127 * s + ox, -300 * s + oz, 14 * s, 600 * s);
   c.strokeStyle = 'rgba(244,214,96,.85)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-300 * s + ox, oz); c.lineTo(300 * s + ox, oz); c.moveTo(40 * s + ox, -300 * s + oz); c.lineTo(40 * s + ox, 300 * s + oz); c.stroke();
   for (i = 0; i < mapRects.length; i++) { var r = mapRects[i], rx = (r.x - r.hx) * s + ox, rz = (r.z - r.hz) * s + oz, rw = r.hx * 2 * s, rh = r.hz * 2 * s; if (rx > W || rz > W || rx + rw < 0 || rz + rh < 0) { continue; } c.fillStyle = r.c; c.fillRect(rx, rz, rw, rh); }
   c.fillStyle = 'rgba(64,110,58,.8)'; for (i = 0; i < treeSpots.length; i++) { var tp = treeSpots[i], tx = tp.x * s + ox, tz = tp.z * s + oz; if (tx < -4 || tx > W + 4 || tz < -4 || tz > W + 4) { continue; } c.beginPath(); c.arc(tx, tz, 1.7, 0, TAU); c.fill(); }
   for (i = 0; i < vehicles.length; i++) { var vv = vehicles[i]; if (!vv.enterable) { continue; } c.fillStyle = vv === jobTaxi ? '#ffd23e' : '#eef1f2'; c.fillRect(vv.x * s + ox - 2.2, vv.z * s + oz - 2.2, 4.4, 4.4); }
   for (i = 0; i < jobCenters.length; i++) { var jc = jobCenters[i], jx = jc.x * s + ox, jy = jc.z * s + oz; if (jx < -8 || jx > W + 8 || jy < -8 || jy > W + 8) { continue; } c.fillStyle = jc.bg; c.beginPath(); c.arc(jx, jy, 4.4, 0, TAU); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.stroke(); }
+  for (i = 0; i < newPlaces.length; i++) {
+    var np = newPlaces[i], mdx = np.x * s + ox - R, mdz = np.z * s + oz - R, md = Math.sqrt(mdx * mdx + mdz * mdz), nx, nz, edge = false;
+    if (md > 71) { nx = R + mdx / md * 71; nz = R + mdz / md * 71; edge = true; } else { nx = np.x * s + ox; nz = np.z * s + oz; }
+    c.fillStyle = np.color; c.beginPath(); c.arc(nx, nz, edge ? 2.6 : 4.8, 0, TAU); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke();
+    if (!edge) { c.fillStyle = '#10202f'; c.font = '700 6px Tahoma,Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(np.short, nx, nz + 0.5); }
+  }
   var ti = jobTargetInfo(); if (ti) { var tx2 = ti.x * s + ox, ty2 = ti.z * s + oz; tx2 = clamp(tx2, 12, W - 12); ty2 = clamp(ty2, 12, W - 12); var pulse = 1 + 0.25 * Math.sin(elapsed * 6); c.strokeStyle = '#5cf08a'; c.lineWidth = 2.2; c.beginPath(); c.arc(tx2, ty2, 6 * pulse, 0, TAU); c.stroke(); c.fillStyle = '#5cf08a'; c.beginPath(); c.arc(tx2, ty2, 2.8, 0, TAU); c.fill(); }
   var fxv = -Math.sin(player.yaw), fzv = -Math.cos(player.yaw), rxv = Math.cos(player.yaw), rzv = -Math.sin(player.yaw);
   c.fillStyle = '#ffcf40'; c.strokeStyle = '#172435'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(R + fxv * 8.5, R + fzv * 8.5); c.lineTo(R - fxv * 4 + rxv * 5.2, R - fzv * 4 + rzv * 5.2); c.lineTo(R - fxv * 4 - rxv * 5.2, R - fzv * 4 - rzv * 5.2); c.closePath(); c.fill(); c.stroke();
@@ -3062,7 +3349,7 @@ function frame(nowArg) {
     if (!qualityLow && fps > 0 && fps < 25) { lowFpsTimer += dt; if (lowFpsTimer > 2) { applyQuality(true); lowFpsTimer = 0; toast('Sifat avtomatik pasaytirildi (FPS past).'); } } else if (qualityLow && !ultraLow && fps > 0 && fps < 22) { lowFpsTimer += dt; if (lowFpsTimer > 3) { ultraLow = true; lowFpsTimer = 0; toast('Grafika yana yengillashtirildi.'); } } else { lowFpsTimer = 0; }
     updateVisuals(dt, t); updateTraffic(dt); updateNPCs(dt, t); updateWanted(dt); updatePoliceChaser(dt); updateFootball(dt); updateBlood(dt); updateNewWorld(dt);
     if (player.mode === 'drive') { updateDriving(dt); } else if (player.mode === 'busride') { updateBusRide(dt); } else { updateWalk(dt, t); }
-    updateJob(dt, t); updateMarkers(t, dt); updatePrompt(dt); updateCamera(dt, t); retargetLights();
+    updateJob(dt, t); updateMarkers(t, dt); updatePrompt(dt); updateCamera(dt, t); retargetLights(); updateSpeedo();
     if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) { toastEl.classList.remove('show'); } }
     clockTimer -= dt; if (clockTimer <= 0) { clockTimer = 0.2; updateHud(); }
     miniTimer -= dt; if (miniTimer <= 0) { miniTimer = 0.08; drawMini(); }
@@ -3217,7 +3504,7 @@ function mergeStaticPass() {
   var saved = loadState();
   player.faceYaw = player.yaw; player.anim = 0; player.moving = false; player.y = 0; player.vy = 0;
   if (saved) { if (saved.night) { nightState = true; } if (saved.qualityLow !== undefined) { qualityLow = !!saved.qualityLow; } }
-  if (playerMesh.shirtMat) { playerMesh.shirtMat.color.copy(srgb(CLOTHES_COLORS[player.shirtIdx % CLOTHES_COLORS.length])); }
+  if (playerMesh.recolorShirt) { playerMesh.recolorShirt(CLOTHES_COLORS[player.shirtIdx % CLOTHES_COLORS.length]); }
   syncPackages();
   applyQuality(qualityLow); applyNight(nightState);
   playerMesh.group.position.set(player.x, 0, player.z); playerMesh.group.rotation.y = player.yaw; playerMesh.group.visible = false;
@@ -3230,8 +3517,8 @@ function mergeStaticPass() {
 })();
 
 win.__dunyo = {
-  scene: scene, camera: camera, renderer: renderer, player: player, state: state, MAT: MAT, saleHouses: saleHouses, buildingDoors: buildingDoors, changeCarColor: changeCarColor, kickFootball: kickFootball, cycleClothes: cycleClothes, football: football, addWanted: addWanted, punch: punch, damagePlayer: damagePlayer, startFight: startFight, fightArenas: fightArenas, packages: packages, stuntZones: stuntZones, WASH: WASH, REPAIR: REPAIR, collidesAt: collidesAt, nearestDoor: nearestDoor, enterInterior: enterInterior, exitInterior: exitInterior, updateNewWorld: updateNewWorld, npcs: npcs, vehicles: vehicles, enterCar: enterCar, exitCar: exitCar, interact: interact,
-  snapshot: function () { var ti = jobTargetInfo(); return { ready: true, started: state.started, paused: state.paused, phoneOpen: state.phoneOpen, helpOpen: state.helpOpen, view: state.view, mode: player.mode, x: Math.round(player.x * 100) / 100, z: Math.round(player.z * 100) / 100, y: Math.round(player.y * 100) / 100, yaw: Math.round(player.yaw * 1000) / 1000, money: Math.round(player.money), name: player.name, job: state.job ? state.job.id + ':' + state.job.stage : null, target: ti ? { x: ti.x, z: ti.z, r: ti.r } : null, night: nightState, qualityLow: qualityLow, fps: Math.round(fps), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, car: player.car ? player.car.name : null, speed: player.car ? Math.round(player.car.speed * 100) / 100 : 0, npcCount: npcs.length, vehicleCount: vehicles.length, health: Math.round(player.health), blocking: !!state.blocking, bankBalance: state.bankBalance, packages: state.packages, fightsWon: state.fightsWon, interior: state.interior, ownedHouse: state.ownedHouse ? true : false, arenaActive: (function () { for (var _ai = 0; _ai < fightArenas.length; _ai++) { if (fightArenas[_ai].active) { return _ai; } } return -1; })() }; },
+  scene: scene, camera: camera, renderer: renderer, player: player, state: state, MAT: MAT, saleHouses: saleHouses, buildingDoors: buildingDoors, newPlaces: newPlaces, playerMesh: playerMesh, mapRects: mapRects, changeCarColor: changeCarColor, kickFootball: kickFootball, cycleClothes: cycleClothes, football: football, addWanted: addWanted, punch: punch, damagePlayer: damagePlayer, startFight: startFight, fightArenas: fightArenas, packages: packages, stuntZones: stuntZones, WASH: WASH, REPAIR: REPAIR, collidesAt: collidesAt, nearestDoor: nearestDoor, enterInterior: enterInterior, exitInterior: exitInterior, updateNewWorld: updateNewWorld, npcs: npcs, vehicles: vehicles, enterCar: enterCar, exitCar: exitCar, interact: interact,
+  snapshot: function () { var ti = jobTargetInfo(); return { ready: true, started: state.started, paused: state.paused, phoneOpen: state.phoneOpen, helpOpen: state.helpOpen, view: state.view, mode: player.mode, x: Math.round(player.x * 100) / 100, z: Math.round(player.z * 100) / 100, y: Math.round(player.y * 100) / 100, yaw: Math.round(player.yaw * 1000) / 1000, money: Math.round(player.money), name: player.name, job: state.job ? state.job.id + ':' + state.job.stage : null, target: ti ? { x: ti.x, z: ti.z, r: ti.r } : null, night: nightState, qualityLow: qualityLow, fps: Math.round(fps), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, car: player.car ? player.car.name : null, speed: player.car ? Math.round(player.car.speed * 100) / 100 : 0, kmh: (player.car && (player.mode === 'drive' || player.mode === 'busride')) ? Math.round(Math.abs(player.car.speed) * 3.6) : 0, speedo: player.car ? (player.car.drifting ? 'drift' : (player.car.braking ? 'brake' : 'normal')) : 'off', npcCount: npcs.length, vehicleCount: vehicles.length, health: Math.round(player.health), blocking: !!state.blocking, bankBalance: state.bankBalance, packages: state.packages, fightsWon: state.fightsWon, interior: state.interior, ownedHouse: state.ownedHouse ? true : false, places: newPlaces.length, speedoNum: speedNum ? speedNum.textContent : '', speedoMode: speedoEl ? (speedoEl.classList.contains('drift') ? 'drift' : (speedoEl.classList.contains('brake') ? 'brake' : 'normal')) : 'off', arenaActive: (function () { for (var _ai = 0; _ai < fightArenas.length; _ai++) { if (fightArenas[_ai].active) { return _ai; } } return -1; })() }; },
   start: function () { if (!state.started) { startGame(); } else { resumeGame(); } },
   pause: function () { setPaused(true); },
   look: function (dx, dy) { state.testLook = true; if (player.mode === 'walk') { player.yaw -= dx * MOUSE_SENS; camPitch = clamp(camPitch - dy * MOUSE_SENS, -1.15, 1.15); } else { driveLookYaw = clamp(driveLookYaw - dx * MOUSE_SENS, -2.4, 2.4); driveLookPitch = clamp(driveLookPitch - dy * MOUSE_SENS, -0.55, 0.5); } },
