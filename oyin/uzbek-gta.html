@@ -241,6 +241,7 @@ body.touch.help-open .touch-phone{opacity:0;pointer-events:none}
       <button class="mini-btn" id="appBank" type="button">Bank</button>
       <button class="mini-btn" id="appMap" type="button">Xarita</button>
       <button class="mini-btn" id="appClothes" type="button">Kiyim</button>
+      <button class="mini-btn" id="appChar" type="button">Personaj</button>
       <button class="mini-btn" id="appSettings" type="button">Sozlamalar</button>
       <button class="mini-btn" id="appBuildings" type="button">Yangi binolar</button>
       <button class="mini-btn" id="appStats" type="button">Statistika</button>
@@ -317,7 +318,7 @@ catch (err) { showFatal('Brauzeringiz 3D chizishni qo\'llamaydi yoki xotira yeta
 
 var PI = Math.PI, HALF = PI / 2, TAU = PI * 2;
 var WORLD = 300, BOUND = 296.8, EYE = 1.65, PLAYER_RADIUS = 0.36;
-var WALK_SPEED = 4.2, RUN_SPEED = 7.2, GRAVITY = 20, JUMP_SPEED = 6.8;
+var WALK_SPEED = 7.0, RUN_SPEED = 11.5, GRAVITY = 20, JUMP_SPEED = 6.8;
 var CROSS_X = 40, ROAD_HALF = 7, LANE_X = -62, LANE_HALF = 3;
 var SUN_DIR = new THREE.Vector3(-0.42, 0.76, 0.46).normalize();
 var LAKE = { x: -38, z: 62, rx: 18, rz: 12 };
@@ -2295,9 +2296,18 @@ function updateNPCs(dt, t) {
 }
 
 // O'yinchi
-var player = { x: -62, z: -36, y: 0, vy: 0, yaw: PI, mode: 'walk', car: null, speed: 0, anim: 0, moving: false, name: 'Mehmon', money: 50000, hat: 'none', startMoney: 50000, health: 100, armor: 0, hunger: 100, fatigue: 100, shirtIdx: 0, punchCombo: 0, punchTimer: 0, blocking: false };
+var player = { x: -62, z: -36, y: 0, vy: 0, yaw: PI, mode: 'walk', car: null, speed: 0, anim: 0, moving: false, name: 'Mehmon', money: 50000, hat: 'none', startMoney: 50000, health: 100, armor: 0, hunger: 100, fatigue: 100, shirtIdx: 0, charIdx: 0, punchCombo: 0, punchTimer: 0, blocking: false };
 var CLOTHES_COLORS = [0x2c6b9e, 0xb54a3c, 0x4f8a5c, 0x8a5a9a, 0xd98a2b];
-var playerMesh = makePerson({ shirt: CLOTHES_COLORS[0], pants: 0x2d3442, hair: 0x1e1815, skin: 0xdca57c, shoe: 0x2a2320, hat: 'dopi', hatColor: 0x1f1f27, height: 1.02, player: true });
+var PLAYER_CHAR_NAMES = ['Yigit (dopili)', 'Ayol (ro\'molli)', 'Kepkali yigit', 'Sportchi', 'Katta yoshli', 'Qiz (uzun sochli)'];
+var PLAYER_CHARS = [
+  { shirt: CLOTHES_COLORS[0], pants: 0x2d3442, hair: 0x1e1815, skin: 0xdca57c, shoe: 0x2a2320, hat: 'dopi', hatColor: 0x1f1f27, height: 1.02 },
+  { shirt: 0xe8e2d2, pants: 0x3b3d46, hair: 0x2a211c, skin: 0xe2b08a, shoe: 0x4a3628, height: 0.96, scarf: 0xc98a3a },
+  { shirt: 0x4f8a5c, pants: 0x2b3140, hair: 0x1b1614, skin: 0xc98f66, shoe: 0x1f2226, hat: 'cap', hatColor: 0x3a4a5a, height: 1.0 },
+  { shirt: 0xd96a4a, pants: 0x2c3340, hair: 0x17130f, skin: 0xdca57c, shoe: 0x282422, height: 1.03 },
+  { shirt: 0x59646f, pants: 0x272e38, hair: 0x9a9088, skin: 0xd39b70, shoe: 0x1e2024, hat: 'dopi', hatColor: 0x4a4a4a, height: 0.98 },
+  { shirt: 0x8a5a9a, pants: 0x33383f, hair: 0x2e2620, skin: 0xe6b48e, shoe: 0x402a24, height: 0.97, female: true, longHair: true }
+];
+var playerMesh = makePerson(PLAYER_CHARS[0]);
 playerMesh.group.userData.dynamic = true;
 scene.add(playerMesh.group);
 function applyClothes() {
@@ -2306,6 +2316,21 @@ function applyClothes() {
   saveState(); toast('Kiyim: ' + (player.shirtIdx + 1) + '/' + CLOTHES_COLORS.length);
 }
 function cycleClothes() { player.shirtIdx = (player.shirtIdx + 1) % CLOTHES_COLORS.length; applyClothes(); }
+function setPlayerCharacter(idx, silent) {
+  idx = ((idx % PLAYER_CHARS.length) + PLAYER_CHARS.length) % PLAYER_CHARS.length;
+  if (playerMesh && playerMesh.group && playerMesh.group.parent) { scene.remove(playerMesh.group); }
+  player.charIdx = idx;
+  playerMesh = makePerson(PLAYER_CHARS[idx]);
+  playerMesh.group.userData.dynamic = true;
+  scene.add(playerMesh.group);
+  playerMesh.group.position.set(player.x, player.y, player.z);
+  playerMesh.group.rotation.y = (player.mode === 'walk' ? player.faceYaw : player.yaw);
+  if (playerMesh.recolorShirt) { playerMesh.recolorShirt(CLOTHES_COLORS[player.shirtIdx % CLOTHES_COLORS.length]); }
+  if (window.__dunyo) { window.__dunyo.playerMesh = playerMesh; }
+  saveState();
+  if (!silent) { toast('Personaj: ' + PLAYER_CHAR_NAMES[idx]); }
+}
+function cycleCharacter() { setPlayerCharacter((player.charIdx || 0) + 1); }
 
 /* ================= To'qnashuv, kun/tun, sifat ================= */
 function collidesAt(x, z, r, ignore) {
@@ -2373,7 +2398,7 @@ var fps = 0, fpsFrames = 0, fpsTime = 0, lowFpsTimer = 0;
 function toast(msg) { if (!toastEl) { return; } toastEl.textContent = msg; toastEl.classList.add('show'); toastTimer = 3.2; }
 function saveState() {
   try {
-    var data = { name: player.name, money: Math.round(player.money), x: Math.round(player.x * 10) / 10, z: Math.round(player.z * 10) / 10, yaw: player.yaw, night: nightState, qualityLow: qualityLow, clock: state.clock, hunger: player.hunger, fatigue: player.fatigue, shirtIdx: player.shirtIdx, ownedHouse: state.ownedHouse, bankBalance: state.bankBalance, packages: state.packages, fightsWon: state.fightsWon, pkgTaken: state.pkgTaken };
+    var data = { name: player.name, money: Math.round(player.money), x: Math.round(player.x * 10) / 10, z: Math.round(player.z * 10) / 10, yaw: player.yaw, night: nightState, qualityLow: qualityLow, clock: state.clock, hunger: player.hunger, fatigue: player.fatigue, shirtIdx: player.shirtIdx, charIdx: player.charIdx, ownedHouse: state.ownedHouse, bankBalance: state.bankBalance, packages: state.packages, fightsWon: state.fightsWon, pkgTaken: state.pkgTaken };
     win.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (e) {}
 }
@@ -2388,6 +2413,7 @@ function loadState() {
     if (typeof d.hunger === 'number' && isFinite(d.hunger)) { player.hunger = clamp(d.hunger, 0, 100); }
     if (typeof d.fatigue === 'number' && isFinite(d.fatigue)) { player.fatigue = clamp(d.fatigue, 0, 100); }
     if (typeof d.shirtIdx === 'number' && isFinite(d.shirtIdx)) { player.shirtIdx = Math.max(0, Math.floor(d.shirtIdx)) % CLOTHES_COLORS.length; }
+    if (typeof d.charIdx === 'number' && isFinite(d.charIdx)) { player.charIdx = Math.max(0, Math.floor(d.charIdx)) % PLAYER_CHARS.length; }
     if (d.ownedHouse && typeof d.ownedHouse.x === 'number') { state.ownedHouse = d.ownedHouse; }
     if (typeof d.bankBalance === 'number' && isFinite(d.bankBalance)) { state.bankBalance = Math.max(0, Math.round(d.bankBalance)); }
     if (typeof d.packages === 'number' && isFinite(d.packages)) { state.packages = Math.max(0, Math.min(10, Math.floor(d.packages))); }
@@ -2632,7 +2658,7 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
     keys[c] = true;
     if (!state.started) { if (c === 'Enter' || c === 'Space') { if (overlay && !overlay.classList.contains('hidden')) { startGame(); } } return; }
     if (c === 'KeyT') { toggleNight(); } else if (c === 'KeyP') { togglePhone(); } else if (c === 'KeyH') { if (player.mode === 'drive') { toast('Bip!'); } else { toggleHelp(); } }
-    else if (c === 'KeyE') { onInteract(); } else if (c === 'KeyV') { toggleView(); } else if (c === 'KeyX') { cancelJob(); }
+    else if (c === 'KeyE') { onInteract(); } else if (c === 'KeyV') { toggleView(); } else if (c === 'KeyX') { cancelJob(); } else if (c === 'KeyK') { cycleCharacter(); }
     else if (c === 'KeyB') { applySeason(state.season + 1); } else if (c === 'KeyI') { toggleInventory(); } else if (c === 'KeyM') { toggleMinimap(); } else if (c === 'KeyR') { if (player.mode === 'drive' && player.car) { changeCarColor(player.car); } else { var _nc = nearestCar(); if (_nc) { changeCarColor(_nc); } else { toast('Mashina yaqinida turing.'); } } } else if (c === 'KeyQ') { if (player.mode === 'drive') { toggleRadio(); } }
     else if (c === 'KeyF') { if (player.mode === 'walk') { punch(); } else if (player.money >= 5000) { player.money -= 5000; state.fuel = 100; updateHud(); updateInventory(); toast('Yoqilg\'i to\'ldirildi. -5 000 so\'m'); } else { toast('Pul yetarli emas.'); } }
     else if (c === 'KeyC') { if (player.mode === 'walk') { blockHeld = true; } }
@@ -2674,11 +2700,12 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
   playBtn.addEventListener('click', function () { if (!state.started) { startGame(); } else { resumeGame(); } });
   overlay.addEventListener('click', function (e) { if (e.target === overlay && state.started && state.paused) { resumeGame(); } });
   phoneClose.addEventListener('click', function () { togglePhone(false); }); phoneCancel.addEventListener('click', function () { cancelJob(); });
-  var appJobs = $('appJobs'), appBank = $('appBank'), appMap = $('appMap'), appClothes = $('appClothes'), appSettings = $('appSettings');
+  var appJobs = $('appJobs'), appBank = $('appBank'), appMap = $('appMap'), appClothes = $('appClothes'), appSettings = $('appSettings'), appChar = $('appChar');
   if (appJobs) { appJobs.addEventListener('click', function () { toast('Ishlar: Taksi, Non, Politsiya'); }); }
   if (appBank) { appBank.addEventListener('click', function () { showPhoneApp('BANK', 'Naqd pul: ' + fmtMoney(player.money) + '\nBank hisobi: ' + fmtMoney(state.bankBalance)); toast('Naqd: ' + fmtMoney(player.money) + ' | Bank: ' + fmtMoney(state.bankBalance)); }); }
   if (appMap) { appMap.addEventListener('click', function () { toggleMinimap(); toast('Xarita rejimi'); }); }
   if (appClothes) { appClothes.addEventListener('click', function () { cycleClothes(); }); }
+  if (appChar) { appChar.addEventListener('click', function () { cycleCharacter(); }); }
   if (appSettings) { appSettings.addEventListener('click', function () { toggleQuality(); applySeason(state.season + 1); toggleNight(); }); }
   var appBuildings = $('appBuildings'), appStats = $('appStats');
   if (appBuildings) { appBuildings.addEventListener('click', function () { showPhoneApp('YANGI BINOLAR', 'Savdo markazi (90; -15) — kiyim\nDorixona (84; 18) — dori 2 000 so\'m, sog\'liq +15\nKafe (-88; 111) — 3 000 so\'m\nSport zali (80; 111) — mashq 4 000 so\'m\nAvtovokzal (14; 110) — shaharlararo avtobus\nZavod-ombor (96; 130) — ombor\nYangi mahalla bloklari (150..222; 134)\n\nBank va ATM (112; 24) — pul saqlash\nKasalxona (12; 46) — 10 000 so\'mga davolanish\nOshxona (-96; 48) — 4 000 so\'mga ovqat\nMehmonxona (114; 48) — 20 000 so\'mga tunash\nUstaxona (136; 48) — mashina ta\'miri 8 000 so\'m\nMashina yuvish (116; -40) — 3 000 so\'m\nTramplinlar (3 ta) — stunt +5 000 so\'m\nKo\'cha urishlari (3 ta) — g\'alaba +20 000 so\'m\nYashirin paketlar (10 ta) — har biri +5 000 so\'m\nYangi uylar (5 ta) — eshikda E, 5 000 000 so\'m\nEski uylar (SOTILADI) — eshikda E, 5 000 000 so\'m'); }); }
@@ -2779,27 +2806,30 @@ function updateParkCol(v) { var cs = Math.abs(Math.cos(v.yaw)), sn = Math.abs(Ma
 function handleDoor(nd) {
   if (!nd) { return false; }
   if (nd.kind === 'pharmacy') {
-    if (player.health >= 100) { toast('Dorixona: sog\'liq to\'liq, dori kerak emas.'); return true; }
-    if (player.money < 2000) { toast('Dorixona: dori 2 000 so\'m. Pul yetarli emas.'); return true; }
-    player.money -= 2000; player.health = Math.min(100, player.health + 15); updateHud(); saveState(); toast('Dorixona: dori ichdingiz. Sog\'liq +15. -2 000 so\'m'); return true;
+    if (player.health < 100 && player.money >= 2000) { player.money -= 2000; player.health = Math.min(100, player.health + 15); updateHud(); saveState(); toast('Dorixona: dori ichdingiz. Sog\'liq +15. -2 000 so\'m'); }
+    else if (player.health < 100) { toast('Dorixona: dori 2 000 so\'m. Pul yetarli emas.'); }
+    else { toast('Dorixona: sog\'liq to\'liq, dori kerak emas.'); }
+    enterInterior('pharmacy'); return true;
   }
   if (nd.kind === 'cafe') {
-    if (player.money < 3000) { toast('Kafe: 3 000 so\'m. Pul yetarli emas.'); return true; }
-    player.money -= 3000; player.hunger = Math.min(100, player.hunger + 20); player.fatigue = Math.min(100, player.fatigue + 25); updateHud(); saveState(); toast('Kafe: kofe va shirinlik. -3 000 so\'m'); return true;
+    if (player.money >= 3000) { player.money -= 3000; player.hunger = Math.min(100, player.hunger + 20); player.fatigue = Math.min(100, player.fatigue + 25); updateHud(); saveState(); toast('Kafe: kofe va shirinlik. -3 000 so\'m'); }
+    else { toast('Kafe: 3 000 so\'m. Pul yetarli emas.'); }
+    enterInterior('cafe'); return true;
   }
   if (nd.kind === 'gym') {
-    if (player.money < 4000) { toast('Sport zali: mashq 4 000 so\'m. Pul yetarli emas.'); return true; }
-    player.money -= 4000; player.health = Math.min(100, player.health + 10); player.fatigue = Math.min(100, player.fatigue + 10); updateHud(); saveState(); toast('Sport zali: mashq qildingiz. Sog\'liq +10. -4 000 so\'m'); return true;
+    if (player.money >= 4000) { player.money -= 4000; player.health = Math.min(100, player.health + 10); player.fatigue = Math.min(100, player.fatigue + 10); updateHud(); saveState(); toast('Sport zali: mashq qildingiz. Sog\'liq +10. -4 000 so\'m'); }
+    else { toast('Sport zali: mashq 4 000 so\'m. Pul yetarli emas.'); }
+    enterInterior('gym'); return true;
   }
-  if (nd.kind === 'mall') { cycleClothes(); return true; }
-  if (nd.kind === 'busstation') { toast('Avtovokzal: Toshkent, Samarqand, Buxoro, Nukus. Chipta kassada.'); return true; }
-  if (nd.kind === 'factory') { toast('Zavod-ombor: yuk tashish va saqlash.'); return true; }
-  if (nd.kind === 'block') { toast('Yangi mahalla: turar joy bloki.'); return true; }
-  if (nd.kind === 'masjid') { toast('Masjid: namoz vaqtida ochiq.'); return true; }
-  if (nd.kind === 'choyxona') { toast('Choyxona: choy va non.'); return true; }
-  if (nd.kind === 'nonvoyxona') { toast('Nonvoyxona: issiq non tayyor.'); return true; }
-  if (nd.kind === 'bozorrasta') { toast('Bozor rastasi: meva va sabzavot.'); return true; }
-  if (nd.kind === 'shop') { cycleClothes(); return true; }
+  if (nd.kind === 'mall') { cycleClothes(); enterInterior('mall'); return true; }
+  if (nd.kind === 'busstation') { toast('Avtovokzal: Toshkent, Samarqand, Buxoro, Nukus. Chipta kassada.'); enterInterior('busstation'); return true; }
+  if (nd.kind === 'factory') { toast('Zavod-ombor: yuk tashish va saqlash.'); enterInterior('factory'); return true; }
+  if (nd.kind === 'block') { toast('Yangi mahalla: turar joy bloki.'); enterInterior('block'); return true; }
+  if (nd.kind === 'masjid') { toast('Masjid: namoz vaqtida ochiq.'); enterInterior('masjid'); return true; }
+  if (nd.kind === 'choyxona') { toast('Choyxona: choy va non.'); enterInterior('choyxona'); return true; }
+  if (nd.kind === 'nonvoyxona') { toast('Nonvoyxona: issiq non tayyor.'); enterInterior('nonvoyxona'); return true; }
+  if (nd.kind === 'bozorrasta') { toast('Bozor rastasi: meva va sabzavot.'); enterInterior('bozorrasta'); return true; }
+  if (nd.kind === 'shop') { cycleClothes(); enterInterior('shop'); return true; }
   if (nd.kind === 'house' || nd.kind === 'newhouse') {
     var hsale = null;
     for (var si = 0; si < saleHouses.length; si++) { if (Math.hypot(saleHouses[si].x - nd.x, saleHouses[si].z - nd.z) < 0.6) { hsale = saleHouses[si]; break; } }
@@ -2819,16 +2849,22 @@ function handleDoor(nd) {
     }
     enterInterior('hospital'); return true;
   }
-  if (nd.kind === 'bank' || nd.kind === 'atm') { bankAction(); return true; }
+  if (nd.kind === 'bank' || nd.kind === 'atm') { bankAction(); enterInterior(nd.kind === 'atm' ? 'atm' : 'bank'); return true; }
   if (nd.kind === 'oshxona') {
-    if (player.money < 4000) { toast('Oshxona: 4 000 so\'m. Pul yetarli emas.'); return true; }
-    player.money -= 4000; player.hunger = Math.min(100, player.hunger + 70); player.health = Math.min(100, player.health + 20); updateHud(); saveState(); toast('Oshxona: issiq osh. -4 000 so\'m'); return true;
+    if (player.money >= 4000) { player.money -= 4000; player.hunger = Math.min(100, player.hunger + 70); player.health = Math.min(100, player.health + 20); updateHud(); saveState(); toast('Oshxona: issiq osh. -4 000 so\'m'); }
+    else { toast('Oshxona: 4 000 so\'m. Pul yetarli emas.'); }
+    enterInterior('oshxona'); return true;
   }
   if (nd.kind === 'hotel') {
-    if (player.money < 20000) { toast('Mehmonxona: 20 000 so\'m. Pul yetarli emas.'); return true; }
-    player.money -= 20000; player.health = 100; state.health = 100; player.fatigue = 100; player.hunger = Math.min(100, player.hunger + 20); state.clock = 540; applyNight(false); updateHud(); saveState(); toast('Mehmonxonada tunab qoldingiz. Ertalab. -20 000 so\'m'); return true;
+    if (player.money >= 20000) { player.money -= 20000; player.health = 100; state.health = 100; player.fatigue = 100; player.hunger = Math.min(100, player.hunger + 20); state.clock = 540; applyNight(false); updateHud(); saveState(); toast('Mehmonxonada tunab qoldingiz. Ertalab. -20 000 so\'m'); }
+    else { toast('Mehmonxona: 20 000 so\'m. Pul yetarli emas.'); }
+    enterInterior('hotel'); return true;
   }
-  if (nd.kind === 'repair') { toast('Ustaxona: mashinada turing va E bosing.'); return true; }
+  if (nd.kind === 'repair') {
+    if (player.mode === 'drive' && player.car) { repairCar(); return true; }
+    toast('Ustaxona: mashina ta\'mirlash va yuvish.');
+    enterInterior('repair'); return true;
+  }
   enterInterior(nd.kind); return true;
 }
 function interact() {
@@ -3052,7 +3088,7 @@ function updateWalk(dt, t) {
   if (jumpRequested) { if (player.y <= 0.001) { player.vy = JUMP_SPEED; } jumpRequested = false; }
   if (player.y > 0 || player.vy > 0) { player.vy -= GRAVITY * dt; player.y += player.vy * dt; if (player.y <= 0) { player.y = 0; player.vy = 0; } }
   if (!moving && player.y <= 0) { player.faceYaw += wrapAngle(player.yaw - player.faceYaw) * Math.min(1, dt * 6); }
-  if (moving) { player.anim += dt * (run ? 11.2 : 7.6); }
+  if (moving) { player.anim += dt * (run ? 18.0 : 13.0); }
   player.moving = moving;
   playerMesh.group.position.set(player.x, player.y, player.z); playerMesh.group.rotation.y = player.faceYaw;
   applyPose(playerMesh, player.anim, moving ? (run ? 1.1 : 0.82) : 0, moving, t, false, dt);
@@ -3525,6 +3561,7 @@ function mergeStaticPass() {
   var saved = loadState();
   player.faceYaw = player.yaw; player.anim = 0; player.moving = false; player.y = 0; player.vy = 0;
   if (saved) { if (saved.night) { nightState = true; } if (saved.qualityLow !== undefined) { qualityLow = !!saved.qualityLow; } }
+  if (player.charIdx) { setPlayerCharacter(player.charIdx, true); }
   if (playerMesh.recolorShirt) { playerMesh.recolorShirt(CLOTHES_COLORS[player.shirtIdx % CLOTHES_COLORS.length]); }
   syncPackages();
   applyQuality(qualityLow); applyNight(nightState);
@@ -3538,7 +3575,7 @@ function mergeStaticPass() {
 })();
 
 win.__dunyo = {
-  scene: scene, camera: camera, renderer: renderer, player: player, state: state, MAT: MAT, saleHouses: saleHouses, buildingDoors: buildingDoors, newPlaces: newPlaces, playerMesh: playerMesh, mapRects: mapRects, changeCarColor: changeCarColor, kickFootball: kickFootball, cycleClothes: cycleClothes, football: football, addWanted: addWanted, punch: punch, damagePlayer: damagePlayer, startFight: startFight, fightArenas: fightArenas, packages: packages, stuntZones: stuntZones, WASH: WASH, REPAIR: REPAIR, collidesAt: collidesAt, nearestDoor: nearestDoor, enterInterior: enterInterior, exitInterior: exitInterior, updateNewWorld: updateNewWorld, npcs: npcs, vehicles: vehicles, enterCar: enterCar, exitCar: exitCar, interact: interact,
+  scene: scene, camera: camera, renderer: renderer, player: player, state: state, MAT: MAT, saleHouses: saleHouses, buildingDoors: buildingDoors, newPlaces: newPlaces, playerMesh: playerMesh, mapRects: mapRects, changeCarColor: changeCarColor, kickFootball: kickFootball, cycleClothes: cycleClothes, cycleCharacter: cycleCharacter, setPlayerCharacter: setPlayerCharacter, football: football, addWanted: addWanted, punch: punch, damagePlayer: damagePlayer, startFight: startFight, fightArenas: fightArenas, packages: packages, stuntZones: stuntZones, WASH: WASH, REPAIR: REPAIR, collidesAt: collidesAt, nearestDoor: nearestDoor, enterInterior: enterInterior, exitInterior: exitInterior, updateNewWorld: updateNewWorld, npcs: npcs, vehicles: vehicles, enterCar: enterCar, exitCar: exitCar, interact: interact,
   snapshot: function () { var ti = jobTargetInfo(); return { ready: true, started: state.started, paused: state.paused, phoneOpen: state.phoneOpen, helpOpen: state.helpOpen, view: state.view, mode: player.mode, x: Math.round(player.x * 100) / 100, z: Math.round(player.z * 100) / 100, y: Math.round(player.y * 100) / 100, yaw: Math.round(player.yaw * 1000) / 1000, money: Math.round(player.money), name: player.name, job: state.job ? state.job.id + ':' + state.job.stage : null, target: ti ? { x: ti.x, z: ti.z, r: ti.r } : null, night: nightState, qualityLow: qualityLow, fps: Math.round(fps), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, car: player.car ? player.car.name : null, speed: player.car ? Math.round(player.car.speed * 100) / 100 : 0, kmh: (player.car && (player.mode === 'drive' || player.mode === 'busride')) ? Math.round(Math.abs(player.car.speed) * 3.6) : 0, speedo: player.car ? (player.car.drifting ? 'drift' : (player.car.braking ? 'brake' : 'normal')) : 'off', npcCount: npcs.length, vehicleCount: vehicles.length, health: Math.round(player.health), blocking: !!state.blocking, bankBalance: state.bankBalance, packages: state.packages, fightsWon: state.fightsWon, interior: state.interior, ownedHouse: state.ownedHouse ? true : false, places: newPlaces.length, speedoNum: speedNum ? speedNum.textContent : '', speedoMode: speedoEl ? (speedoEl.classList.contains('drift') ? 'drift' : (speedoEl.classList.contains('brake') ? 'brake' : 'normal')) : 'off', arenaActive: (function () { for (var _ai = 0; _ai < fightArenas.length; _ai++) { if (fightArenas[_ai].active) { return _ai; } } return -1; })() }; },
   start: function () { if (!state.started) { startGame(); } else { resumeGame(); } },
   pause: function () { setPaused(true); },
