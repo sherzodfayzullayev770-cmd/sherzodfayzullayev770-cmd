@@ -245,6 +245,7 @@ body.touch.help-open .touch-phone{opacity:0;pointer-events:none}
       <button class="mini-btn" id="appSettings" type="button">Sozlamalar</button>
       <button class="mini-btn" id="appBuildings" type="button">Yangi binolar</button>
       <button class="mini-btn" id="appStats" type="button">Statistika</button>
+      <button class="mini-btn" id="appTaxi" type="button">Taksi</button>
     </div>
     <div class="phone-sec" id="appInfo" style="display:none"><label id="appInfoTitle">MA'LUMOT</label><div class="job-task" id="appInfoBody" style="white-space:pre-line"></div></div>
     <div class="phone-sec"><label>ISM</label><div class="val" id="phoneName">—</div></div>
@@ -261,6 +262,20 @@ body.touch.help-open .touch-phone{opacity:0;pointer-events:none}
     <div class="phone-sec"><label>PUL</label><div class="val" id="invMoney">50 000 so'm</div></div>
     <div class="phone-foot">I — inventarni ochish/yopish.</div>
   </div>
+</div>
+
+<div class="phone" id="repairPanel" style="left:50%;top:50%;transform:translate(-50%,-50%);width:280px;display:none;">
+  <div class="phone-top"><b>USTAXONA</b><button class="phone-close" id="repairClose" type="button">Yopish</button></div>
+  <div class="phone-sec"><label>MASHINA</label><div class="val" id="repairCarName">—</div></div>
+  <div class="phone-sec"><label>SHIKAST</label><div class="val" id="repairDamage">0%</div></div>
+  <div class="phone-sec"><label>YOQILG'I</label><div class="val" id="repairFuel">100%</div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+    <button class="mini-btn" id="repairFix" type="button">Remont</button>
+    <button class="mini-btn" id="repairFuelBtn" type="button">Benzin</button>
+    <button class="mini-btn" id="repairColorBtn" type="button">Rang</button>
+    <button class="mini-btn" id="repairExitBtn" type="button">Chiqish</button>
+  </div>
+  <div class="phone-foot">Remont narxi shikastga bog'liq.</div>
 </div>
 
 <div id="fade"></div>
@@ -1888,7 +1903,7 @@ var dustGeo, dustPts, dustBase = [];
 // Ob-havo zarralari (yomg'ir/qor)
 var weatherGeo, weatherPts, weatherBase = [];
 (function () {
-  var n = 60, pos = new Float32Array(n * 3), r = tRnd(909), i;
+  var n = 420, pos = new Float32Array(n * 3), r = tRnd(909), i;
   for (i = 0; i < n; i++) { weatherBase.push([(r()-0.5)*60, 1 + r()*12, (r()-0.5)*60, 0.5 + r()*1.5]); pos[i*3]=(r()-0.5)*60; pos[i*3+1]=1+r()*12; pos[i*3+2]=(r()-0.5)*60; }
   weatherGeo = new THREE.BufferGeometry(); weatherGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   weatherPts = new THREE.Points(weatherGeo, new THREE.PointsMaterial({ color: 0xbfd8ff, size: 0.12, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true })); weatherPts.frustumCulled = false; weatherPts.visible = false; scene.add(weatherPts);
@@ -1995,7 +2010,7 @@ function makeVehicle(kind, color, x, z, yaw, enterable, name, trafficCar) {
   addBox(g, W * 0.78, 0.22, 0.34, dark, 0, kind === 'bus' ? 1.35 : (kind === 'damas' ? 1.16 : 0.96), -L * 0.15, false, false);
   addBox(g, W * 0.78, kind === 'bus' ? 0.5 : 0.45, L * 0.36, M(0x2a2f36, 0.9, 0, 0.2), 0, kind === 'bus' ? 1.3 : (kind === 'damas' ? 1.05 : 0.86), L * 0.06, false, false);
   g.position.set(x, 0, z); g.rotation.y = yaw; scene.add(g);
-  var v = { kind: origKind, color: color, group: g, L: L, W: W, H: H, wheels: wheels, enterable: !!enterable, name: name || origKind, trafficCar: !!trafficCar, x: x, z: z, yaw: yaw, speed: 0, steer: 0, eyeY: eyeY, driverX: -0.37 * (kind === 'bus' ? 1.35 : 1), driverZ: -0.05, collR: kind === 'bus' ? 1.25 : (kind === 'minibus' ? 1.18 : (kind === 'van' ? 1.08 : (kind === 'bicycle' ? 0.45 : (kind === 'truck' ? 1.15 : 0.95)))), wheelBase: L * 0.56, paintMat: paint };
+  var v = { kind: origKind, color: color, group: g, L: L, W: W, H: H, wheels: wheels, enterable: !!enterable, name: name || origKind, trafficCar: !!trafficCar, damage: 0, smoke: null, x: x, z: z, yaw: yaw, speed: 0, steer: 0, eyeY: eyeY, driverX: -0.37 * (kind === 'bus' ? 1.35 : 1), driverZ: -0.05, collR: kind === 'bus' ? 1.25 : (kind === 'minibus' ? 1.18 : (kind === 'van' ? 1.08 : (kind === 'bicycle' ? 0.45 : (kind === 'truck' ? 1.15 : 0.95)))), wheelBase: L * 0.56, paintMat: paint };
   vehicles.push(v); if (enterable) { enterables.push(v); addParkCol(v); }
   return v;
 }
@@ -2385,12 +2400,16 @@ function applySeason(i) {
   toast('Fasl: ' + names[state.season]);
   saveState();
 }
+function isRainy() { return state.season === 0 || state.season === 2; }
 
 /* ================= Holat, saqlash, UI ================= */
 var STORAGE_KEY = 'uzbek_gta_real_hayot_v1';
-var state = { started: false, paused: true, phoneOpen: false, helpOpen: false, view: 0, job: null, clock: 540, testLook: false, running: false, season: 0, fuel: 100, interior: null, inventoryOpen: false, wanted: 0, wantedTimer: 0, lastCrime: 0, health: 100, armor: 0, radioOn: false, ownedHouse: null, busRide: null, clothesOpen: false, bankBalance: 0, packages: 0, totalPackages: 10, fightsWon: 0, pkgTaken: [], blocking: false, fightEnemies: 0 };
+var state = { started: false, paused: true, phoneOpen: false, helpOpen: false, view: 0, job: null, clock: 540, testLook: false, running: false, season: 0, fuel: 100, interior: null, inventoryOpen: false, wanted: 0, wantedTimer: 0, lastCrime: 0, health: 100, armor: 0, radioOn: false, ownedHouse: null, busRide: null, clothesOpen: false, bankBalance: 0, packages: 0, totalPackages: 10, fightsWon: 0, pkgTaken: [], blocking: false, fightEnemies: 0, repairMenuOpen: false };
 var SEASONS = ['Bahor', 'Yoz', 'Kuz', 'Qish'];
 var fuelLevel = 100;
+var taxiState = { active: false, car: null, phase: 'idle', wait: 0, dest: null };
+var taxiUpdateCount = 0;
+var taxiDebug = {};
 var camPitch = -0.06, driveLookYaw = 0, driveLookPitch = -0.05, thirdDist = THIRD_DIST;
 var keys = {}, jumpRequested = false, joy = { x: 0, y: 0, active: false }, runHeld = false, brakeHeld = false, blockHeld = false;
 var toastTimer = 0, clockTimer = 0, miniTimer = 0, saveTimer = 0, elapsed = 0, promptTextNow = '';
@@ -2607,6 +2626,41 @@ function repairCar() {
   updateHud(); saveState(); toast('Mashina ta\'mirlandi, yonilg\'i to\'ldirildi. -8 000 so\'m');
   return true;
 }
+var repairTargetCar = null;
+function showRepairMenu() {
+  var p = document.getElementById('repairPanel'); if (!p) { return; }
+  if (!repairTargetCar) {
+    var best = null, bd = 1e9;
+    for (var i = 0; i < vehicles.length; i++) { var v = vehicles[i]; var d = Math.hypot(v.x - player.x, v.z - player.z); if (d < bd) { bd = d; best = v; } }
+    repairTargetCar = best;
+  }
+  var v = repairTargetCar;
+  var nameEl = document.getElementById('repairCarName');
+  var dmgEl = document.getElementById('repairDamage');
+  var fuelEl = document.getElementById('repairFuel');
+  if (nameEl) { nameEl.textContent = v ? (v.name + ' (' + v.kind + ')') : 'Mashina yo\'q'; }
+  if (dmgEl) { dmgEl.textContent = v ? (Math.round(v.damage || 0) + '%') : '—'; }
+  if (fuelEl) { fuelEl.textContent = Math.round(state.fuel) + '%'; }
+  p.style.display = 'block';
+  state.repairMenuOpen = true;
+  if (window.__dunyo) { window.__dunyo.repairTargetCar = repairTargetCar; }
+}
+function hideRepairMenu() { var p = document.getElementById('repairPanel'); if (p) { p.style.display = 'none'; } state.repairMenuOpen = false; }
+function repairFix() {
+  var v = repairTargetCar; if (!v) { toast('Mashina topilmadi.'); return; }
+  var cost = Math.max(2000, Math.round((v.damage || 0) * 120));
+  if (player.money < cost) { toast('Remont: ' + fmtMoney(cost) + '. Pul yetarli emas.'); return; }
+  player.money -= cost; v.damage = 0; if (v.smoke) { v.smoke.visible = false; }
+  updateHud(); updateInventory(); saveState(); showRepairMenu(); toast('Mashina remont qilindi. -' + fmtMoney(cost));
+}
+function repairFuel() {
+  if (player.money < 5000) { toast('Benzin: 5 000 so\'m. Pul yetarli emas.'); return; }
+  player.money -= 5000; state.fuel = 100; fuelLevel = 100; updateHud(); updateInventory(); saveState(); showRepairMenu(); toast('Benzin to\'ldirildi. -5 000 so\'m');
+}
+function repairColor() {
+  var v = repairTargetCar; if (!v) { toast('Mashina topilmadi.'); return; }
+  changeCarColor(v); showRepairMenu();
+}
 function syncPackages() {
   if (!state.pkgTaken || !state.pkgTaken.length) { return; }
   for (var i = 0; i < packages.length && i < state.pkgTaken.length; i++) { if (state.pkgTaken[i] && !packages[i].taken) { hidePackage(i); } }
@@ -2700,17 +2754,28 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
   playBtn.addEventListener('click', function () { if (!state.started) { startGame(); } else { resumeGame(); } });
   overlay.addEventListener('click', function (e) { if (e.target === overlay && state.started && state.paused) { resumeGame(); } });
   phoneClose.addEventListener('click', function () { togglePhone(false); }); phoneCancel.addEventListener('click', function () { cancelJob(); });
-  var appJobs = $('appJobs'), appBank = $('appBank'), appMap = $('appMap'), appClothes = $('appClothes'), appSettings = $('appSettings'), appChar = $('appChar');
+  var appJobs = $('appJobs'), appBank = $('appBank'), appMap = $('appMap'), appClothes = $('appClothes'), appSettings = $('appSettings'), appChar = $('appChar'), appTaxi = $('appTaxi');
   if (appJobs) { appJobs.addEventListener('click', function () { toast('Ishlar: Taksi, Non, Politsiya'); }); }
   if (appBank) { appBank.addEventListener('click', function () { showPhoneApp('BANK', 'Naqd pul: ' + fmtMoney(player.money) + '\nBank hisobi: ' + fmtMoney(state.bankBalance)); toast('Naqd: ' + fmtMoney(player.money) + ' | Bank: ' + fmtMoney(state.bankBalance)); }); }
   if (appMap) { appMap.addEventListener('click', function () { toggleMinimap(); toast('Xarita rejimi'); }); }
   if (appClothes) { appClothes.addEventListener('click', function () { cycleClothes(); }); }
   if (appChar) { appChar.addEventListener('click', function () { cycleCharacter(); }); }
+  if (appTaxi) { appTaxi.addEventListener('click', function () { togglePhone(false); callTaxi(); }); }
   if (appSettings) { appSettings.addEventListener('click', function () { toggleQuality(); applySeason(state.season + 1); toggleNight(); }); }
   var appBuildings = $('appBuildings'), appStats = $('appStats');
   if (appBuildings) { appBuildings.addEventListener('click', function () { showPhoneApp('YANGI BINOLAR', 'Savdo markazi (90; -15) — kiyim\nDorixona (84; 18) — dori 2 000 so\'m, sog\'liq +15\nKafe (-88; 111) — 3 000 so\'m\nSport zali (80; 111) — mashq 4 000 so\'m\nAvtovokzal (14; 110) — shaharlararo avtobus\nZavod-ombor (96; 130) — ombor\nYangi mahalla bloklari (150..222; 134)\n\nBank va ATM (112; 24) — pul saqlash\nKasalxona (12; 46) — 10 000 so\'mga davolanish\nOshxona (-96; 48) — 4 000 so\'mga ovqat\nMehmonxona (114; 48) — 20 000 so\'mga tunash\nUstaxona (136; 48) — mashina ta\'miri 8 000 so\'m\nMashina yuvish (116; -40) — 3 000 so\'m\nTramplinlar (3 ta) — stunt +5 000 so\'m\nKo\'cha urishlari (3 ta) — g\'alaba +20 000 so\'m\nYashirin paketlar (10 ta) — har biri +5 000 so\'m\nYangi uylar (5 ta) — eshikda E, 5 000 000 so\'m\nEski uylar (SOTILADI) — eshikda E, 5 000 000 so\'m'); }); }
   if (appStats) { appStats.addEventListener('click', function () { showPhoneApp('STATISTIKA', 'Paketlar: ' + state.packages + '/' + state.totalPackages + '\nJanglar (nokaut): ' + state.fightsWon + '\nBank: ' + fmtMoney(state.bankBalance) + '\nNaqd pul: ' + fmtMoney(player.money) + '\nSog\'liq: ' + Math.round(player.health) + '%\nOchlik: ' + Math.round(player.hunger) + '%\nCharchoq: ' + Math.round(player.fatigue) + '%\nUy: ' + (state.ownedHouse ? 'bor' : 'yo\'q')); }); }
   if (invClose) { invClose.addEventListener('click', function () { toggleInventory(false); }); }
+  var repairClose = document.getElementById('repairClose');
+  if (repairClose) { repairClose.addEventListener('click', function () { hideRepairMenu(); }); }
+  var repairFixBtn = document.getElementById('repairFix');
+  if (repairFixBtn) { repairFixBtn.addEventListener('click', function () { repairFix(); }); }
+  var repairFuelBtn = document.getElementById('repairFuelBtn');
+  if (repairFuelBtn) { repairFuelBtn.addEventListener('click', function () { repairFuel(); }); }
+  var repairColorBtn = document.getElementById('repairColorBtn');
+  if (repairColorBtn) { repairColorBtn.addEventListener('click', function () { repairColor(); }); }
+  var repairExitBtn = document.getElementById('repairExitBtn');
+  if (repairExitBtn) { repairExitBtn.addEventListener('click', function () { hideRepairMenu(); exitInterior(); }); }
   // Sensorli boshqaruv
   function joyMove(t) { var r = joystickEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, max = r.width * 0.34; var dx = t.clientX - cx, dy = t.clientY - cy, len = Math.sqrt(dx * dx + dy * dy); if (len > max) { dx = dx / len * max; dy = dy / len * max; } joy.x = dx / max; joy.y = dy / max; joy.active = true; joystickKnob.style.transform = 'translate(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px)'; }
   var joyId = null, lookId = null, lookX = 0, lookY = 0;
@@ -2862,15 +2927,20 @@ function handleDoor(nd) {
   }
   if (nd.kind === 'repair') {
     if (player.mode === 'drive' && player.car) { repairCar(); return true; }
+    var _rc = null, _rbd = 1e9;
+    for (var _ri = 0; _ri < vehicles.length; _ri++) { var _rv = vehicles[_ri]; var _rd = Math.hypot(_rv.x - player.x, _rv.z - player.z); if (_rd < _rbd) { _rbd = _rd; _rc = _rv; } }
+    repairTargetCar = _rc;
     toast('Ustaxona: mashina ta\'mirlash va yuvish.');
-    enterInterior('repair'); return true;
+    enterInterior('repair');
+    setTimeout(function () { showRepairMenu(); }, 260);
+    return true;
   }
   enterInterior(nd.kind); return true;
 }
 function interact() {
   if (state.paused || !state.started) { return; }
   if (player.mode === 'drive') { if (repairCar()) { return; } exitCar(); return; }
-  if (state.interior) { exitInterior(); return; }
+  if (state.interior) { if (state.interior === 'repair' && state.repairMenuOpen) { hideRepairMenu(); } exitInterior(); return; }
   var nd = nearestDoor();
   if (nd && handleDoor(nd)) { return; }
   // NPC bilan gaplashish
@@ -2914,11 +2984,12 @@ function interact() {
 function enterCar(v) {
   if (Math.abs(v.speed) > 1.0) { toast('Mashina harakatda.'); return; }
   if (state.job && state.job.id === 'taxi' && v !== jobTaxi) { toast('Taksi ishi uchun sariq taksidan foydalaning.'); return; }
-  player.mode = 'drive'; player.car = v; player.x = v.x; player.z = v.z; player.y = 0; player.vy = 0; player.yaw = v.yaw; player.faceYaw = v.yaw; player.speed = 0; v.speed = 0; v.steer = 0; driveLookYaw = 0; driveLookPitch = -0.05; state.view = 0;
+  player.mode = v.taxi ? 'taxi' : 'drive'; player.car = v; player.x = v.x; player.z = v.z; player.y = 0; player.vy = 0; player.yaw = v.yaw; player.faceYaw = v.yaw; player.speed = 0; v.speed = 0; v.steer = 0; driveLookYaw = 0; driveLookPitch = -0.05; state.view = 0;
   playerMesh.group.visible = false; body.classList.add('driving'); body.classList.remove('third'); addCarDriver(v); if (v.driverGroup) { v.driverGroup.visible = false; }
   if (state.helpOpen) { toggleHelp(false); } if (state.phoneOpen) { togglePhone(false); }
   initAudio(); joyCaption.textContent = 'Mashina'; updateHud();
-  if (v.kind === 'bus') { player.mode = 'busride'; state.busRide = { v: v, stops: [{ x: v.x, z: v.z }, { x: -60, z: 120 }, { x: 0, z: -60 }], idx: 1, t: 0 }; toast('Avtobus yo\'nalishi boshlandi. 3 bekat.'); }
+  if (v.taxi) { if (taxiState && taxiState.car === v) { taxiState.phase = 'riding'; } toast('Taksi: belgilangan joyga olib boriladi. E — tushish.'); }
+  else if (v.kind === 'bus') { player.mode = 'busride'; state.busRide = { v: v, stops: [{ x: v.x, z: v.z }, { x: -60, z: 120 }, { x: 0, z: -60 }], idx: 1, t: 0 }; toast('Avtobus yo\'nalishi boshlandi. 3 bekat.'); }
   else { toast('Boshqaruv: W/S — gaz va tormoz, A/D — rul, Space — tormoz, H — signal, V — kamera, E — tushish.'); }
 }
 function exitCar() {
@@ -2931,6 +3002,75 @@ function exitCar() {
   if (v.driverGroup) { v.driverGroup.visible = false; }
   player.car = null; player.mode = 'walk'; player.x = sp.x; player.z = sp.z; player.y = 0; player.vy = 0; player.speed = 0; player.yaw = v.yaw; player.faceYaw = v.yaw; driveLookYaw = 0; driveLookPitch = -0.05; camPitch = -0.06;
   body.classList.remove('driving'); updateViewClasses(); joyCaption.textContent = 'Yurish'; saveState(); toast('Mashinadan tushdingiz.');
+  if (v.taxi) { despawnTaxi(); }
+}
+function despawnTaxi() {
+  var ts = taxiState; if (ts && ts.car) {
+    var v = ts.car;
+    var vi = vehicles.indexOf(v); if (vi >= 0) { vehicles.splice(vi, 1); }
+    var ei = enterables.indexOf(v); if (ei >= 0) { enterables.splice(ei, 1); }
+    if (v.group && v.group.parent) { scene.remove(v.group); }
+  }
+  taxiState = { active: false, car: null, phase: 'idle', wait: 0, dest: null };
+  if (window.__dunyo) { window.__dunyo.taxiState = taxiState; }
+}
+function callTaxi() {
+  if (taxiState.active) { toast('Taksi allaqachon yo\'lda.'); return; }
+  var dest = { x: TAXI_DROP.x, z: TAXI_DROP.z };
+  var sx = clamp(player.x - 35, -BOUND + 5, BOUND - 5);
+  var sz = player.z;
+  var car = makeVehicle('sedan', 0xffd200, sx, sz, Math.atan2(-(player.x - sx), -(player.z - sz)), true, 'Taksi', false);
+  car.taxi = true;
+  vehicles.push(car); enterables.push(car);
+  taxiState = { active: true, car: car, phase: 'coming', wait: 0, dest: dest };
+  if (window.__dunyo) { window.__dunyo.taxiState = taxiState; }
+  toast('Taksi chaqirildi. 5-10 soniyada keladi.');
+}
+function updateTaxi(dt) {
+  taxiUpdateCount = (taxiUpdateCount || 0) + 1;
+  if (!taxiDebug) { taxiDebug = {}; }
+  taxiDebug.dt = dt; taxiDebug.phase = taxiState.phase; taxiDebug.count = taxiUpdateCount;
+  var ts = taxiState; if (!ts || !ts.active || !ts.car) { return; }
+  var car = ts.car;
+  if (ts.phase === 'coming') {
+    var dx = player.x - car.x, dz = player.z - car.z, dist = Math.hypot(dx, dz);
+    if (dist < 6) {
+      car.speed = 0; car.x = car.x; car.z = car.z;
+      ts.phase = 'waiting'; ts.wait = 30;
+      toast('Taksi keldi. E bilan o\'tiring.');
+    } else {
+      var yaw = Math.atan2(-(player.x - car.x), -(player.z - car.z));
+      car.yaw += wrapAngle(yaw - car.yaw) * Math.min(1, dt * 8);
+      car.speed = 15;
+      var fx = -Math.sin(car.yaw), fz = -Math.cos(car.yaw);
+      taxiDebug.fx = fx; taxiDebug.fz = fz; taxiDebug.yaw = car.yaw; taxiDebug.speed = car.speed; taxiDebug.x = car.x;
+      car.x += fx * car.speed * dt; car.z += fz * car.speed * dt;
+      car.group.position.set(car.x, 0, car.z); car.group.rotation.y = car.yaw;
+    }
+  } else if (ts.phase === 'waiting') {
+    ts.wait -= dt;
+    if (player.mode === 'taxi' && player.car === car) { ts.phase = 'riding'; }
+    else if (ts.wait <= 0) { despawnTaxi(); toast('Taksi ketdi.'); }
+  } else if (ts.phase === 'riding') {
+    var v = car;
+    var dx2 = ts.dest.x - v.x, dz2 = ts.dest.z - v.z, dist2 = Math.hypot(dx2, dz2);
+    if (dist2 < 3) {
+      var fare = 5000;
+      if (player.money >= fare) { player.money -= fare; toast('Taksi yetib keldi. -' + fmtMoney(fare)); }
+      else { toast('Taksi yetib keldi. Pul yetarli emas.'); }
+      v.speed = 0;
+      exitCar();
+      despawnTaxi();
+    } else {
+      var yaw2 = Math.atan2(-dx2, -dz2);
+      v.yaw += wrapAngle(yaw2 - v.yaw) * Math.min(1, dt * 8);
+      v.speed = 12;
+      var fx2 = -Math.sin(v.yaw), fz2 = -Math.cos(v.yaw);
+      v.x += fx2 * v.speed * dt; v.z += fz2 * v.speed * dt;
+      v.group.position.set(v.x, 0, v.z); v.group.rotation.y = v.yaw;
+      player.x = v.x; player.z = v.z; player.yaw = v.yaw; player.faceYaw = v.yaw; player.speed = v.speed;
+    }
+  }
 }
 
 /* ================= Mashinani boshqarish ================= */
@@ -2939,15 +3079,20 @@ function updateDriving(dt) {
   var kf = ((keys.KeyW || keys.ArrowUp) ? 1 : 0) - ((keys.KeyS || keys.ArrowDown) ? 1 : 0), ks = ((keys.KeyA || keys.ArrowLeft) ? 1 : 0) - ((keys.KeyD || keys.ArrowRight) ? 1 : 0);
   if (joy.active) { if (joy.y < -0.14) { kf += -joy.y; } else if (joy.y > 0.14) { kf += -joy.y; } if (Math.abs(joy.x) > 0.14) { ks += -joy.x; } }
   kf = clamp(kf, -1, 1); ks = clamp(ks, -1, 1);
-  var hand = !!(keys.Space || brakeHeld), isBus = v.kind === 'bus', isDamas = v.kind === 'damas' || v.kind === 'van' || v.kind === 'jeep', isBike = v.kind === 'bicycle', isTruck = v.kind === 'truck', isMini = v.kind === 'minibus', isSport = v.kind === 'sport' || v.kind === 'sportcar', isHatch = v.kind === 'hatch' || v.kind === 'matiz', isJeep = v.kind === 'jeep', isSportcar = v.kind === 'sportcar', isMatiz = v.kind === 'matiz';
+  var hand = !!(keys.Space || brakeHeld), isBus = v.kind === 'bus', isDamas = v.kind === 'damas' || v.kind === 'van' || v.kind === 'jeep', isBike = v.kind === 'bicycle', isTruck = v.kind === 'truck', isMini = v.kind === 'minibus', isSport = v.kind === 'sport' || v.kind === 'sportcar', isHatch = v.kind === 'hatch' || v.kind === 'matiz', isJeep = v.kind === 'jeep', isSportcar = v.kind === 'sportcar', isMatiz = v.kind === 'matiz', rainy = isRainy();
   var maxFwd = isMatiz ? 16 : (isJeep ? 20 : (isSportcar ? 32 : (isBus ? 13.5 : (isMini ? 15 : (isSport ? 30 : (isHatch ? 19 : (isDamas ? 17 : (isBike ? 12 : (isTruck ? 16 : 21))))))))), maxRev = isBus ? -4.5 : (isBike ? -4 : -6.5), accel = isMatiz ? 7.2 : (isJeep ? 7.8 : (isSportcar ? 13.5 : (isBus ? 4.0 : (isMini ? 5.6 : (isSport ? 12 : (isHatch ? 8.8 : (isDamas ? 6.4 : (isBike ? 9 : (isTruck ? 5.5 : 8.2)))))))));
-  if (hand) { v.speed -= v.speed * Math.min(1, dt * 6); if (Math.abs(v.speed) < 0.2) { v.speed = 0; } }
+  if (hand) { v.speed -= v.speed * Math.min(1, dt * (rainy ? 4 : 6)); if (Math.abs(v.speed) < 0.2) { v.speed = 0; } }
   else if (kf > 0.05) { if (v.speed < -0.2) { v.speed += 18 * dt * kf; } else { v.speed += accel * kf * dt * (1 - Math.max(0, v.speed) / maxFwd * 0.72); } }
   else if (kf < -0.05) { if (v.speed > 0.3) { v.speed += 17 * dt * kf; } else { v.speed += accel * 0.5 * kf * dt * (1 - Math.max(0, -v.speed) / (-maxRev) * 0.7); } }
-  else { v.speed -= v.speed * Math.min(1, dt * 0.42); if (Math.abs(v.speed) < 0.06) { v.speed = 0; } }
+  else { v.speed -= v.speed * Math.min(1, dt * (rainy ? 0.25 : 0.42)); if (Math.abs(v.speed) < 0.06) { v.speed = 0; } }
+  if (!v.damage) { v.damage = 0; }
+  var dmgFactor = v.damage >= 100 ? 0 : (1 - Math.min(0.5, v.damage / 200));
+  maxFwd *= dmgFactor; maxRev *= dmgFactor;
+  if (rainy) { accel *= 0.82; maxFwd *= 0.95; }
+  if (v.damage >= 100) { v.speed = 0; }
   if (!hand && kf > 0.05 && v.speed > maxFwd) { v.speed = maxFwd; } if (kf < -0.05 && v.speed < maxRev) { v.speed = maxRev; }
   var maxSteer = (isBus ? 0.42 : 0.56) / (1 + Math.abs(v.speed) * 0.055);
-  v.steer += (ks * maxSteer - v.steer) * Math.min(1, dt * 7); if (Math.abs(v.speed) < 0.15) { v.steer *= Math.max(0, 1 - dt * 6); }
+  v.steer += (ks * maxSteer - v.steer) * Math.min(1, dt * (rainy ? 4.5 : 7)); if (Math.abs(v.speed) < 0.15) { v.steer *= Math.max(0, 1 - dt * 6); }
   if (Math.abs(v.speed) > 0.03) { v.yaw = wrapAngle(v.yaw + (v.speed / v.wheelBase) * Math.tan(v.steer) * dt); }
   // Drift: qo'l tormozi bilan rul berilsa qo'shimcha burilish
   v.drifting = !!(hand && Math.abs(v.steer) > 0.03 && Math.abs(v.speed) > 1.2);
@@ -2956,7 +3101,7 @@ function updateDriving(dt) {
   var fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), nx = v.x + fx * v.speed * dt, nz = v.z + fz * v.speed * dt;
   var off = v.L * 0.28, rr2 = v.kind === 'bus' ? 1.22 : (v.W / 2 + 0.2);
   var hit = collidesAt(nx + fx * off, nz + fz * off, rr2, v.parkCol) || collidesAt(nx - fx * off, nz - fz * off, rr2, v.parkCol);
-  if (hit) { if (Math.abs(v.speed) > 3.5) { toast('To\'siq! Ehtiyot bo\'ling.'); } v.speed = -v.speed * 0.18; }
+  if (hit) { if (Math.abs(v.speed) > 3.5) { toast('To\'siq! Ehtiyot bo\'ling.'); } v.damage = Math.min(100, (v.damage || 0) + Math.abs(v.speed) * 2 + 8); v.speed = -v.speed * 0.18; }
   else { v.x = nx; v.z = nz; 
     // Piyodalar bilan to'qnashuv
     for (var ni = 0; ni < npcs.length; ni++) {
@@ -2970,7 +3115,7 @@ function updateDriving(dt) {
     // Boshqa mashinalar bilan to'qnashuv
     for (var ti = 0; ti < traffic.length; ti++) {
       var tv = traffic[ti]; var dd = Math.hypot(tv.x - v.x, tv.z - v.z);
-      if (dd < v.collR + (tv.collR || 1) && Math.abs(v.speed) > 2) { v.speed = -v.speed * 0.35; tv.speed = -tv.speed * 0.35; toast('To\'qnashuv!'); }
+      if (dd < v.collR + (tv.collR || 1) && Math.abs(v.speed) > 2) { v.speed = -v.speed * 0.35; tv.speed = -tv.speed * 0.35; v.damage = Math.min(100, (v.damage || 0) + 18); toast('To\'qnashuv!'); }
     }
   }
   var _roll = clamp(-v.steer * 0.14, -0.12, 0.12);
@@ -2979,6 +3124,9 @@ function updateDriving(dt) {
   if (v.jumpT > 0) { v.jumpT -= dt; var _jk = Math.max(0, v.jumpT / 0.9); _jy = 4 * _jk * (1 - _jk) * 2.2; if (v.jumpT <= 0) { v.jumpT = 0; } }
   v.group.position.set(v.x, _jy, v.z); v.group.rotation.set(_pitch + (v.jumpT > 0 ? 0.1 : 0), v.yaw, _roll);
   var ws = v.kind === 'bus' ? 1.32 : 1; for (var i = 0; i < v.wheels.length; i++) { var w = v.wheels[i]; w.inner.rotation.x -= v.speed * dt / (0.34 * ws); if (w.front) { w.outer.rotation.y = v.steer * 0.95; } }
+  if (!v.smoke) { var _sm = new THREE.Mesh(new THREE.SphereGeometry(0.24, 6, 6), new THREE.MeshBasicMaterial({ color: 0x8a8a8a, transparent: true, opacity: 0.55, depthWrite: false })); _sm.position.set(0, 0.55, -v.L / 2 - 0.25); v.group.add(_sm); v.smoke = _sm; }
+  v.smoke.visible = (v.damage || 0) > 60;
+  if (v.smoke.visible) { v.smoke.scale.setScalar(1 + Math.sin(Date.now() / 1000 * 8) * 0.25); }
   player.x = v.x; player.z = v.z; player.yaw = v.yaw; player.faceYaw = v.yaw; player.speed = v.speed;
   state.fuel = Math.max(0, state.fuel - Math.abs(v.speed) * dt * 0.03); if (state.fuel < 5) { toast('Yoqilg\'i tugamoqda! F bilan to\'ldiring.'); }
   // Tramplinlar
@@ -3075,7 +3223,7 @@ function updateWalk(dt, t) {
   var run = !!(keys.ShiftLeft || keys.ShiftRight || runHeld), len = Math.sqrt(f * f + s * s); if (len > 1) { f /= len; s /= len; len = 1; }
   var sy = Math.sin(player.yaw), cy = Math.cos(player.yaw), fx = -sy, fz = -cy, rx = cy, rz = -sy;
   var mx = fx * f + rx * s, mz = fz * f + rz * s, moving = len > 0.08, targetSpeed = moving ? (run ? RUN_SPEED : WALK_SPEED) * Math.min(1, len) : 0;
-  if (player.hunger <= 0) { targetSpeed *= 0.4; } if (player.fatigue <= 0) { targetSpeed *= 0.5; }
+  if (player.hunger <= 0) { targetSpeed *= 0.4; } if (player.fatigue <= 0) { targetSpeed *= 0.5; } if (isRainy()) { targetSpeed *= 0.78; }
   player.speed += (targetSpeed - player.speed) * Math.min(1, dt * 10);
   if (player.speed > 0.05 && moving) {
     var step = player.speed * dt, nx = player.x + mx * step, nz = player.z + mz * step;
@@ -3232,6 +3380,7 @@ function enterInterior(kind) {
   }, 220);
 }
 function exitInterior() {
+  hideRepairMenu();
   var fade = fadeEl; fade.classList.add('show');
   setTimeout(function(){
     interiorRoot.visible = false;
@@ -3245,7 +3394,7 @@ function exitInterior() {
 /* ================= Kamera ================= */
 var camSm = new THREE.Vector3(), camInit = false, lookTarget = new THREE.Vector3();
 function updateCamera(dt, t) {
-  if ((player.mode === 'drive' || player.mode === 'busride') && player.car) {
+  if ((player.mode === 'drive' || player.mode === 'busride' || player.mode === 'taxi') && player.car) {
     var v = player.car;
     if (state.view === 0) {
       var c = Math.cos(v.yaw), s = Math.sin(v.yaw), lx = v.driverX, lz = v.driverZ - 0.28;
@@ -3367,7 +3516,7 @@ function updateVisuals(dt, t) {
   if (ripples && ripples.length) { for (i = 0; i < ripples.length; i++) { var rp = ripples[i]; if (rp && rp.scale) { var sc = 1 + 0.35 * Math.sin(t * 1.3 + i); rp.scale.set(sc, sc, 1); } } }
   // Ob-havo
   if (weatherPts) {
-    var isRain = state.season === 2, isSnow = state.season === 3;
+    var isRain = state.season === 0 || state.season === 2, isSnow = state.season === 3;
     weatherPts.visible = isRain || isSnow;
     if (weatherPts.visible) {
       weatherPts.material.color.copy(srgb(isSnow ? 0xffffff : 0xbfd8ff));
@@ -3405,7 +3554,8 @@ function frame(nowArg) {
     player.hunger = Math.max(0, player.hunger - dt * 0.4); player.fatigue = Math.max(0, player.fatigue - dt * 0.25);
     if (!qualityLow && fps > 0 && fps < 25) { lowFpsTimer += dt; if (lowFpsTimer > 2) { applyQuality(true); lowFpsTimer = 0; toast('Sifat avtomatik pasaytirildi (FPS past).'); } } else if (qualityLow && !ultraLow && fps > 0 && fps < 22) { lowFpsTimer += dt; if (lowFpsTimer > 3) { ultraLow = true; lowFpsTimer = 0; toast('Grafika yana yengillashtirildi.'); } } else { lowFpsTimer = 0; }
     updateVisuals(dt, t); updateTraffic(dt); updateNPCs(dt, t); updateWanted(dt); updatePoliceChaser(dt); updateFootball(dt); updateBlood(dt); updateNewWorld(dt);
-    if (player.mode === 'drive') { updateDriving(dt); } else if (player.mode === 'busride') { updateBusRide(dt); } else { updateWalk(dt, t); }
+    if (taxiState.active) { updateTaxi(dt); }
+    if (player.mode === 'drive') { updateDriving(dt); } else if (player.mode === 'busride') { updateBusRide(dt); } else if (player.mode === 'taxi') { /* handled by updateTaxi */ } else { updateWalk(dt, t); }
     updateJob(dt, t); updateMarkers(t, dt); updatePrompt(dt); updateCamera(dt, t); retargetLights(); updateSpeedo();
     if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) { toastEl.classList.remove('show'); } }
     clockTimer -= dt; if (clockTimer <= 0) { clockTimer = 0.2; updateHud(); }
@@ -3575,7 +3725,7 @@ function mergeStaticPass() {
 })();
 
 win.__dunyo = {
-  scene: scene, camera: camera, renderer: renderer, player: player, state: state, MAT: MAT, saleHouses: saleHouses, buildingDoors: buildingDoors, newPlaces: newPlaces, playerMesh: playerMesh, mapRects: mapRects, changeCarColor: changeCarColor, kickFootball: kickFootball, cycleClothes: cycleClothes, cycleCharacter: cycleCharacter, setPlayerCharacter: setPlayerCharacter, football: football, addWanted: addWanted, punch: punch, damagePlayer: damagePlayer, startFight: startFight, fightArenas: fightArenas, packages: packages, stuntZones: stuntZones, WASH: WASH, REPAIR: REPAIR, collidesAt: collidesAt, nearestDoor: nearestDoor, enterInterior: enterInterior, exitInterior: exitInterior, updateNewWorld: updateNewWorld, npcs: npcs, vehicles: vehicles, enterCar: enterCar, exitCar: exitCar, interact: interact,
+  scene: scene, camera: camera, renderer: renderer, player: player, state: state, MAT: MAT, saleHouses: saleHouses, buildingDoors: buildingDoors, newPlaces: newPlaces, playerMesh: playerMesh, mapRects: mapRects, changeCarColor: changeCarColor, kickFootball: kickFootball, cycleClothes: cycleClothes, cycleCharacter: cycleCharacter, setPlayerCharacter: setPlayerCharacter, football: football, addWanted: addWanted, punch: punch, damagePlayer: damagePlayer, startFight: startFight, fightArenas: fightArenas, packages: packages, stuntZones: stuntZones, WASH: WASH, REPAIR: REPAIR, collidesAt: collidesAt, nearestDoor: nearestDoor, enterInterior: enterInterior, exitInterior: exitInterior, updateNewWorld: updateNewWorld, npcs: npcs, vehicles: vehicles, enterCar: enterCar, exitCar: exitCar, interact: interact, weatherPts: weatherPts, weatherBase: weatherBase, taxiState: taxiState, callTaxi: callTaxi, despawnTaxi: despawnTaxi, showRepairMenu: showRepairMenu, hideRepairMenu: hideRepairMenu, isRainy: isRainy, repairTargetCar: repairTargetCar, taxiDebug: taxiDebug, taxiUpdateCount: taxiUpdateCount,
   snapshot: function () { var ti = jobTargetInfo(); return { ready: true, started: state.started, paused: state.paused, phoneOpen: state.phoneOpen, helpOpen: state.helpOpen, view: state.view, mode: player.mode, x: Math.round(player.x * 100) / 100, z: Math.round(player.z * 100) / 100, y: Math.round(player.y * 100) / 100, yaw: Math.round(player.yaw * 1000) / 1000, money: Math.round(player.money), name: player.name, job: state.job ? state.job.id + ':' + state.job.stage : null, target: ti ? { x: ti.x, z: ti.z, r: ti.r } : null, night: nightState, qualityLow: qualityLow, fps: Math.round(fps), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, car: player.car ? player.car.name : null, speed: player.car ? Math.round(player.car.speed * 100) / 100 : 0, kmh: (player.car && (player.mode === 'drive' || player.mode === 'busride')) ? Math.round(Math.abs(player.car.speed) * 3.6) : 0, speedo: player.car ? (player.car.drifting ? 'drift' : (player.car.braking ? 'brake' : 'normal')) : 'off', npcCount: npcs.length, vehicleCount: vehicles.length, health: Math.round(player.health), blocking: !!state.blocking, bankBalance: state.bankBalance, packages: state.packages, fightsWon: state.fightsWon, interior: state.interior, ownedHouse: state.ownedHouse ? true : false, places: newPlaces.length, speedoNum: speedNum ? speedNum.textContent : '', speedoMode: speedoEl ? (speedoEl.classList.contains('drift') ? 'drift' : (speedoEl.classList.contains('brake') ? 'brake' : 'normal')) : 'off', arenaActive: (function () { for (var _ai = 0; _ai < fightArenas.length; _ai++) { if (fightArenas[_ai].active) { return _ai; } } return -1; })() }; },
   start: function () { if (!state.started) { startGame(); } else { resumeGame(); } },
   pause: function () { setPaused(true); },
