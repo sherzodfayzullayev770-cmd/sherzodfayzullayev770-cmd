@@ -368,7 +368,7 @@ catch (err) { showFatal('Brauzeringiz 3D chizishni qo\'llamaydi yoki xotira yeta
 
 var PI = Math.PI, HALF = PI / 2, TAU = PI * 2;
 var WORLD = 300, BOUND = 296.8, EYE = 1.65, PLAYER_RADIUS = 0.36;
-var WALK_SPEED = 7.0, RUN_SPEED = 11.5, GRAVITY = 20, JUMP_SPEED = 6.8;
+var WALK_SPEED = 10.5, RUN_SPEED = 17.0, GRAVITY = 20, JUMP_SPEED = 6.8;
 var CROSS_X = 40, ROAD_HALF = 7, LANE_X = -62, LANE_HALF = 3;
 var SUN_DIR = new THREE.Vector3(-0.42, 0.76, 0.46).normalize();
 var LAKE = { x: -38, z: 62, rx: 18, rz: 12 };
@@ -2148,17 +2148,19 @@ function makePerson(cfg) {
   var shirtParts = [];
   function buildLeg(parent, sx) {
     var leg = new THREE.Group(); leg.position.set(sx * 0.1, 0.9, 0); parent.add(leg);
-    var tp = new PartBuf(); tp.box(0.16, 0.46, 0.18, 0, -0.22, 0, pants); leg.add(tp.mesh());
+    var tp = new PartBuf(); tp.box(0.16, 0.46, 0.18, 0, -0.22, 0, pants); tp.sphere(0.085, 7, 5, 0, -0.45, 0, pants); leg.add(tp.mesh());
     var knee = new THREE.Group(); knee.position.y = -0.45; leg.add(knee);
-    var pb = new PartBuf(); pb.box(0.14, 0.42, 0.155, 0, -0.2, 0, pants); pb.box(0.15, 0.095, 0.26, 0, -0.42, -0.045, shoe); knee.add(pb.mesh());
+    var pb = new PartBuf(); pb.box(0.14, 0.42, 0.155, 0, -0.2, 0, pants); pb.sphere(0.075, 6, 4, 0, -0.02, 0, pants); pb.box(0.15, 0.095, 0.26, 0, -0.42, -0.045, shoe); pb.box(0.16, 0.035, 0.27, 0, -0.465, -0.045, shoeSole); knee.add(pb.mesh());
     return { leg: leg, knee: knee };
   }
   var Lg = buildLeg(g, 1), Rg = buildLeg(g, -1);
   var bodyG = new THREE.Group(); g.add(bodyG);
   var tp = new PartBuf();
   tp.box(0.36, 0.2, 0.215, 0, 0.94, 0, pants);
-  tp.tag = 'shirt'; tp.box(0.4, 0.47, 0.24, 0, 1.215, 0, shirt); tp.box(0.46, 0.13, 0.255, 0, 1.405, 0, shirt); tp.tag = '';
+  tp.tag = 'shirt'; tp.box(0.4, 0.47, 0.24, 0, 1.215, 0, shirt); tp.box(0.46, 0.13, 0.255, 0, 1.405, 0, shirt); tp.box(0.44, 0.16, 0.24, 0, 1.03, 0, shirt); tp.tag = '';
   if (cfg.vest) { tp.tag = 'vest'; tp.box(0.418, 0.37, 0.252, 0, 1.2, 0, cfg.vest); tp.tag = ''; }
+  tp.cyl(0.075, 0.09, 0.18, 8, 0, 1.5, 0, skin);
+  tp.sphere(0.095, 7, 5, 0, 1.5, 0, skin);
   tp.box(0.105, 0.1, 0.105, 0, 1.49, 0, skin);
   var torso = tp.mesh(); bodyG.add(torso); shirtParts.push(torso);
   var head = new THREE.Group(); head.position.y = 1.6; bodyG.add(head);
@@ -2183,12 +2185,13 @@ function makePerson(cfg) {
   head.add(hp.mesh());
   function buildArm(sx) {
     var arm = new THREE.Group(); arm.position.set(sx * 0.265, 1.38, 0); bodyG.add(arm);
-    var up = new PartBuf(); up.tag = 'shirt'; up.box(0.12, 0.12, 0.145, sx * 0.005, 0.01, 0, shirt); up.box(0.105, 0.22, 0.125, 0, -0.145, 0, shirt); up.tag = '';
+    var up = new PartBuf(); up.tag = 'shirt'; up.box(0.12, 0.12, 0.145, sx * 0.005, 0.01, 0, shirt); up.box(0.105, 0.22, 0.125, 0, -0.145, 0, shirt); up.sphere(0.062, 6, 4, sx * 0.005, -0.31, 0, shirt); up.tag = '';
     var upMesh = up.mesh(); arm.add(upMesh); shirtParts.push(upMesh);
     var elbow = new THREE.Group(); elbow.position.y = -0.31; arm.add(elbow);
     var fp = new PartBuf();
     fp.box(0.088, 0.25, 0.098, 0, -0.14, 0, skin);
-    fp.box(0.085, 0.09, 0.1, 0, -0.3, 0, skin);
+    fp.sphere(0.052, 6, 4, 0, -0.28, 0, skin);
+    fp.box(0.075, 0.08, 0.1, 0, -0.32, 0, skin);
     elbow.add(fp.mesh());
     return { arm: arm, elbow: elbow };
   }
@@ -2233,7 +2236,7 @@ var NPC_CFG = [
   { shirt: 0xd96a4a, pants: 0x32343c, hair: 0x17130f, skin: 0xdca57c, shoe: 0x282422, height: 0.97, female: true, scarf: 0x3a7a8a }
 ];
 function addNPC(x, z, cfg, opt) {
-  opt = opt || {}; var mesh = makePerson(cfg), n = { mesh: mesh, x: x, z: z, yaw: opt.yaw || 0, phase: opt.phase || (x * 0.7 + z * 0.3), speed: (opt.speed || 0) * 1.5, state: opt.state || 'walk', path: opt.path || null, wp: opt.wp || 0, dirSign: opt.dirSign || 1, talk: !!opt.talk, line: 0, bubble: null, timer: 0, homeX: x, homeZ: z, moving: false, cfg: cfg, door: opt.door || null, start: opt.start || null, range: opt.range || 3.4, seat: opt.seat || null, active: true, health: 100, maxHealth: 100, aggro: false, knockVx: 0, knockVz: 0, knockTimer: 0, downTimer: 0, attackTimer: 0, swingT: 0, defeated: false, arenaRef: null };
+  opt = opt || {}; var mesh = makePerson(cfg), n = { mesh: mesh, x: x, z: z, yaw: opt.yaw || 0, phase: opt.phase || (x * 0.7 + z * 0.3), speed: (opt.speed || 0) * 1.5, state: opt.state || 'walk', path: opt.path || null, wp: opt.wp || 0, dirSign: opt.dirSign || 1, talk: !!opt.talk, line: 0, bubble: null, timer: 0, homeX: x, homeZ: z, moving: false, cfg: cfg, door: opt.door || null, start: opt.start || null, range: opt.range || 3.4, seat: opt.seat || null, seated: !!opt.seated, pose: opt.pose || 'idle', poseTimer: 3 + Math.random() * 4, active: true, health: 100, maxHealth: 100, aggro: false, knockVx: 0, knockVz: 0, knockTimer: 0, downTimer: 0, attackTimer: 0, swingT: 0, defeated: false, arenaRef: null };
   mesh.group.position.set(x, 0, z); mesh.group.rotation.y = n.yaw; mesh.group.userData.dynamic = true; scene.add(mesh.group);
   if (n.talk) { n.bubble = labelSprite(bubbleTex(PHRASES[0]), 2.5, 0.6); n.bubble.position.set(x, 2.3 * (cfg.height || 1), z); n.bubble.visible = false; scene.add(n.bubble); }
   npcs.push(n); return n;
@@ -2316,14 +2319,26 @@ function updateNPCs(dt, t) {
       continue;
     }
     if (n.talk) {
+      if (!n.poseTimer) { n.poseTimer = 4 + Math.random() * 5; }
+      n.poseTimer -= dt;
+      if (n.poseTimer <= 0) {
+        var _poses = ['idle', 'phone', 'shop', 'idle'];
+        n.pose = _poses[Math.floor(Math.random() * _poses.length)];
+        n.seated = (n.pose === 'idle' && Math.random() < 0.35);
+        n.poseTimer = 5 + Math.random() * 7;
+      }
       var dx = px - n.x, dz = pz - n.z, d = Math.sqrt(dx * dx + dz * dz);
       if (player.mode === 'walk' && d < n.range) {
         var target = Math.atan2(-dx, -dz); n.yaw += wrapAngle(target - n.yaw) * Math.min(1, dt * 6); n.mesh.group.rotation.y = n.yaw;
         if (!n.bubble.visible) { n.line = (n.line + 1 + Math.floor(t * 3.1 + i)) % PHRASES.length; n.bubble.material.map = bubbleTex(PHRASES[n.line]); n.bubble.material.needsUpdate = true; n.speaking = true; }
         n.bubble.visible = true; n.bubble.position.set(n.x, 2.28 * (n.cfg.height || 1) + Math.sin(t * 2.2) * 0.03, n.z);
       } else { n.bubble.visible = false; }
-      applyPose(n.mesh, n.phase, 0, false, t + i, false, dt);
+      applyPose(n.mesh, n.phase, 0, false, t + i, n.seated, dt);
       if (n.bubble.visible) { n.mesh.head.rotation.y = 0; n.mesh.armR.rotation.x = Math.sin(t * 2.6 + i) * 0.22 - 0.15; n.mesh.elbowR.rotation.x = -0.5; }
+      if (!n.seated) {
+        if (n.pose === 'phone') { n.mesh.armR.rotation.x = -1.35; n.mesh.elbowR.rotation.x = -0.45; n.mesh.armL.rotation.x = -0.15; }
+        else if (n.pose === 'shop') { n.mesh.armL.rotation.x = -0.55; n.mesh.armR.rotation.x = -0.55; n.mesh.elbowL.rotation.x = -0.25; n.mesh.elbowR.rotation.x = -0.25; }
+      }
       continue;
     }
     if (n.state === 'inside') { n.timer -= dt; if (n.timer <= 0 && n.door) { n.state = 'door'; n.wp = 0; n.x = n.start[0]; n.z = n.start[1]; n.mesh.group.visible = true; n.path = n.origPath; } else if (n.timer <= 0) { n.state = 'idle'; n.timer = 0; } continue; }
@@ -2335,7 +2350,17 @@ function updateNPCs(dt, t) {
       else { var step = Math.min(d2, n.speed * dt); n.x += dx2 / d2 * step; n.z += dz2 / d2 * step; n.yaw += wrapAngle(Math.atan2(-dx2, -dz2) - n.yaw) * Math.min(1, dt * 8); n.phase += dt * n.speed * 4.6; n.moving = true; }
       n.mesh.group.position.set(n.x, 0, n.z); n.mesh.group.rotation.y = n.yaw; applyPose(n.mesh, n.phase, 1, n.moving, t, false, dt); continue;
     }
-    if (n.state === 'idle') { applyPose(n.mesh, 0, 0, false, t + i, false, dt); continue; }
+    if (n.state === 'idle') {
+      if (!n.poseTimer) { n.poseTimer = 4 + Math.random() * 5; }
+      n.poseTimer -= dt;
+      if (n.poseTimer <= 0) {
+        n.seated = Math.random() < 0.4;
+        n.poseTimer = 5 + Math.random() * 7;
+      }
+      applyPose(n.mesh, 0, 0, false, t + i, n.seated, dt);
+      if (!n.seated && n.pose === 'phone') { n.mesh.armR.rotation.x = -1.35; n.mesh.elbowR.rotation.x = -0.45; }
+      continue;
+    }
     if (n.path && n.path.length > 1) {
       var w = n.path[n.wp], ddx = w[0] - n.x, ddz = w[1] - n.z, dd = Math.sqrt(ddx * ddx + ddz * ddz);
       if (dd < 0.35) { n.wp = (n.wp + 1) % n.path.length; } else { var st = Math.min(dd, n.speed * dt); n.x += ddx / dd * st; n.z += ddz / dd * st; n.yaw += wrapAngle(Math.atan2(-ddx, -ddz) - n.yaw) * Math.min(1, dt * 7); n.phase += dt * n.speed * 4.6; n.moving = true; }
