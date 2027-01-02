@@ -303,6 +303,16 @@ body.touch.help-open .touch-phone{opacity:0;pointer-events:none}
   <div class="phone-foot">Tanlov saqlanadi.</div>
 </div>
 
+<div class="phone" id="jailPanel" style="left:50%;top:50%;transform:translate(-50%,-50%);width:280px;display:none;">
+  <div class="phone-top"><b>QAMOQ</b></div>
+  <div class="phone-sec"><label>HOLAT</label><div class="val">Qamoqdasiz</div></div>
+  <div class="phone-sec"><label>CHIQISH</label><div class="val">5 000 so'm</div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+    <button class="mini-btn" id="jailPayBtn" type="button">To'lab chiqish</button>
+  </div>
+  <div class="phone-foot">Pulingiz yetmasa chiqib bo'lmaydi.</div>
+</div>
+
 <div id="fade"></div>
 
 <div id="overlay">
@@ -362,7 +372,7 @@ var WALK_SPEED = 7.0, RUN_SPEED = 11.5, GRAVITY = 20, JUMP_SPEED = 6.8;
 var CROSS_X = 40, ROAD_HALF = 7, LANE_X = -62, LANE_HALF = 3;
 var SUN_DIR = new THREE.Vector3(-0.42, 0.76, 0.46).normalize();
 var LAKE = { x: -38, z: 62, rx: 18, rz: 12 };
-var SPAWN = { x: -62, z: -36, yaw: PI };
+var SPAWN = { x: -46, z: 8.5, yaw: PI };
 var MOUSE_SENS = 0.00215, TOUCH_SENS = 0.0044, THIRD_DIST = 4.6;
 var qualityLow = true, nightState = false, blurred = false, ultraLow = false, lastRender = 0, rafId = 0;
 if (renderer.outputEncoding !== undefined) { renderer.outputEncoding = THREE.sRGBEncoding; }
@@ -2223,7 +2233,7 @@ var NPC_CFG = [
   { shirt: 0xd96a4a, pants: 0x32343c, hair: 0x17130f, skin: 0xdca57c, shoe: 0x282422, height: 0.97, female: true, scarf: 0x3a7a8a }
 ];
 function addNPC(x, z, cfg, opt) {
-  opt = opt || {}; var mesh = makePerson(cfg), n = { mesh: mesh, x: x, z: z, yaw: opt.yaw || 0, phase: opt.phase || (x * 0.7 + z * 0.3), speed: opt.speed || 0, state: opt.state || 'walk', path: opt.path || null, wp: opt.wp || 0, dirSign: opt.dirSign || 1, talk: !!opt.talk, line: 0, bubble: null, timer: 0, homeX: x, homeZ: z, moving: false, cfg: cfg, door: opt.door || null, start: opt.start || null, range: opt.range || 3.4, seat: opt.seat || null, active: true, health: 100, maxHealth: 100, aggro: false, knockVx: 0, knockVz: 0, knockTimer: 0, downTimer: 0, attackTimer: 0, swingT: 0, defeated: false, arenaRef: null };
+  opt = opt || {}; var mesh = makePerson(cfg), n = { mesh: mesh, x: x, z: z, yaw: opt.yaw || 0, phase: opt.phase || (x * 0.7 + z * 0.3), speed: (opt.speed || 0) * 1.5, state: opt.state || 'walk', path: opt.path || null, wp: opt.wp || 0, dirSign: opt.dirSign || 1, talk: !!opt.talk, line: 0, bubble: null, timer: 0, homeX: x, homeZ: z, moving: false, cfg: cfg, door: opt.door || null, start: opt.start || null, range: opt.range || 3.4, seat: opt.seat || null, active: true, health: 100, maxHealth: 100, aggro: false, knockVx: 0, knockVz: 0, knockTimer: 0, downTimer: 0, attackTimer: 0, swingT: 0, defeated: false, arenaRef: null };
   mesh.group.position.set(x, 0, z); mesh.group.rotation.y = n.yaw; mesh.group.userData.dynamic = true; scene.add(mesh.group);
   if (n.talk) { n.bubble = labelSprite(bubbleTex(PHRASES[0]), 2.5, 0.6); n.bubble.position.set(x, 2.3 * (cfg.height || 1), z); n.bubble.visible = false; scene.add(n.bubble); }
   npcs.push(n); return n;
@@ -2296,7 +2306,7 @@ function updateNPCs(dt, t) {
     if (n.aggro && player.mode === 'walk' && !state.interior && player.health > 0) {
       if (n.bubble) { n.bubble.visible = false; }
       var adx = px - n.x, adz = pz - n.z, ad = Math.sqrt(adx * adx + adz * adz) || 0.001;
-      if (n.arenaRef && ad > 1.8 && ad < 18) { var stp = 2.0 * dt; n.x += adx / ad * stp; n.z += adz / ad * stp; n.phase += dt * 6; n.moving = true; ad = Math.sqrt((px - n.x) * (px - n.x) + (pz - n.z) * (pz - n.z)) || 0.001; }
+      if (n.arenaRef && ad > 1.8 && ad < 18) { var stp = 3.0 * dt; n.x += adx / ad * stp; n.z += adz / ad * stp; n.phase += dt * 6; n.moving = true; ad = Math.sqrt((px - n.x) * (px - n.x) + (pz - n.z) * (pz - n.z)) || 0.001; }
       var tyaw = Math.atan2(-adx, -adz); n.yaw += wrapAngle(tyaw - n.yaw) * Math.min(1, dt * 9);
       n.attackTimer -= dt;
       if (ad < 2.05 && n.attackTimer <= 0) { n.attackTimer = 1.25; n.swingT = 0.3; damagePlayer(state.blocking ? 2 : (n.arenaRef ? 9 : 7)); }
@@ -2336,7 +2346,7 @@ function updateNPCs(dt, t) {
 }
 
 // O'yinchi
-var player = { x: -62, z: -36, y: 0, vy: 0, yaw: PI, mode: 'walk', car: null, speed: 0, anim: 0, moving: false, name: 'Mehmon', money: 50000, hat: 'none', startMoney: 50000, health: 100, armor: 0, hunger: 100, fatigue: 100, shirtIdx: 0, charIdx: 0, fish: 0, punchCombo: 0, punchTimer: 0, blocking: false };
+var player = { x: -46, z: 8.5, y: 0, vy: 0, yaw: PI, mode: 'walk', car: null, speed: 0, anim: 0, moving: false, name: 'Mehmon', money: 50000, hat: 'none', startMoney: 50000, health: 100, armor: 0, hunger: 100, fatigue: 100, shirtIdx: 0, charIdx: 0, fish: 0, punchCombo: 0, punchTimer: 0, blocking: false };
 var CLOTHES_COLORS = [0x2c6b9e, 0xb54a3c, 0x4f8a5c, 0x8a5a9a, 0xd98a2b];
 var PLAYER_CHAR_NAMES = ['Yigit (dopili)', 'Ayol (ro\'molli)', 'Kepkali yigit', 'Sportchi', 'Katta yoshli', 'Qiz (uzun sochli)'];
 var PLAYER_CHARS = [
@@ -2429,13 +2439,12 @@ function isRainy() { return state.season === 0 || state.season === 2; }
 
 /* ================= Holat, saqlash, UI ================= */
 var STORAGE_KEY = 'uzbek_gta_real_hayot_v1';
-var state = { started: false, paused: true, phoneOpen: false, helpOpen: false, view: 0, job: null, clock: 540, testLook: false, running: false, season: 0, fuel: 100, interior: null, inventoryOpen: false, wanted: 0, wantedTimer: 0, lastCrime: 0, health: 100, armor: 0, radioOn: false, ownedHouse: null, busRide: null, clothesOpen: false, bankBalance: 0, packages: 0, totalPackages: 10, fightsWon: 0, pkgTaken: [], blocking: false, fightEnemies: 0, repairMenuOpen: false, houseFurniture: [], marketOpen: false, furnitureOpen: false };
+var state = { started: false, paused: true, phoneOpen: false, helpOpen: false, view: 0, job: null, clock: 540, testLook: false, running: false, season: 0, fuel: 100, interior: null, inventoryOpen: false, wanted: 0, wantedTimer: 0, lastCrime: 0, health: 100, armor: 0, radioOn: false, ownedHouse: null, busRide: null, clothesOpen: false, bankBalance: 0, packages: 0, totalPackages: 10, fightsWon: 0, pkgTaken: [], blocking: false, fightEnemies: 0, repairMenuOpen: false, houseFurniture: [], marketOpen: false, furnitureOpen: false, jailed: false, jailOpen: false };
 var SEASONS = ['Bahor', 'Yoz', 'Kuz', 'Qish'];
 var fuelLevel = 100;
 var taxiState = { active: false, car: null, phase: 'idle', wait: 0, dest: null };
 var taxiUpdateCount = 0;
 var fishingState = { active: false, phase: 'idle', timer: 0, biteTimer: 0 };
-var fishingUpdateCount = 0;
 var taxiDebug = {};
 var camPitch = -0.06, driveLookYaw = 0, driveLookPitch = -0.05, thirdDist = THIRD_DIST;
 var keys = {}, jumpRequested = false, joy = { x: 0, y: 0, active: false }, runHeld = false, brakeHeld = false, blockHeld = false;
@@ -2461,6 +2470,7 @@ function loadState() {
     if (typeof d.shirtIdx === 'number' && isFinite(d.shirtIdx)) { player.shirtIdx = Math.max(0, Math.floor(d.shirtIdx)) % CLOTHES_COLORS.length; }
     if (typeof d.charIdx === 'number' && isFinite(d.charIdx)) { player.charIdx = Math.max(0, Math.floor(d.charIdx)) % PLAYER_CHARS.length; }
     if (typeof d.fish === 'number' && isFinite(d.fish)) { player.fish = Math.max(0, Math.floor(d.fish)); }
+    if (Math.abs(player.x + 62) < 3 && Math.abs(player.z + 36) < 3) { player.x = SPAWN.x; player.z = SPAWN.z; player.yaw = SPAWN.yaw; player.faceYaw = SPAWN.yaw; }
     if (d.houseFurniture && typeof d.houseFurniture.length === 'number') { state.houseFurniture = d.houseFurniture.slice(0, 20); }
     if (d.ownedHouse && typeof d.ownedHouse.x === 'number') { state.ownedHouse = d.ownedHouse; }
     if (typeof d.bankBalance === 'number' && isFinite(d.bankBalance)) { state.bankBalance = Math.max(0, Math.round(d.bankBalance)); }
@@ -2670,11 +2680,11 @@ function showRepairMenu() {
   if (nameEl) { nameEl.textContent = v ? (v.name + ' (' + v.kind + ')') : 'Mashina yo\'q'; }
   if (dmgEl) { dmgEl.textContent = v ? (Math.round(v.damage || 0) + '%') : '—'; }
   if (fuelEl) { fuelEl.textContent = Math.round(state.fuel) + '%'; }
-  p.style.display = 'block';
+  p.style.display = 'block'; p.classList.add('show');
   state.repairMenuOpen = true;
   if (window.__dunyo) { window.__dunyo.repairTargetCar = repairTargetCar; }
 }
-function hideRepairMenu() { var p = document.getElementById('repairPanel'); if (p) { p.style.display = 'none'; } state.repairMenuOpen = false; }
+function hideRepairMenu() { var p = document.getElementById('repairPanel'); if (p) { p.style.display = 'none'; p.classList.remove('show'); } state.repairMenuOpen = false; }
 function repairFix() {
   var v = repairTargetCar; if (!v) { toast('Mashina topilmadi.'); return; }
   var cost = Math.max(2000, Math.round((v.damage || 0) * 120));
@@ -2694,9 +2704,9 @@ function showMarketMenu() {
   var p = document.getElementById('marketPanel'); if (!p) { return; }
   var f = document.getElementById('marketFish'); if (f) { f.textContent = (player.fish || 0) + ' ta'; }
   var pk = document.getElementById('marketPkg'); if (pk) { pk.textContent = (state.packages || 0) + ' ta'; }
-  p.style.display = 'block'; state.marketOpen = true;
+  p.style.display = 'block'; p.classList.add('show'); state.marketOpen = true;
 }
-function hideMarketMenu() { var p = document.getElementById('marketPanel'); if (p) { p.style.display = 'none'; } state.marketOpen = false; }
+function hideMarketMenu() { var p = document.getElementById('marketPanel'); if (p) { p.style.display = 'none'; p.classList.remove('show'); } state.marketOpen = false; }
 function sellFish() {
   if (!player.fish) { toast('Baliq yo\'q.'); return; }
   player.fish--; player.money += 2500; updateHud(); updateInventory(); saveState(); showMarketMenu(); toast('Baliq sotildi. +2 500 so\'m');
@@ -2705,8 +2715,23 @@ function sellPackage() {
   if (!state.packages) { toast('Paket yo\'q.'); return; }
   state.packages--; player.money += 5000; updateHud(); saveState(); showMarketMenu(); toast('Paket sotildi. +5 000 so\'m');
 }
-function showFurnitureMenu() { var p = document.getElementById('furniturePanel'); if (p) { p.style.display = 'block'; } state.furnitureOpen = true; }
-function hideFurnitureMenu() { var p = document.getElementById('furniturePanel'); if (p) { p.style.display = 'none'; } state.furnitureOpen = false; }
+function showFurnitureMenu() { var p = document.getElementById('furniturePanel'); if (p) { p.style.display = 'block'; p.classList.add('show'); } state.furnitureOpen = true; }
+function hideFurnitureMenu() { var p = document.getElementById('furniturePanel'); if (p) { p.style.display = 'none'; p.classList.remove('show'); } state.furnitureOpen = false; }
+function showJailMenu() { var p = document.getElementById('jailPanel'); if (p) { p.style.display = 'block'; p.classList.add('show'); } state.jailOpen = true; }
+function hideJailMenu() { var p = document.getElementById('jailPanel'); if (p) { p.style.display = 'none'; p.classList.remove('show'); } state.jailOpen = false; }
+function payJail() {
+  if (!state.jailed) { hideJailMenu(); return; }
+  if (player.money < 5000) { toast('Pul yetarli emas.'); return; }
+  player.money -= 5000; state.jailed = false; hideJailMenu(); updateHud(); saveState(); toast('Qamoqdan chiqdingiz. -5 000 so\'m'); exitInterior();
+}
+function arrestPlayer() {
+  if (state.jailed || state.interior) { return; }
+  state.wanted = 0; updateStatus();
+  if (player.mode === 'drive' && player.car) { player.car.speed = 0; exitCar(); }
+  if (policeChaser) { policeChaser.group.visible = false; policeChaser.x = -200; policeChaser.z = -200; policeChaser.speed = 0; }
+  enterInterior('police');
+  setTimeout(function () { state.jailed = true; showJailMenu(); toast('Politsiya sizni qamoqqa tashladi.'); }, 260);
+}
 function buyFurniture(type, cost) {
   if (state.houseFurniture.indexOf(type) >= 0) { toast('Bu mebel allaqachon bor.'); return; }
   if (player.money < cost) { toast('Pul yetarli emas.'); return; }
@@ -2737,8 +2762,6 @@ function catchFish() {
   updateInventory(); saveState(); toast('Baliq ushlandingiz! Inventarda: ' + player.fish);
 }
 function updateFishing(dt) {
-  fishingUpdateCount = (fishingUpdateCount || 0) + 1;
-  fishingState.updateCount = fishingUpdateCount;
   if (!fishingState.active) { return; }
   if (fishingState.phase === 'waiting') {
     fishingState.timer -= dt;
@@ -2754,6 +2777,7 @@ function syncPackages() {
 }
 function togglePhone(force) {
   if (!state.started) { return; } state.phoneOpen = force !== undefined ? !!force : !state.phoneOpen; phoneEl.classList.toggle('show', state.phoneOpen); updateHud();
+  if (state.phoneOpen && doc.pointerLockElement && doc.exitPointerLock) { try { doc.exitPointerLock(); } catch (e) {} }
 }
 function toggleHelp(force) {
   state.helpOpen = force !== undefined ? !!force : !state.helpOpen; helpCard.classList.toggle('show', state.helpOpen); body.classList.toggle('help-open', state.helpOpen);
@@ -2883,6 +2907,8 @@ function onJump() { if (!state.started || state.paused) { return; } if (player.m
   if (buyCarpetBtn) { buyCarpetBtn.addEventListener('click', function () { buyFurniture('gilam', 2000); }); }
   var furnitureExitBtn = document.getElementById('furnitureExitBtn');
   if (furnitureExitBtn) { furnitureExitBtn.addEventListener('click', function () { hideFurnitureMenu(); exitInterior(); }); }
+  var jailPayBtn = document.getElementById('jailPayBtn');
+  if (jailPayBtn) { jailPayBtn.addEventListener('click', function () { payJail(); }); }
   // Sensorli boshqaruv
   function joyMove(t) { var r = joystickEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, max = r.width * 0.34; var dx = t.clientX - cx, dy = t.clientY - cy, len = Math.sqrt(dx * dx + dy * dy); if (len > max) { dx = dx / len * max; dy = dy / len * max; } joy.x = dx / max; joy.y = dy / max; joy.active = true; joystickKnob.style.transform = 'translate(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px)'; }
   var joyId = null, lookId = null, lookX = 0, lookY = 0;
@@ -3048,6 +3074,7 @@ function interact() {
   if (state.paused || !state.started) { return; }
   if (player.mode === 'drive') { if (repairCar()) { return; } exitCar(); return; }
   if (state.interior) {
+    if (state.jailed) { toast('Qamoqdan chiqish uchun to\'lang.'); return; }
     if (state.interior === 'repair' && state.repairMenuOpen) { hideRepairMenu(); }
     if (state.interior === 'bozorrasta' && state.marketOpen) { hideMarketMenu(); }
     if (state.interior === 'house' && state.furnitureOpen) { hideFurnitureMenu(); }
@@ -3194,7 +3221,7 @@ function updateDriving(dt) {
   if (joy.active) { if (joy.y < -0.14) { kf += -joy.y; } else if (joy.y > 0.14) { kf += -joy.y; } if (Math.abs(joy.x) > 0.14) { ks += -joy.x; } }
   kf = clamp(kf, -1, 1); ks = clamp(ks, -1, 1);
   var hand = !!(keys.Space || brakeHeld), isBus = v.kind === 'bus', isDamas = v.kind === 'damas' || v.kind === 'van' || v.kind === 'jeep', isBike = v.kind === 'bicycle', isTruck = v.kind === 'truck', isMini = v.kind === 'minibus', isSport = v.kind === 'sport' || v.kind === 'sportcar', isHatch = v.kind === 'hatch' || v.kind === 'matiz', isJeep = v.kind === 'jeep', isSportcar = v.kind === 'sportcar', isMatiz = v.kind === 'matiz', rainy = isRainy();
-  var maxFwd = isMatiz ? 16 : (isJeep ? 20 : (isSportcar ? 32 : (isBus ? 13.5 : (isMini ? 15 : (isSport ? 30 : (isHatch ? 19 : (isDamas ? 17 : (isBike ? 12 : (isTruck ? 16 : 21))))))))), maxRev = isBus ? -4.5 : (isBike ? -4 : -6.5), accel = isMatiz ? 7.2 : (isJeep ? 7.8 : (isSportcar ? 13.5 : (isBus ? 4.0 : (isMini ? 5.6 : (isSport ? 12 : (isHatch ? 8.8 : (isDamas ? 6.4 : (isBike ? 9 : (isTruck ? 5.5 : 8.2)))))))));
+  var maxFwd = isMatiz ? 22 : (isJeep ? 30 : (isSportcar ? 70 : (isBus ? 18 : (isMini ? 24 : (isSport ? 70 : (isHatch ? 28 : (isDamas ? 25 : (isBike ? 18 : (isTruck ? 22 : 28))))))))), maxRev = isBus ? -7 : (isBike ? -6 : -9), accel = isMatiz ? 9 : (isJeep ? 10 : (isSportcar ? 24 : (isBus ? 5.5 : (isMini ? 7 : (isSport ? 24 : (isHatch ? 11 : (isDamas ? 8 : (isBike ? 10 : (isTruck ? 7 : 11)))))))));
   if (hand) { v.speed -= v.speed * Math.min(1, dt * (rainy ? 4 : 6)); if (Math.abs(v.speed) < 0.2) { v.speed = 0; } }
   else if (kf > 0.05) { if (v.speed < -0.2) { v.speed += 18 * dt * kf; } else { v.speed += accel * kf * dt * (1 - Math.max(0, v.speed) / maxFwd * 0.72); } }
   else if (kf < -0.05) { if (v.speed > 0.3) { v.speed += 17 * dt * kf; } else { v.speed += accel * 0.5 * kf * dt * (1 - Math.max(0, -v.speed) / (-maxRev) * 0.7); } }
@@ -3295,9 +3322,10 @@ function updatePoliceChaser(dt) {
   var tx = (player.mode === 'drive' && player.car) ? player.car.x : player.x;
   var tz = (player.mode === 'drive' && player.car) ? player.car.z : player.z;
   var dx = tx - policeChaser.x, dz = tz - policeChaser.z, d = Math.sqrt(dx*dx+dz*dz);
+  if (d < 2.4 && !state.jailed && !state.interior) { arrestPlayer(); return; }
   if (d > 1.5) {
     var ang = Math.atan2(-dx, -dz); policeChaser.yaw += wrapAngle(ang - policeChaser.yaw) * Math.min(1, dt * 3);
-    policeChaser.speed = Math.min(14, policeChaser.speed + 6 * dt);
+    policeChaser.speed = Math.min(18, policeChaser.speed + 8 * dt);
     policeChaser.x += -Math.sin(policeChaser.yaw) * policeChaser.speed * dt;
     policeChaser.z += -Math.cos(policeChaser.yaw) * policeChaser.speed * dt;
   }
@@ -3498,7 +3526,8 @@ function enterInterior(kind) {
   }, 220);
 }
 function exitInterior() {
-  hideRepairMenu(); hideMarketMenu(); hideFurnitureMenu();
+  if (state.jailed) { toast('Avval qamoqdan to\'lang.'); return; }
+  hideJailMenu(); hideRepairMenu(); hideMarketMenu(); hideFurnitureMenu();
   var fade = fadeEl; fade.classList.add('show');
   setTimeout(function(){
     interiorRoot.visible = false;
@@ -3843,7 +3872,7 @@ function mergeStaticPass() {
 })();
 
 win.__dunyo = {
-  scene: scene, camera: camera, renderer: renderer, player: player, state: state, MAT: MAT, saleHouses: saleHouses, buildingDoors: buildingDoors, newPlaces: newPlaces, playerMesh: playerMesh, mapRects: mapRects, changeCarColor: changeCarColor, kickFootball: kickFootball, cycleClothes: cycleClothes, cycleCharacter: cycleCharacter, setPlayerCharacter: setPlayerCharacter, football: football, addWanted: addWanted, punch: punch, damagePlayer: damagePlayer, startFight: startFight, fightArenas: fightArenas, packages: packages, stuntZones: stuntZones, WASH: WASH, REPAIR: REPAIR, collidesAt: collidesAt, nearestDoor: nearestDoor, enterInterior: enterInterior, exitInterior: exitInterior, updateNewWorld: updateNewWorld, npcs: npcs, vehicles: vehicles, enterCar: enterCar, exitCar: exitCar, interact: interact, nearWater: nearWater, startFishing: startFishing, catchFish: catchFish, fishingState: fishingState, fishingUpdateCount: fishingUpdateCount, showMarketMenu: showMarketMenu, hideMarketMenu: hideMarketMenu, showFurnitureMenu: showFurnitureMenu, hideFurnitureMenu: hideFurnitureMenu, sellFish: sellFish, sellPackage: sellPackage, buyFurniture: buyFurniture, weatherPts: weatherPts, weatherBase: weatherBase, taxiState: taxiState, callTaxi: callTaxi, despawnTaxi: despawnTaxi, showRepairMenu: showRepairMenu, hideRepairMenu: hideRepairMenu, isRainy: isRainy, repairTargetCar: repairTargetCar, taxiDebug: taxiDebug, taxiUpdateCount: taxiUpdateCount,
+  scene: scene, camera: camera, renderer: renderer, player: player, state: state, MAT: MAT, saleHouses: saleHouses, buildingDoors: buildingDoors, newPlaces: newPlaces, playerMesh: playerMesh, mapRects: mapRects, changeCarColor: changeCarColor, kickFootball: kickFootball, cycleClothes: cycleClothes, cycleCharacter: cycleCharacter, setPlayerCharacter: setPlayerCharacter, football: football, addWanted: addWanted, punch: punch, damagePlayer: damagePlayer, startFight: startFight, fightArenas: fightArenas, packages: packages, stuntZones: stuntZones, WASH: WASH, REPAIR: REPAIR, collidesAt: collidesAt, nearestDoor: nearestDoor, enterInterior: enterInterior, exitInterior: exitInterior, updateNewWorld: updateNewWorld, npcs: npcs, vehicles: vehicles, enterCar: enterCar, exitCar: exitCar, interact: interact, nearWater: nearWater, startFishing: startFishing, catchFish: catchFish, fishingState: fishingState, showMarketMenu: showMarketMenu, hideMarketMenu: hideMarketMenu, showFurnitureMenu: showFurnitureMenu, hideFurnitureMenu: hideFurnitureMenu, sellFish: sellFish, sellPackage: sellPackage, buyFurniture: buyFurniture, policeChaser: policeChaser, arrestPlayer: arrestPlayer, payJail: payJail, keys: keys, weatherPts: weatherPts, weatherBase: weatherBase, taxiState: taxiState, callTaxi: callTaxi, despawnTaxi: despawnTaxi, showRepairMenu: showRepairMenu, hideRepairMenu: hideRepairMenu, isRainy: isRainy, repairTargetCar: repairTargetCar, taxiDebug: taxiDebug, taxiUpdateCount: taxiUpdateCount,
   snapshot: function () { var ti = jobTargetInfo(); return { ready: true, started: state.started, paused: state.paused, phoneOpen: state.phoneOpen, helpOpen: state.helpOpen, view: state.view, mode: player.mode, x: Math.round(player.x * 100) / 100, z: Math.round(player.z * 100) / 100, y: Math.round(player.y * 100) / 100, yaw: Math.round(player.yaw * 1000) / 1000, money: Math.round(player.money), name: player.name, job: state.job ? state.job.id + ':' + state.job.stage : null, target: ti ? { x: ti.x, z: ti.z, r: ti.r } : null, night: nightState, qualityLow: qualityLow, fps: Math.round(fps), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, car: player.car ? player.car.name : null, speed: player.car ? Math.round(player.car.speed * 100) / 100 : 0, kmh: (player.car && (player.mode === 'drive' || player.mode === 'busride')) ? Math.round(Math.abs(player.car.speed) * 3.6) : 0, speedo: player.car ? (player.car.drifting ? 'drift' : (player.car.braking ? 'brake' : 'normal')) : 'off', npcCount: npcs.length, vehicleCount: vehicles.length, health: Math.round(player.health), blocking: !!state.blocking, bankBalance: state.bankBalance, packages: state.packages, fightsWon: state.fightsWon, interior: state.interior, ownedHouse: state.ownedHouse ? true : false, places: newPlaces.length, speedoNum: speedNum ? speedNum.textContent : '', speedoMode: speedoEl ? (speedoEl.classList.contains('drift') ? 'drift' : (speedoEl.classList.contains('brake') ? 'brake' : 'normal')) : 'off', arenaActive: (function () { for (var _ai = 0; _ai < fightArenas.length; _ai++) { if (fightArenas[_ai].active) { return _ai; } } return -1; })() }; },
   start: function () { if (!state.started) { startGame(); } else { resumeGame(); } },
   pause: function () { setPaused(true); },
