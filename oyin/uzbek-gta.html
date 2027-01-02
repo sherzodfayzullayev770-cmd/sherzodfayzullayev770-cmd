@@ -2416,9 +2416,12 @@ function updateNPCs(dt, t) {
   var px = player.x, pz = player.z;
   for (var i = 0; i < npcs.length; i++) {
     var n = npcs[i]; n.moving = false;
+    var _ipx = n.interior ? px - 10000 : px;
+    var _ipz = n.interior ? pz - 10000 : pz;
+    if (n.interior && state.interior !== n.interior) { if (n.mesh.group.visible) { n.mesh.group.visible = false; } if (n.bubble) { n.bubble.visible = false; } continue; }
     if (n.active === false) { if (n.mesh.group.visible) { n.mesh.group.visible = false; } if (n.bubble) { n.bubble.visible = false; } continue; }
     if (n.hitCooldown) { n.hitCooldown -= dt; }
-    var _nd = Math.hypot(n.x - px, n.z - pz); var _npcDist = qualityLow ? (ultraLow ? 20 : 30) : 45; n.mesh.group.visible = _nd < _npcDist; if (n.bubble && _nd >= 60) { n.bubble.visible = false; }
+    var _nd = Math.hypot(n.x - _ipx, n.z - _ipz); var _npcDist = n.interior ? 24 : (qualityLow ? (ultraLow ? 20 : 30) : 45); n.mesh.group.visible = _nd < _npcDist; if (n.bubble && _nd >= 60) { n.bubble.visible = false; }
     if (!n.mesh.group.visible) { if (n.bubble) { n.bubble.visible = false; } continue; }
     if (n.downTimer > 0) {
       n.downTimer -= dt;
@@ -2443,8 +2446,8 @@ function updateNPCs(dt, t) {
     }
     if (n.aggro && player.mode === 'walk' && !state.interior && player.health > 0) {
       if (n.bubble) { n.bubble.visible = false; }
-      var adx = px - n.x, adz = pz - n.z, ad = Math.sqrt(adx * adx + adz * adz) || 0.001;
-      if (n.arenaRef && ad > 1.8 && ad < 18) { var stp = 3.0 * dt; n.x += adx / ad * stp; n.z += adz / ad * stp; n.phase += dt * 6; n.moving = true; ad = Math.sqrt((px - n.x) * (px - n.x) + (pz - n.z) * (pz - n.z)) || 0.001; }
+      var adx = _ipx - n.x, adz = _ipz - n.z, ad = Math.sqrt(adx * adx + adz * adz) || 0.001;
+      if (n.arenaRef && ad > 1.8 && ad < 18) { var stp = 3.0 * dt; n.x += adx / ad * stp; n.z += adz / ad * stp; n.phase += dt * 6; n.moving = true;       ad = Math.sqrt((_ipx - n.x) * (_ipx - n.x) + (_ipz - n.z) * (_ipz - n.z)) || 0.001; }
       var tyaw = Math.atan2(-adx, -adz); n.yaw += wrapAngle(tyaw - n.yaw) * Math.min(1, dt * 9);
       n.attackTimer -= dt;
       if (ad < 2.05 && n.attackTimer <= 0) { n.attackTimer = 1.25; n.swingT = 0.3; damagePlayer(state.blocking ? 2 : (n.arenaRef ? 9 : 7)); }
@@ -2462,7 +2465,7 @@ function updateNPCs(dt, t) {
         n.seated = (n.pose === 'idle' && Math.random() < 0.35);
         n.poseTimer = 5 + Math.random() * 7;
       }
-      var dx = px - n.x, dz = pz - n.z, d = Math.sqrt(dx * dx + dz * dz);
+      var dx = _ipx - n.x, dz = _ipz - n.z, d = Math.sqrt(dx * dx + dz * dz);
       if (player.mode === 'walk' && d < n.range) {
         var target = Math.atan2(-dx, -dz); n.yaw += wrapAngle(target - n.yaw) * Math.min(1, dt * 6); n.mesh.group.rotation.y = n.yaw;
         if (!n.bubble.visible) { n.line = (n.line + 1 + Math.floor(t * 3.1 + i)) % PHRASES.length; n.bubble.material.map = bubbleTex(PHRASES[n.line]); n.bubble.material.needsUpdate = true; n.speaking = true; }
@@ -3258,6 +3261,14 @@ function interact() {
     if (state.interior === 'repair' && state.repairMenuOpen) { hideRepairMenu(); }
     if (state.interior === 'bozorrasta' && state.marketOpen) { hideMarketMenu(); }
     if (state.interior === 'house' && state.furnitureOpen) { hideFurnitureMenu(); }
+    var _inpc = null, _ibd = 1e9;
+    for (var _ii = 0; _ii < npcs.length; _ii++) {
+      var _nn = npcs[_ii];
+      if (!_nn.interior || _nn.interior !== state.interior || _nn.active === false) { continue; }
+      var _dd = Math.hypot((_nn.x + 10000) - player.x, (_nn.z + 10000) - player.z);
+      if (_dd < 3.2 && _dd < _ibd) { _ibd = _dd; _inpc = _nn; }
+    }
+    if (_inpc && _inpc.onInteract) { _inpc.onInteract(); return; }
     exitInterior(); return;
   }
   if (fishingState.active) { catchFish(); return; }
@@ -3609,9 +3620,19 @@ function updateWalk(dt, t) {
 /* ================= Interyerlar ================= */
 var interiorRoot = new THREE.Group(); interiorRoot.userData.interior = true; interiorRoot.visible = false; scene.add(interiorRoot);
 var interiorColliders = [];
+var interiorNpcs = [];
 var interiorSpawn = { x: 0, z: 0, yaw: 0 };
 var interiorExitPos = null;
-function clearInterior() { while (interiorRoot.children.length) { interiorRoot.remove(interiorRoot.children[0]); } interiorColliders = []; }
+function clearInterior() { for (var _ic = 0; _ic < interiorNpcs.length; _ic++) { var _n = interiorNpcs[_ic]; var _idx = npcs.indexOf(_n); if (_idx >= 0) { npcs.splice(_idx, 1); } if (_n.bubble && _n.bubble.parent) { _n.bubble.parent.remove(_n.bubble); } if (_n.mesh && _n.mesh.group && _n.mesh.group.parent) { _n.mesh.group.parent.remove(_n.mesh.group); } } interiorNpcs = []; while (interiorRoot.children.length) { interiorRoot.remove(interiorRoot.children[0]); } interiorColliders = []; }
+function addIDecor(w,h,d,mat,x,y,z) { var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); interiorRoot.add(m); return m; }
+function addInteriorNPC(x, z, cfg, opt, kind) {
+  opt = opt || {};
+  var mesh = makePerson(cfg);
+  var n = { mesh: mesh, x: x, z: z, yaw: opt.yaw || 0, phase: opt.phase || (x * 0.7 + z * 0.3), speed: (opt.speed || 0) * 1.5, state: opt.state || 'idle', path: opt.path || null, wp: opt.wp || 0, dirSign: opt.dirSign || 1, talk: !!opt.talk, line: 0, bubble: null, timer: 0, homeX: x, homeZ: z, moving: false, cfg: cfg, door: opt.door || null, start: opt.start || null, range: opt.range || 3.0, seat: opt.seat || null, seated: !!opt.seated, pose: opt.pose || 'idle', poseTimer: 3 + Math.random() * 4, active: true, health: 100, maxHealth: 100, aggro: false, knockVx: 0, knockVz: 0, knockTimer: 0, downTimer: 0, attackTimer: 0, swingT: 0, defeated: false, arenaRef: null, interior: kind, interiorRole: opt.role || null, onInteract: opt.onInteract || null };
+  mesh.group.position.set(x, 0, z); mesh.group.rotation.y = n.yaw; mesh.group.userData.dynamic = true; interiorRoot.add(mesh.group);
+  if (n.talk) { n.bubble = labelSprite(bubbleTex(PHRASES[0]), 2.5, 0.6); n.bubble.position.set(x, 2.3 * (cfg.height || 1), z); n.bubble.visible = false; interiorRoot.add(n.bubble); }
+  npcs.push(n); interiorNpcs.push(n); return n;
+}
 function addIBox(w,h,d,mat,x,y,z) { var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat); m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; interiorRoot.add(m); interiorColliders.push({x:x+10000,z:z+10000,hx:w/2,hz:d/2}); return m; }
 function buildInterior(kind) {
   clearInterior();
@@ -3649,6 +3670,15 @@ function buildInterior(kind) {
     addIBox(1.45,0.85,0.02,M(0x1a2a3a,0.2,0,0.5), 0, 1.6, -D/2+0.18);
     // gilam naqsh (to'q rang)
     addIBox(4.0,0.02,2.4,M(0xa83a3a,0.9,0,0.2), 0, 0.13, 0.5);
+    // karavot
+    addIBox(2.0,0.4,1.0,M(0x8a5a3a,0.8,0,0.3), 2.5,0.2,-1.5);
+    addIBox(2.0,0.35,0.15,M(0x8a5a3a,0.8,0,0.3), 2.5,0.6,-1.95);
+    // shkaf
+    addIBox(1.0,2.0,0.6,M(0x6b4a30,0.7,0,0.3), -3.0,1.0,2.0);
+    // rasm
+    addIBox(0.9,0.7,0.05,M(0x3a6ea5,0.6,0,0.2), 0,1.9,-D/2+0.12);
+    // lampa
+    addIBox(0.15,0.6,0.15,M(0xffd98a,0.3,0.6,1.0), -2.6,0.9,-1.8);
     addIBox(3.6,0.025,2.0,M(0xc9a03a,0.9,0,0.2), 0, 0.14, 0.5);
     // oshxona stoli + choynak (silindr+quloq)
     addIBox(1.2,0.85,0.6,M(0xe0d8c8,0.8,0,0.2), -1.0, 0.425, 2.0);
@@ -3701,6 +3731,50 @@ function buildInterior(kind) {
     addIBox(1.2,0.08,0.7,M(0x4a4a4a,0.6,0,0.3), 0, 0.78, -1.5);
     addIBox(0.5,0.5,0.4,M(0x2a2a2a,0.4,0.2,0.5), 0, 1.1, -1.5);
     addIBox(0.4,1.6,0.25,M(0x3f7fae,0.8,0,0.3), 2.6, 0.8, 1.0);
+  }
+  // Interior NPCs
+  if (kind === 'house') {
+    addInteriorNPC(-1.6, -1.8, NPC_CFG[0], { state: 'idle', talk: true, yaw: 0.2, seated: true, pose: 'idle', role: 'family', onInteract: function () { toast('Ota: Assalomu alaykum! TV ko\'ryapmiz.'); } }, kind);
+    addInteriorNPC(1.4, 1.8, NPC_CFG[1], { state: 'idle', talk: true, yaw: -0.8, pose: 'shop', role: 'family', onInteract: function () { toast('Ona: Oshxona toza. Choy tayyor.'); } }, kind);
+    addInteriorNPC(0.2, 0.4, NPC_CFG[3], { state: 'idle', talk: true, yaw: 2.0, pose: 'idle', role: 'family', onInteract: function () { toast('Bola: O\'yin o\'ynayapman!'); } }, kind);
+    addIDecor(0.35, 0.45, 0.25, M(0x3a5a8a, 0.7, 0, 0.3), 2.6, 0.225, -1.6);
+  } else if (kind === 'shop') {
+    addInteriorNPC(2.0, 1.2, NPC_CFG[4], { state: 'idle', talk: true, yaw: -1.2, pose: 'shop', role: 'seller', onInteract: function () { if (player.money >= 2000) { player.money -= 2000; player.hunger = Math.min(100, player.hunger + 25); updateHud(); saveState(); toast('Sotuvchi: Non sotib oldingiz. -2 000 so\'m'); } else { toast('Sotuvchi: Non 2 000 so\'m. Pul yetarli emas.'); } } }, kind);
+    addInteriorNPC(-1.6, -0.8, NPC_CFG[5], { state: 'idle', talk: true, yaw: 1.0, pose: 'idle', role: 'customer', onInteract: function () { toast('Xaridor: Narxlar yaxshi ekan.'); } }, kind);
+    addInteriorNPC(-0.5, 1.6, NPC_CFG[8], { state: 'idle', talk: true, yaw: -0.4, pose: 'phone', role: 'customer', onInteract: function () { toast('Xaridor: Meva tanlayapman.'); } }, kind);
+    addIDecor(0.3, 0.25, 0.3, M(0xd9a14f, 0.8, 0, 0.3), -2.2, 1.45, -2.0);
+    addIDecor(0.3, 0.25, 0.3, M(0x53e07a, 0.8, 0, 0.3), -1.1, 1.45, -2.0);
+    addIDecor(0.3, 0.25, 0.3, M(0xe05a3a, 0.8, 0, 0.3), 0.0, 1.45, -2.0);
+  } else if (kind === 'hospital') {
+    addInteriorNPC(2.4, 1.8, NPC_CFG[10], { state: 'idle', talk: true, yaw: -2.0, pose: 'shop', role: 'doctor', onInteract: function () { if (player.health < 100) { if (player.money >= 10000) { player.money -= 10000; player.health = 100; state.health = 100; updateHud(); saveState(); toast('Shifokor: Davolandingiz. -10 000 so\'m'); } else { toast('Shifokor: Davolanish 10 000 so\'m. Pul yetarli emas.'); } } else { toast('Shifokor: Sog\'ligingiz yaxshi.'); } } }, kind);
+    addInteriorNPC(-2.0, -1.0, NPC_CFG[2], { state: 'idle', talk: true, yaw: 0.6, seated: true, pose: 'idle', role: 'patient', onInteract: function () { toast('Bemor: Tezroq sog\'ayaman deb umid qilyapman.'); } }, kind);
+    addInteriorNPC(0.8, -1.0, NPC_CFG[7], { state: 'idle', talk: true, yaw: -0.2, seated: true, pose: 'idle', role: 'patient', onInteract: function () { toast('Bemor: Dori ichdim.'); } }, kind);
+    addIDecor(0.5, 0.9, 0.4, M(0xf0f0ea, 0.8, 0, 0.2), 2.6, 0.45, -1.8);
+  } else if (kind === 'school') {
+    addInteriorNPC(0.0, 1.8, NPC_CFG[6], { state: 'idle', talk: true, yaw: -1.5, pose: 'shop', role: 'teacher', onInteract: function () { toast('O\'qituvchi: 2+2 necha? Javob: 4!'); } }, kind);
+    addInteriorNPC(-2.0, -0.5, NPC_CFG[9], { state: 'idle', talk: true, yaw: 0.5, seated: true, pose: 'idle', role: 'student', onInteract: function () { toast('O\'quvchi: Dars qiyin, lekin qiziqarli.'); } }, kind);
+    addInteriorNPC(0.0, -0.5, NPC_CFG[3], { state: 'idle', talk: true, yaw: 0.2, seated: true, pose: 'idle', role: 'student', onInteract: function () { toast('O\'quvchi: Vazifa tayyor.'); } }, kind);
+    addInteriorNPC(2.0, -0.5, NPC_CFG[11], { state: 'idle', talk: true, yaw: -0.4, seated: true, pose: 'idle', role: 'student', onInteract: function () { toast('O\'quvchi: Tanaffus kelsa edi.'); } }, kind);
+    addIDecor(2.4, 0.1, 1.2, M(0x2a2a2a, 0.8, 0, 0.2), 0, 1.5, -D/2+0.12);
+  } else if (kind === 'bank' || kind === 'atm') {
+    addInteriorNPC(2.0, 1.0, NPC_CFG[10], { state: 'idle', talk: true, yaw: -1.2, pose: 'shop', role: 'banker', onInteract: function () { toast('Bank xodimi: Hisobingiz: ' + fmtMoney(state.bankBalance) + '. Naqd: ' + fmtMoney(player.money)); } }, kind);
+    addInteriorNPC(-1.0, 0.5, NPC_CFG[0], { state: 'idle', talk: true, yaw: 0.8, pose: 'idle', role: 'client', onInteract: function () { toast('Mijoz: Pul saqlayapman.'); } }, kind);
+    addIDecor(1.2, 0.8, 0.6, M(0x8a8a8a, 0.7, 0, 0.3), 2.0, 0.4, 1.0);
+  } else if (kind === 'oshxona') {
+    addInteriorNPC(-2.2, 1.8, NPC_CFG[6], { state: 'idle', talk: true, yaw: -1.0, pose: 'shop', role: 'chef', onInteract: function () { if (player.money >= 4000) { player.money -= 4000; player.hunger = Math.min(100, player.hunger + 70); player.health = Math.min(100, player.health + 20); updateHud(); saveState(); toast('Oshpaz: Issiq osh. -4 000 so\'m'); } else { toast('Oshpaz: Osh 4 000 so\'m. Pul yetarli emas.'); } } }, kind);
+    addInteriorNPC(0.5, 0.0, NPC_CFG[1], { state: 'idle', talk: true, yaw: 2.5, seated: true, pose: 'idle', role: 'customer', onInteract: function () { toast('Mijoz: Osh mazali!'); } }, kind);
+    addInteriorNPC(2.0, 0.0, NPC_CFG[4], { state: 'idle', talk: true, yaw: -2.0, seated: true, pose: 'idle', role: 'customer', onInteract: function () { toast('Mijoz: Yana choy keltiring.'); } }, kind);
+    addIDecor(0.9, 0.2, 0.5, M(0x8a3a2a, 0.7, 0, 0.3), -2.6, 0.8, 2.0);
+  } else if (kind === 'hotel') {
+    addInteriorNPC(2.2, 1.0, NPC_CFG[7], { state: 'idle', talk: true, yaw: -1.2, pose: 'shop', role: 'reception', onInteract: function () { if (player.money >= 20000) { player.money -= 20000; player.health = 100; state.health = 100; player.fatigue = 100; player.hunger = Math.min(100, player.hunger + 20); state.clock = 540; applyNight(false); updateHud(); saveState(); toast('Qabulxona: Tunab qoldingiz. -20 000 so\'m'); } else { toast('Qabulxona: Tunash 20 000 so\'m. Pul yetarli emas.'); } } }, kind);
+    addInteriorNPC(-1.0, 0.5, NPC_CFG[9], { state: 'idle', talk: true, yaw: 0.8, pose: 'idle', role: 'guest', onInteract: function () { toast('Mehmon: Xona qulay ekan.'); } }, kind);
+    addIDecor(1.6, 0.9, 0.7, M(0x6b4a30, 0.7, 0, 0.3), 2.2, 0.45, 1.0);
+  } else if (kind === 'repair') {
+    addInteriorNPC(1.8, 0.5, NPC_CFG[5], { state: 'idle', talk: true, yaw: -0.8, pose: 'shop', role: 'mechanic', onInteract: function () { toast('Usta: Mashina ta\'mirlash 8 000 so\'m. Tashqarida mashina bilan keling.'); } }, kind);
+    addInteriorNPC(-1.2, -0.5, NPC_CFG[0], { state: 'idle', talk: true, yaw: 1.0, pose: 'idle', role: 'customer', onInteract: function () { toast('Mijoz: Mashinam buzilgan.'); } }, kind);
+    addIDecor(1.2, 0.4, 0.7, M(0x8a8a8a, 0.7, 0, 0.3), 0.0, 0.2, -1.5);
+  } else {
+    addInteriorNPC(0.0, 0.5, NPC_CFG[0], { state: 'idle', talk: true, yaw: 0.0, pose: 'idle', role: 'person', onInteract: function () { toast('Salom! Bu yer tinch.'); } }, kind);
   }
   // exit door colliders (gap is free)
   addIBox(W/2-0.7, 0.1, D, M(0x000000,1,0,0), -W/2, 0.05, 0).material.visible=false;
