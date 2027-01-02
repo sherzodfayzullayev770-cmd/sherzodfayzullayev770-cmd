@@ -380,11 +380,11 @@ var SUN_DIR = new THREE.Vector3(-0.42, 0.76, 0.46).normalize();
 var LAKE = { x: -38, z: 62, rx: 18, rz: 12 };
 var SPAWN = { x: -46, z: 8.5, yaw: PI };
 var MOUSE_SENS = 0.00215, TOUCH_SENS = 0.0044, THIRD_DIST = 4.6;
-var qualityLow = true, nightState = false, blurred = false, ultraLow = false, lastRender = 0, rafId = 0;
+var qualityLow = true, nightState = false, blurred = false, ultraLow = true, lastRender = 0, rafId = 0, trafficLightRed = false, trafficLightTimer = 0, trafficLightMesh = null, busStopX = 0, busStopZ = 36;
 if (renderer.outputEncoding !== undefined) { renderer.outputEncoding = THREE.sRGBEncoding; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = true; renderer.sortObjects = false;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 _instDummy = new THREE.Object3D();
 
@@ -1351,16 +1351,7 @@ var busStopX = 0, busStopZ = 36;
     var bench = new THREE.Mesh(new THREE.BoxGeometry(1.8,0.35,0.6), M(0x7a5a3a,0.7,0.1,0.3)); bench.position.set(-18,0.45,z+8); scene.add(bench);
   }
 })();
-function updateTrafficLight(dt) {
-  trafficLightTimer += dt;
-  if (trafficLightTimer > 6) { trafficLightTimer = 0; trafficLightRed = !trafficLightRed; }
-  if (trafficLightMesh) {
-    trafficLightMesh.red.material.opacity = trafficLightRed ? 1 : 0.25;
-    trafficLightMesh.red.material.transparent = true;
-    trafficLightMesh.green.material.opacity = trafficLightRed ? 0.25 : 1;
-    trafficLightMesh.green.material.transparent = true;
-  }
-}
+
   var pl = [[0, 5.6, -12], [59, 5.2, -50], [-62, 5.0, -38]], k;
   for (k = 0; k < pl.length; k++) { var p = new THREE.PointLight(0xffcf8a, 0, 26, 2); p.position.set(pl[k][0], pl[k][1], pl[k][2]); scene.add(p); nightLights.push(p); }
 })();
@@ -2084,7 +2075,7 @@ var dustGeo, dustPts, dustBase = [];
 // Ob-havo zarralari (yomg'ir/qor)
 var weatherGeo, weatherPts, weatherBase = [];
 (function () {
-  var n = 420, pos = new Float32Array(n * 3), r = tRnd(909), i;
+  var n = 90, pos = new Float32Array(n * 3), r = tRnd(909), i;
   for (i = 0; i < n; i++) { weatherBase.push([(r()-0.5)*60, 1 + r()*12, (r()-0.5)*60, 0.5 + r()*1.5]); pos[i*3]=(r()-0.5)*60; pos[i*3+1]=1+r()*12; pos[i*3+2]=(r()-0.5)*60; }
   weatherGeo = new THREE.BufferGeometry(); weatherGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   weatherPts = new THREE.Points(weatherGeo, new THREE.PointsMaterial({ color: 0xbfd8ff, size: 0.12, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true })); weatherPts.frustumCulled = false; weatherPts.visible = false; scene.add(weatherPts);
@@ -2226,27 +2217,27 @@ function addTraffic(v, axis, dir, lane, start, speed) { v.trafficCar = true; v.a
 addTraffic(makeVehicle('cobalt', 0xe9ebe8, 0, 0, -HALF, false, 'Cobalt', true), 'x', 1, 1.45, -118, 8.8); addDriver(traffic[traffic.length - 1], 0x49779c, 0x333c47);
 addTraffic(makeVehicle('nexia', 0x2457a8, 0, 0, -HALF, false, 'Nexia', true), 'x', 1, 4.0, -22, 7.4); addDriver(traffic[traffic.length - 1], 0xb34b3f, 0x2a2a2a);
 addTraffic(makeVehicle('damas', 0xf0f0eb, 0, 0, HALF, false, 'Damas', true), 'x', -1, -1.45, 112, 8.2); addDriver(traffic[traffic.length - 1], 0x3e7a58, 0x3a2a1e);
-addTraffic(makeVehicle('bus', 0xf1f2ee, 0, 0, HALF, false, 'Avtobus', true), 'x', -1, -3.75, -42, 6.4); addDriver(traffic[traffic.length - 1], 0x315f92, 0x27313d);
+// addTraffic(makeVehicle('bus', 0xf1f2ee, 0, 0, HALF, false, 'Avtobus', true), 'x', -1, -3.75, -42, 6.4); addDriver(traffic[traffic.length - 1], 0x315f92, 0x27313d);
 traffic[traffic.length - 1].collR = 1.3;
 addTraffic(makeVehicle('nexia', 0x9aa2ab, 0, 0, PI, false, 'Nexia', true), 'z', 1, 38.5, -76, 7.2); addDriver(traffic[traffic.length - 1], 0x7a5a9a, 0x2d2d2d);
-addTraffic(makeVehicle('damas', 0xecede8, 0, 0, 0, false, 'Damas', true), 'z', -1, 41.5, 86, 7.6); addDriver(traffic[traffic.length - 1], 0x8a5a32, 0x2a2a2a);
+// addTraffic(makeVehicle('damas', 0xecede8, 0, 0, 0, false, 'Damas', true), 'z', -1, 41.5, 86, 7.6); addDriver(traffic[traffic.length - 1], 0x8a5a32, 0x2a2a2a);
 for (var ti = 0; ti < traffic.length; ti++) { var tv = traffic[ti]; if (tv.axis === 'x') { tv.x = tv.pos; tv.z = tv.lane; } else { tv.x = tv.lane; tv.z = tv.pos; } tv.group.position.set(tv.x, 0, tv.z); }
 // Yangi hudud traffic
-addTraffic(makeVehicle('cobalt', 0xe9ebe8, 0, 0, -HALF, false, 'Cobalt', true), 'x', 1, 120 + 1.45, -280, 8.0); addDriver(traffic[traffic.length - 1], 0x49779c, 0x333c47);
-addTraffic(makeVehicle('damas', 0xf0f0eb, 0, 0, HALF, false, 'Damas', true), 'x', -1, 120 - 1.45, 280, 7.6); addDriver(traffic[traffic.length - 1], 0x3e7a58, 0x3a2a1e);
-addTraffic(makeVehicle('nexia', 0x2457a8, 0, 0, PI, false, 'Nexia', true), 'z', 1, 200, -280, 7.2); addDriver(traffic[traffic.length - 1], 0xb34b3f, 0x2a2a2a);
-addTraffic(makeVehicle('bus', 0xf1f2ee, 0, 0, 0, false, 'Avtobus', true), 'z', -1, -200, 280, 6.4); addDriver(traffic[traffic.length - 1], 0x315f92, 0x27313d);
+// addTraffic(makeVehicle('cobalt', 0xe9ebe8, 0, 0, -HALF, false, 'Cobalt', true), 'x', 1, 120 + 1.45, -280, 8.0); addDriver(traffic[traffic.length - 1], 0x49779c, 0x333c47);
+// addTraffic(makeVehicle('damas', 0xf0f0eb, 0, 0, HALF, false, 'Damas', true), 'x', -1, 120 - 1.45, 280, 7.6); addDriver(traffic[traffic.length - 1], 0x3e7a58, 0x3a2a1e);
+// addTraffic(makeVehicle('nexia', 0x2457a8, 0, 0, PI, false, 'Nexia', true), 'z', 1, 200, -280, 7.2); addDriver(traffic[traffic.length - 1], 0xb34b3f, 0x2a2a2a);
+// addTraffic(makeVehicle('bus', 0xf1f2ee, 0, 0, 0, false, 'Avtobus', true), 'z', -1, -200, 280, 6.4); addDriver(traffic[traffic.length - 1], 0x315f92, 0x27313d);
 for (var ti2 = traffic.length - 4; ti2 < traffic.length; ti2++) { var tv2 = traffic[ti2]; if (tv2.axis === 'x') { tv2.x = tv2.pos; tv2.z = tv2.lane; } else { tv2.x = tv2.lane; tv2.z = tv2.pos; } tv2.group.position.set(tv2.x, 0, tv2.z); }
 // Yangi mashina turlari (ko'chada harakatlanadi, o'g'irlab bo'ladi)
-addTraffic(makeVehicle('sedanw', 0xf3f3ee, 0, 0, -HALF, false, 'Oq Sedan', true), 'x', 1, 4.0, -150, 8.8); addDriver(traffic[traffic.length - 1], 0x3a6a92, 0x333c47);
-addTraffic(makeVehicle('sedanb', 0x16181c, 0, 0, HALF, false, 'Qora Sedan', true), 'x', -1, -4.0, 30, 9.0); addDriver(traffic[traffic.length - 1], 0x8a3a3a, 0x1f1f24);
-addTraffic(makeVehicle('hatch', 0xd84c3a, 0, 0, -HALF, false, 'Hatchback', true), 'x', 1, 121.45, 40, 8.2); addDriver(traffic[traffic.length - 1], 0x4f8a5c, 0x2a2a2a);
-addTraffic(makeVehicle('van', 0x3b6ea5, 0, 0, HALF, false, 'Furgon', true), 'x', -1, 118.55, 230, 7.0); addDriver(traffic[traffic.length - 1], 0x5a5a6a, 0x5a3a1e);
-addTraffic(makeVehicle('sedanb', 0x1b1d23, 0, 0, PI, false, 'Qora Sedan', true), 'z', 1, -121.5, 180, 8.5); addDriver(traffic[traffic.length - 1], 0x2f6f8a, 0x2a2a2a);
-addTraffic(makeVehicle('sedanw', 0xf2f2ec, 0, 0, 0, false, 'Oq Sedan', true), 'z', -1, -118.5, -60, 8.8); addDriver(traffic[traffic.length - 1], 0xb34b3f, 0x3a2a1e);
-addTraffic(makeVehicle('sport', 0xf2c14e, 0, 0, -HALF, false, 'Sport mashina', true), 'x', 1, 1.45, 190, 12.0); addDriver(traffic[traffic.length - 1], 0x22262c, 0x15171a);
-addTraffic(makeVehicle('minibus', 0xf0f0ea, 0, 0, HALF, false, 'Mikroavtobus', true), 'x', -1, -1.45, 170, 6.4); addDriver(traffic[traffic.length - 1], 0x3b6a4a, 0x2b3442);
-for (var ti3 = traffic.length - 8; ti3 < traffic.length; ti3++) { var tv3 = traffic[ti3]; if (tv3.axis === 'x') { tv3.x = tv3.pos; tv3.z = tv3.lane; } else { tv3.x = tv3.lane; tv3.z = tv3.pos; } tv3.group.position.set(tv3.x, 0, tv3.z); }
+// addTraffic(makeVehicle('sedanw', 0xf3f3ee, 0, 0, -HALF, false, 'Oq Sedan', true), 'x', 1, 4.0, -150, 8.8); addDriver(traffic[traffic.length - 1], 0x3a6a92, 0x333c47);
+// addTraffic(makeVehicle('sedanb', 0x16181c, 0, 0, HALF, false, 'Qora Sedan', true), 'x', -1, -4.0, 30, 9.0); addDriver(traffic[traffic.length - 1], 0x8a3a3a, 0x1f1f24);
+// addTraffic(makeVehicle('hatch', 0xd84c3a, 0, 0, -HALF, false, 'Hatchback', true), 'x', 1, 121.45, 40, 8.2); addDriver(traffic[traffic.length - 1], 0x4f8a5c, 0x2a2a2a);
+// addTraffic(makeVehicle('van', 0x3b6ea5, 0, 0, HALF, false, 'Furgon', true), 'x', -1, 118.55, 230, 7.0); addDriver(traffic[traffic.length - 1], 0x5a5a6a, 0x5a3a1e);
+// addTraffic(makeVehicle('sedanb', 0x1b1d23, 0, 0, PI, false, 'Qora Sedan', true), 'z', 1, -121.5, 180, 8.5); addDriver(traffic[traffic.length - 1], 0x2f6f8a, 0x2a2a2a);
+// addTraffic(makeVehicle('sedanw', 0xf2f2ec, 0, 0, 0, false, 'Oq Sedan', true), 'z', -1, -118.5, -60, 8.8); addDriver(traffic[traffic.length - 1], 0xb34b3f, 0x3a2a1e);
+// addTraffic(makeVehicle('sport', 0xf2c14e, 0, 0, -HALF, false, 'Sport mashina', true), 'x', 1, 1.45, 190, 12.0); addDriver(traffic[traffic.length - 1], 0x22262c, 0x15171a);
+// addTraffic(makeVehicle('minibus', 0xf0f0ea, 0, 0, HALF, false, 'Mikroavtobus', true), 'x', -1, -1.45, 170, 6.4); addDriver(traffic[traffic.length - 1], 0x3b6a4a, 0x2b3442);
+for (var ti3 = 0; ti3 < traffic.length; ti3++) { var tv3 = traffic[ti3]; if (tv3.axis === 'x') { tv3.x = tv3.pos; tv3.z = tv3.lane; } else { tv3.x = tv3.lane; tv3.z = tv3.pos; } tv3.group.position.set(tv3.x, 0, tv3.z); }
 // Politsiya quvuvchi mashinasi
 var policeChaser = makeVehicle('police', 0xf1f2ee, -200, -200, 0, false, 'Politsiya', false);
 policeChaser.group.userData.dynamic = true; policeChaser.group.visible = false; policeChaser.x = -200; policeChaser.z = -200; policeChaser.yaw = 0; policeChaser.speed = 0;
@@ -2391,13 +2382,13 @@ function addNPC(x, z, cfg, opt) {
   // Yo'l bo'ylab yuradiganlar
   addNPC(-62.4, -20, NPC_CFG[0], { state: 'walk', path: [[-62.4, -8], [-62.4, -118]], wp: 1, speed: 1.25, yaw: PI });
   addNPC(-60.6, -96, NPC_CFG[1], { state: 'walk', path: [[-60.6, -118], [-60.6, -8]], wp: 0, speed: 1.1, yaw: 0 });
-  addNPC(-38, -8.6, NPC_CFG[2], { state: 'walk', path: [[-46, -8.6], [29, -8.6]], wp: 1, speed: 1.35, yaw: -HALF });
-  addNPC(24, 8.6, NPC_CFG[4], { state: 'walk', path: [[29, 8.6], [-46, 8.6]], wp: 1, speed: 1.2, yaw: HALF });
+  // addNPC(-38, -8.6, NPC_CFG[2], { state: 'walk', path: [[-46, -8.6], [29, -8.6]], wp: 1, speed: 1.35, yaw: -HALF });
+  // addNPC(24, 8.6, NPC_CFG[4], { state: 'walk', path: [[29, 8.6], [-46, 8.6]], wp: 1, speed: 1.2, yaw: HALF });
   addNPC(48.6, -52, NPC_CFG[3], { state: 'walk', path: [[48.6, 40], [48.6, -96]], wp: 1, speed: 1.3, yaw: PI });
   addNPC(66, -15.5, NPC_CFG[5], { state: 'walk', path: [[66, -15], [56.5, -17], [56.5, -38], [76.5, -38], [76.5, -17]], wp: 1, speed: 1.15, yaw: HALF });
   // Suhbatlashadiganlar
-  addNPC(53.4, -52.6, NPC_CFG[7], { state: 'idle', talk: true, yaw: -HALF, range: 4.0 });
-  addNPC(21.2, 9.0, NPC_CFG[0], { state: 'idle', talk: true, yaw: PI, range: 3.6 });
+  // addNPC(53.4, -52.6, NPC_CFG[7], { state: 'idle', talk: true, yaw: -HALF, range: 4.0 });
+  // addNPC(21.2, 9.0, NPC_CFG[0], { state: 'idle', talk: true, yaw: PI, range: 3.6 });
   addNPC(-13.8, -9.0, NPC_CFG[2], { state: 'idle', talk: true, yaw: 0.4, range: 3.6 });
   addNPC(-59.2, -29.5, NPC_CFG[8], { state: 'idle', talk: true, yaw: -1.2, range: 3.6 });
   // Eshikdan kirib chiquvchilar
@@ -2406,17 +2397,14 @@ function addNPC(x, z, cfg, opt) {
 })();
 
 (function addNewNPCs() {
-  addNPC(205, -10, NPC_CFG[9], { state: 'walk', path: [[200, -40], [200, 40]], wp: 0, speed: 1.2, yaw: 0 });
-  addNPC(-225, 115, NPC_CFG[10], { state: 'idle', talk: true, yaw: 0, range: 4.0 });
-  addNPC(-220, -105, NPC_CFG[6], { state: 'idle', talk: true, yaw: PI, range: 4.0 });
-  addNPC(225, 230, NPC_CFG[1], { state: 'idle', talk: true, yaw: 0, range: 4.0 });
+  // Distant NPCs disabled for performance
 })();
 
 // Ko'cha urishlari uchun raqiblar (doim tayyor, kerak bo'lganda faollashadi)
 (function createFighters() {
   for (var ai = 0; ai < fightArenas.length; ai++) {
     var a = fightArenas[ai];
-    for (var k = 0; k < 2; k++) {
+    for (var k = 0; k < 1; k++) {
       var cfg = NPC_CFG[(ai * 2 + k + 6) % NPC_CFG.length];
       var n = addNPC(a.x + (k === 0 ? 2.2 : -2.2), a.z + (k === 0 ? 1.0 : -1.0), cfg, { state: 'idle', yaw: 0, speed: 0 });
       n.arenaRef = a; n.active = false; n.health = 60; n.maxHealth = 60; n.mesh.group.visible = false; a.enemies.push(n);
@@ -2431,6 +2419,7 @@ function updateNPCs(dt, t) {
     if (n.active === false) { if (n.mesh.group.visible) { n.mesh.group.visible = false; } if (n.bubble) { n.bubble.visible = false; } continue; }
     if (n.hitCooldown) { n.hitCooldown -= dt; }
     var _nd = Math.hypot(n.x - px, n.z - pz); var _npcDist = qualityLow ? (ultraLow ? 20 : 30) : 45; n.mesh.group.visible = _nd < _npcDist; if (n.bubble && _nd >= 60) { n.bubble.visible = false; }
+    if (!n.mesh.group.visible) { if (n.bubble) { n.bubble.visible = false; } continue; }
     if (n.downTimer > 0) {
       n.downTimer -= dt;
       n.x += n.knockVx * dt; n.z += n.knockVz * dt;
@@ -2585,7 +2574,8 @@ function applyNight(on) {
   if (typeof retargetLights === 'function') { retargetLights(); }
 }
 function applyQuality(low) {
-  qualityLow = !!low; var dpr = win.devicePixelRatio || 1; renderer.setPixelRatio(qualityLow ? 1 : Math.min(dpr, 1.5));
+  qualityLow = !!low; var dpr = win.devicePixelRatio || 1; renderer.setPixelRatio(qualityLow ? (ultraLow ? 0.85 : 1) : Math.min(dpr, 1.5));
+  resizeRenderer();
   renderer.shadowMap.enabled = !qualityLow; sunLight.castShadow = !qualityLow; renderer.shadowMap.needsUpdate = true;
   renderer.toneMapping = qualityLow ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = qualityLow ? 1.0 : 1.08;
@@ -3489,10 +3479,21 @@ function updateDriving(dt) {
 }
 
 /* ================= Transport harakati ================= */
+function updateTrafficLight(dt) {
+  trafficLightTimer += dt;
+  if (trafficLightTimer > 6) { trafficLightTimer = 0; trafficLightRed = !trafficLightRed; }
+  if (trafficLightMesh) {
+    trafficLightMesh.red.material.opacity = trafficLightRed ? 1 : 0.25;
+    trafficLightMesh.red.material.transparent = true;
+    trafficLightMesh.green.material.opacity = trafficLightRed ? 0.25 : 1;
+    trafficLightMesh.green.material.transparent = true;
+  }
+}
 function updateTraffic(dt) {
   for (var i = 0; i < traffic.length; i++) {
     var tv = traffic[i], fx = -Math.sin(tv.yaw), fz = -Math.cos(tv.yaw), blocked = false, j;
-    var _td = Math.hypot(tv.x - player.x, tv.z - player.z); tv.group.visible = _td < (qualityLow ? (ultraLow ? 20 : 30) : 45);
+    var _tdd = Math.hypot(tv.x - player.x, tv.z - player.z); tv.group.visible = _tdd < (qualityLow ? (ultraLow ? 20 : 30) : 45);
+    if (!tv.group.visible) { continue; }
     var ax = tv.x + fx * 7.5, az = tv.z + fz * 7.5;
     if (Math.abs(tv.x) < 12 && Math.abs(tv.z) < 12 && trafficLightRed) { blocked = true; }
     if (player.mode === 'walk') { var ddx = player.x - ax, ddz = player.z - az; if (ddx * ddx + ddz * ddz < 13 && Math.abs(player.y) < 1.4) { blocked = true; } }
@@ -3910,13 +3911,6 @@ function frame(nowArg) {
     miniTimer -= dt; if (miniTimer <= 0) { miniTimer = 0.08; drawMini(); }
     saveTimer -= dt; if (saveTimer <= 0) { saveTimer = 6; if (player.mode === 'walk') { saveState(); } }
   }
-  // Guruhlarni masofaga qarab berkitish o'chirildi (noto'g'ri markaz sabab shahar yo'qolardi).
-  scene.children.forEach(function (ch) {
-    if (!ch.isGroup) { return; }
-    if (ch === interiorRoot) { return; }
-    if (ch.userData && ch.userData.dynamic) { return; }
-    if (ch.visible === false && !(ch.userData && ch.userData.keepHidden)) { ch.visible = true; }
-  });
   renderer.render(scene, camera);
 }
 
